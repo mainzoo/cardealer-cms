@@ -128,7 +128,7 @@ export const ClassifiedCard = (props: ClassifiedCardProps) => {
                                     ${classified.price.toLocaleString()}
                                 </span>
                             </div>
-                            <Link href={routes.singleClassified(classified.slug)}>
+                            <Link href={routes.singleClassified(classified.slug)} prefetch={false}>
                                 <h3 className="font-semibold tracking-tight line-clamp-1 hover:underline">
                                     {classified.title || `${classified.year} Vehicle`}
                                 </h3>
@@ -159,7 +159,7 @@ export const ClassifiedCard = (props: ClassifiedCardProps) => {
                                 variant="outline"
                                 size="sm"
                                 className="flex-1 transition-colors hover:border-white hover:bg-primary hover:text-white py-2 lg:py-2.5 h-full text-xs md:text-sm xl:text-base"
-                                render={<Link href={routes.singleClassified(classified.slug)} />}
+                                render={<Link href={routes.singleClassified(classified.slug)} prefetch={false} />}
                             >
                                 View details
                             </Button>

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useSyncExternalStore, useMemo, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { endpoints } from "@/config/endpoints";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 interface FavouriteButtonProps {
     classifiedId: number;
@@ -13,41 +14,88 @@ interface FavouriteButtonProps {
     className?: string;
 }
 
+const subscribe = (cb: () => void) => {
+    window.addEventListener("favourites-updated", cb);
+    window.addEventListener("storage", cb);
+    window.addEventListener("pageshow", cb);
+    window.addEventListener("focus", cb);
+    return () => {
+        window.removeEventListener("favourites-updated", cb);
+        window.removeEventListener("storage", cb);
+        window.removeEventListener("pageshow", cb);
+        window.removeEventListener("focus", cb);
+    };
+};
+
+const getSnapshot = () => {
+    if (typeof window === "undefined") return "";
+    return sessionStorage.getItem("favourite-ids") || sessionStorage.getItem("favourite_ids") || "";
+};
+
+const getServerSnapshot = () => "";
+
 export const FavouriteButton = ({
     classifiedId,
     isFavourite: initialIsFavourite,
     className,
 }: FavouriteButtonProps) => {
     const [isLoading, setIsLoading] = useState(false);
+    const router = useRouter();
+    const storeSnapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const existing = sessionStorage.getItem("favourite-ids") || sessionStorage.getItem("favourite_ids");
+            if (!existing && initialIsFavourite) {
+                const initialIds = [classifiedId];
+                sessionStorage.setItem("favourite-ids", JSON.stringify(initialIds));
+                sessionStorage.setItem("favourite_ids", JSON.stringify(initialIds));
+                window.dispatchEvent(new CustomEvent("favourites-updated", { detail: { ids: initialIds } }));
+            }
+        }
+    }, [initialIsFavourite, classifiedId]);
+
+    const isFav = useMemo(() => {
+        if (!storeSnapshot) return initialIsFavourite;
+        try {
+            return (JSON.parse(storeSnapshot) as number[]).includes(classifiedId);
+        } catch {
+            return initialIsFavourite;
+        }
+    }, [storeSnapshot, initialIsFavourite, classifiedId]);
 
     const handleClick = async () => {
         setIsLoading(true);
+        const nextFav = !isFav;
+        const stored = sessionStorage.getItem("favourite-ids") || sessionStorage.getItem("favourite_ids");
+        let currentIds: number[] = stored ? JSON.parse(stored) : [];
+        if (nextFav) {
+            if (!currentIds.includes(classifiedId)) currentIds.push(classifiedId);
+        } else {
+            currentIds = currentIds.filter((id) => id !== classifiedId);
+        }
+        sessionStorage.setItem("favourite-ids", JSON.stringify(currentIds));
+        sessionStorage.setItem("favourite_ids", JSON.stringify(currentIds));
+        window.dispatchEvent(new CustomEvent("favourites-updated", { detail: { ids: currentIds } }));
 
         try {
-            const response = await fetch(endpoints.favourites, {
+            const res = await fetch(endpoints.favourites, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ id: classifiedId }),
             });
-
-            if (!response.ok) {
-                if (response.status === 429) {
-                    toast.warning("Too many requests. Please wait a few seconds.");
-                } else {
-                    toast.error("Failed to update favourites");
-                }
+            if (!res.ok) {
+                const rollback = nextFav ? currentIds.filter(id => id !== classifiedId) : [...currentIds, classifiedId];
+                sessionStorage.setItem("favourite-ids", JSON.stringify(rollback));
+                sessionStorage.setItem("favourite_ids", JSON.stringify(rollback));
+                window.dispatchEvent(new CustomEvent("favourites-updated", { detail: { ids: rollback } }));
+                toast.error("Failed to update favourites");
             } else {
-                const data = await response.json();
+                const data = await res.json();
                 sessionStorage.setItem("favourite-ids", JSON.stringify(data.ids));
-                const newCount = data.ids.length;
-                
-                const badge = document.getElementById("favourites-badge-count");
-                if (badge) {
-                    badge.textContent = newCount.toString();
-                    badge.classList.toggle("hidden", newCount === 0);
-                    badge.classList.toggle("flex", newCount > 0);
-                }
+                sessionStorage.setItem("favourite_ids", JSON.stringify(data.ids));
                 window.dispatchEvent(new CustomEvent("favourites-updated", { detail: { ids: data.ids } }));
+                router.refresh();
             }
         } catch {
             toast.error("Failed to update favourites");
@@ -63,19 +111,22 @@ export const FavouriteButton = ({
             size="icon"
             onClick={handleClick}
             disabled={isLoading}
-            aria-label={initialIsFavourite ? "Remove from favorites" : "Add to favorites"}
+            aria-label={isFav ? "Remove from favorites" : "Add to favorites"}
             className={cn(
                 "absolute top-3 right-3 z-10 rounded-full bg-black/40 hover:bg-black/60 text-white backdrop-blur-xs transition-all duration-200 h-8 w-8 lg:h-9 lg:w-9 p-0",
-                initialIsFavourite && "bg-black/60 text-rose-500",
+                isFav && "bg-black/60 text-rose-500",
                 className
             )}
         >
             <Heart
                 className={cn(
                     "w-4 h-4 lg:w-5 lg:h-5 transition-all duration-200",
-                    initialIsFavourite ? "fill-rose-500 text-rose-500 scale-110" : "text-white hover:text-rose-400"
+                    isFav ? "fill-rose-500 text-rose-500 scale-110" : "text-white hover:text-rose-400"
                 )}
             />
         </Button>
     );
 };
+
+
+
