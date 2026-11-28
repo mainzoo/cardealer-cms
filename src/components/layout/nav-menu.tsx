@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navLinks } from "@/config/constants";
@@ -17,7 +17,7 @@ import {
 
 export { navLinks };
 
-export function DesktopNav() {
+function DesktopNavContent() {
   const pathname = usePathname();
 
   return (
@@ -43,7 +43,15 @@ export function DesktopNav() {
   );
 }
 
-export function MobileNav() {
+export function DesktopNav() {
+  return (
+    <Suspense fallback={null}>
+      <DesktopNavContent />
+    </Suspense>
+  );
+}
+
+function MobileNavContent() {
   const [open, setOpen] = React.useState(false);
   const pathname = usePathname();
 
@@ -93,3 +101,12 @@ export function MobileNav() {
     </div>
   );
 }
+
+export function MobileNav() {
+  return (
+    <Suspense fallback={null}>
+      <MobileNavContent />
+    </Suspense>
+  );
+}
+

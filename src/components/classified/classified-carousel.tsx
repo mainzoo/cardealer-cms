@@ -1,0 +1,135 @@
+"use client";
+
+import { useState, useMemo } from "react";
+import Image from "next/image";
+import { thumbHashToDataURL } from "thumbhash";
+import { ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "cn";
+
+interface ClassifiedImage {
+  id: number;
+  src: string;
+  alt: string | null;
+  thumbhash: string | null;
+  isMain: boolean;
+}
+
+interface ClassifiedCarouselProps {
+  images: ClassifiedImage[];
+  title: string | null;
+}
+
+const FALLBACK_BLUR_DATA_URL =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
+const getBlurDataURL = (thumbhash?: string | null) => {
+  if (!thumbhash) return FALLBACK_BLUR_DATA_URL;
+
+  try {
+    const binary = atob(thumbhash);
+    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    const dataURL = thumbHashToDataURL(bytes);
+    return dataURL.startsWith("data:image/") ? dataURL : FALLBACK_BLUR_DATA_URL;
+  } catch {
+    return FALLBACK_BLUR_DATA_URL;
+  }
+};
+
+export function ClassifiedCarousel({ images, title }: ClassifiedCarouselProps) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  const safeImages = images.length > 0 ? images : [{ id: 0, src: "/placeholder.svg", alt: title || "Vehicle", thumbhash: null, isMain: true }];
+  const currentImage = safeImages[currentIndex] || safeImages[0];
+
+  const blurDataURL = useMemo(
+    () => getBlurDataURL(currentImage.thumbhash),
+    [currentImage.thumbhash]
+  );
+
+  const handlePrevious = () => {
+    setCurrentIndex((prev) => (prev === 0 ? safeImages.length - 1 : prev - 1));
+  };
+
+  const handleNext = () => {
+    setCurrentIndex((prev) => (prev === safeImages.length - 1 ? 0 : prev + 1));
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* Main Image */}
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-muted border shadow-sm">
+        <Image
+          placeholder="blur"
+          blurDataURL={blurDataURL}
+          src={currentImage.src}
+          alt={currentImage.alt || title || "Vehicle"}
+          className="object-cover transition-all duration-300"
+          fill
+          priority
+          sizes="(max-width: 1024px) 100vw, 60vw"
+          quality={85}
+        />
+
+        {/* Counter Badge */}
+        <div className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-md bg-background/80 px-2.5 py-1 text-xs font-medium backdrop-blur-md">
+          <ImageIcon className="size-3.5" />
+          <span>
+            {currentIndex + 1} / {safeImages.length}
+          </span>
+        </div>
+
+        {/* Navigation Arrows */}
+        {safeImages.length > 1 && (
+          <>
+            <Button
+              variant="secondary"
+              size="icon"
+              onClick={handlePrevious}
+              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-background/80 backdrop-blur-md hover:bg-background shadow-md"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="size-5" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon"
+              onClick={handleNext}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-background/80 backdrop-blur-md hover:bg-background shadow-md"
+              aria-label="Next image"
+            >
+              <ChevronRight className="size-5" />
+            </Button>
+          </>
+        )}
+      </div>
+
+      {/* Thumbnails Strip */}
+      {safeImages.length > 1 && (
+        <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+          {safeImages.map((img, idx) => (
+            <button
+              key={img.id}
+              onClick={() => setCurrentIndex(idx)}
+              className={cn(
+                "relative aspect-[16/10] w-full overflow-hidden rounded-lg border-2 bg-muted transition-all",
+                currentIndex === idx
+                  ? "border-primary ring-2 ring-primary/20"
+                  : "border-transparent opacity-70 hover:opacity-100"
+              )}
+            >
+              <Image
+                src={img.src}
+                alt={img.alt || `Thumbnail ${idx + 1}`}
+                className="object-cover"
+                fill
+                sizes="(max-width: 640px) 25vw, 15vw"
+                quality={50}
+              />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
