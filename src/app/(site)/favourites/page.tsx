@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
 import { ClassifiedsList } from "@/components/inventory/classifieds-list";
+import { ClassifiedsSkeletonGrid } from "@/components/shared/classifieds-skeleton-grid";
 import { Favourites } from "@/config/types";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -53,7 +54,7 @@ export default function FavouritesPage() {
         <p className="text-muted-foreground">Manage your saved vehicles.</p>
       </div>
 
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading favourites...</p>}>
+      <Suspense fallback={<ClassifiedsSkeletonGrid count={8} />}>
         <FavouritesResults />
       </Suspense>
     </div>

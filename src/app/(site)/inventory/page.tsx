@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { z } from "zod";
 import { ClassifiedsList } from "@/components/inventory/classifieds-list";
+import { ClassifiedsSkeletonGrid } from "@/components/shared/classifieds-skeleton-grid";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CustomPagination } from "@/components/shared/custom-pagination";
 import { CLASSIFIEDS_PER_PAGE } from "@/config/constants";
 import {
@@ -376,9 +378,13 @@ export default function InventoryPage({ searchParams }: CustomPageProps) {
         <div className="flex-1">
           <Suspense
             fallback={
-              <p className="text-sm text-muted-foreground">
-                Loading inventory...
-              </p>
+              <div className="flex flex-col gap-8">
+                <Skeleton className="h-6 w-52" />
+                <ClassifiedsSkeletonGrid
+                  count={CLASSIFIEDS_PER_PAGE}
+                  className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                />
+              </div>
             }
           >
             <InventoryResults searchParams={searchParams} />
