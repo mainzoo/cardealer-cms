@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { routes } from "@/config/routes";
 import { ClassifiedWithImages, Favourites } from "@/config/types";
 import Image from "next/image";
 import Link from "next/link";
+import { thumbHashToDataURL } from "thumbhash";
 import { HTMLParser } from "../shared/html-parser";
 import { GaugeCircle, Cog, Fuel, Paintbrush } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,22 @@ interface ClassifiedCardProps {
     classified: ClassifiedWithImages;
     favourites: Favourites | null;
 }
+
+const FALLBACK_BLUR_DATA_URL =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
+const getBlurDataURL = (thumbhash?: string) => {
+    if (!thumbhash) return FALLBACK_BLUR_DATA_URL;
+
+    try {
+        const binary = atob(thumbhash);
+        const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+        const dataURL = thumbHashToDataURL(bytes);
+        return dataURL.startsWith("data:image/") ? dataURL : FALLBACK_BLUR_DATA_URL;
+    } catch {
+        return FALLBACK_BLUR_DATA_URL;
+    }
+};
 
 const getKeyClassifiedInfo = (classified: ClassifiedWithImages) => {
     return [
@@ -74,6 +91,10 @@ export const ClassifiedCard = (props: ClassifiedCardProps) => {
 
     const isVisible = pathname !== routes.favourites || isFav;
     const mainImage = classified.images.find(img => img.isMain) || classified.images[0];
+    const blurDataURL = useMemo(
+        () => getBlurDataURL(mainImage?.thumbhash),
+        [mainImage?.thumbhash],
+    );
 
     return (
         <AnimatePresence>
@@ -89,7 +110,7 @@ export const ClassifiedCard = (props: ClassifiedCardProps) => {
                         <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
                             <Image
                                 placeholder="blur"
-                                blurDataURL={mainImage?.thumbhash || "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="}
+                                blurDataURL={blurDataURL}
                                 src={mainImage?.src || "/placeholder.svg"}
                                 alt={mainImage?.alt || classified.title || "Vehicle"}
                                 className="object-cover transition-transform duration-300 group-hover:scale-105"
