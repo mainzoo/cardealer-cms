@@ -15,15 +15,47 @@ export function ClassifiedsSkeletonGrid({
       {Array.from({ length: count }, (_, index) => index + 1).map((id) => (
         <Card
           key={id}
-          className="overflow-hidden border border-border/60 bg-card"
+          className="group relative overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm flex flex-col justify-between min-w-0 p-0 gap-0"
         >
-          <Skeleton className="aspect-[16/10] w-full rounded-none" />
-          <div className="flex flex-col gap-3 p-4">
-            <Skeleton className="h-5 w-3/4" />
-            <Skeleton className="h-4 w-1/2" />
-            <div className="grid grid-cols-2 gap-2 pt-2">
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-full" />
+          <div className="relative min-w-0">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+              <Skeleton className="h-full w-full rounded-none" />
+            </div>
+            <div className="p-4 flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-3 w-12" />
+                <Skeleton className="h-5 w-20" />
+              </div>
+              <Skeleton className="h-5 w-full mt-1" />
+              <div className="flex flex-col gap-1 mt-1">
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-4/5" />
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 pt-0 border-t mt-2 flex flex-col gap-3">
+            <ul className="grid grid-cols-2 gap-2 pt-3">
+              <li className="flex items-center gap-1.5">
+                <Skeleton className="size-4 rounded-full shrink-0" />
+                <Skeleton className="h-3 w-full" />
+              </li>
+              <li className="flex items-center gap-1.5">
+                <Skeleton className="size-4 rounded-full shrink-0" />
+                <Skeleton className="h-3 w-full" />
+              </li>
+              <li className="flex items-center gap-1.5">
+                <Skeleton className="size-4 rounded-full shrink-0" />
+                <Skeleton className="h-3 w-full" />
+              </li>
+              <li className="flex items-center gap-1.5">
+                <Skeleton className="size-4 rounded-full shrink-0" />
+                <Skeleton className="h-3 w-full" />
+              </li>
+            </ul>
+
+            <div className="mt-2 flex flex-col lg:flex-row w-full">
+              <Skeleton className="h-9 w-full rounded-lg" />
             </div>
           </div>
         </Card>
@@ -31,3 +63,4 @@ export function ClassifiedsSkeletonGrid({
     </div>
   );
 }
+
