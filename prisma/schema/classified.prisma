@@ -16,6 +16,8 @@ model Classified {
     model          Model            @relation(fields: [modelId], references: [id])
     modelVariantId Int?             @map("model_variant_id") // En UI: "Trim Level"
     modelVariant   ModelVariant?    @relation(fields: [modelVariantId], references: [id])
+    locationId     Int?             @map("location_id")
+    location       Location?        @relation(fields: [locationId], references: [id], onDelete: Restrict)
     drivetrain     Drivetrain       @default(FWD)
     transmission   Transmission     @default(AUTOMATIC)
     color          Color            @default(BLACK)
@@ -33,6 +35,7 @@ model Classified {
     @@index([makeId, modelId], name: "index_make_model")
     @@index([status], name: "index_status")
     @@index([price], name: "index_price")
+    @@index([locationId])
     @@map("classifieds")
 }
 
