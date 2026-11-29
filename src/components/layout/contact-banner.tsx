@@ -1,5 +1,5 @@
 import React, { Suspense } from "react";
-import { MapPin, Phone, Clock, ExternalLink } from "lucide-react";
+import { MapPin, Phone, Clock } from "lucide-react";
 import {
   SiFacebook,
   SiInstagram,
@@ -7,6 +7,7 @@ import {
   SiYoutube,
 } from "@icons-pack/react-simple-icons";
 import { getActiveLocations } from "@/lib/locations";
+import { LocationMapPhone } from "@/components/layout/location-map-phone";
 
 const socialLinks = [
   { name: "Facebook", href: "https://facebook.com", icon: SiFacebook },
@@ -26,60 +27,13 @@ function ContactBannerFallback() {
 
 async function ContactBannerContent() {
   const locations = await getActiveLocations();
-  const mapLocation = locations[0];
-  const mapAddress = mapLocation
-    ? [
-        mapLocation.address,
-        `${mapLocation.city}, ${mapLocation.state} ${mapLocation.zipCode ?? ""}`.trim(),
-        mapLocation.country,
-      ].join(", ")
-    : "";
-  const mapQuery = encodeURIComponent(mapAddress);
-  const mapEmbedUrl = `https://maps.google.com/maps?q=${mapQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
-  const mapsExternalUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
 
   return (
     <section className="relative overflow-hidden border-t border-border bg-gradient-to-r from-card via-secondary/40 to-card py-12 lg:py-16">
       <div className="mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           <div className="flex justify-center lg:col-span-5">
-            <div className="w-full max-w-[320px] overflow-hidden rounded-[2.5rem] border-4 border-foreground/15 bg-card shadow-2xl lg:-my-6">
-              <div className="flex items-center justify-between bg-primary px-4 py-3 text-primary-foreground">
-                <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4" />
-                  <span className="font-heading text-xs font-semibold uppercase tracking-wider">
-                    Find Us
-                  </span>
-                </div>
-                {mapLocation ? (
-                  <a
-                    href={mapsExternalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium underline underline-offset-4 transition-opacity hover:opacity-90"
-                    aria-label={`Open ${mapLocation.name} in Google Maps`}
-                  >
-                    <span>Maps</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                ) : null}
-              </div>
-
-              {mapLocation ? (
-                <iframe
-                  src={mapEmbedUrl}
-                  className="h-[300px] w-full border-0 bg-muted sm:h-[340px]"
-                  allowFullScreen={false}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  title={`${mapLocation.name} map`}
-                />
-              ) : (
-                <div className="flex h-[300px] items-center justify-center bg-muted p-6 text-center text-sm text-muted-foreground sm:h-[340px]">
-                  No active locations are available right now.
-                </div>
-              )}
-            </div>
+            <LocationMapPhone locations={locations} />
           </div>
 
           <div className="flex flex-col gap-6 text-foreground lg:col-span-7">
