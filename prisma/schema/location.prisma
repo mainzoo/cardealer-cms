@@ -1,0 +1,24 @@
+model Location {
+    id         Int         @id @default(autoincrement())
+    name       String
+    slug       String      @unique
+    address    String
+    city       String
+    state      String
+    zipCode    String?     @map("zip_code")
+    country    String      @default("US")
+    phones     Json        @default("[]") @db.JsonB
+    businessHours String?  @map("business_hours")
+    email      String?
+    latitude   Float?
+    longitude  Float?
+    isActive   Boolean     @default(true) @map("is_active")
+    classifieds Classified[]
+    customers  Customer[]
+    users      User[]
+    createdAt  DateTime    @default(now()) @map("created_at")
+    updatedAt  DateTime    @updatedAt @map("updated_at")
+
+    @@index([city, state])
+    @@map("locations")
+}

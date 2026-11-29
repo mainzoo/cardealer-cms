@@ -1,12 +1,12 @@
 import React, { Suspense } from "react";
 import Link from "next/link";
 import { routes } from "@/config/routes";
-import { DEALERSHIP_LOCATIONS } from "@/config/constants";
 import { FavouriteCounter } from "@/components/layout/favourite-counter";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { DesktopNav, MobileNav } from "@/components/layout/nav-menu";
 import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
+import { getActiveLocations } from "@/lib/locations";
 import { Phone } from "lucide-react";
 
 async function CounterWrapper() {
@@ -15,23 +15,45 @@ async function CounterWrapper() {
   return <FavouriteCounter initialCount={members.length} />;
 }
 
+async function LocationPhoneTicker() {
+  const locations = await getActiveLocations();
+
+  return (
+    <>
+      {locations.map((location) => {
+        const phone =
+          location.phones.find((item) => item.isPrimary) ?? location.phones[0];
+        const cleanPhone = phone?.number.replace(/\D/g, "");
+        if (!phone || !cleanPhone) return null;
+
+        return (
+          <a
+            key={location.id}
+            href={`tel:${cleanPhone}`}
+            className="inline-flex items-center gap-2 transition-opacity hover:opacity-80"
+          >
+            <Phone className="h-4 w-4 shrink-0 text-primary" />
+            <span className="text-muted-foreground">
+              {location.name.toUpperCase()}
+              {phone.label ? ` · ${phone.label}` : ""}:
+            </span>
+            <span className="font-semibold text-foreground">{phone.number}</span>
+          </a>
+        );
+      })}
+    </>
+  );
+}
+
 export function PublicHeader() {
   return (
     <header className="border-b border-border bg-card">
       {/* Top contact ticker (carbón elevado sutil, ~38px) */}
       <div className="border-b border-border bg-secondary text-secondary-foreground">
         <div className="mx-auto flex w-full max-w-screen-2xl flex-wrap items-center justify-center gap-x-8 gap-y-1.5 px-4 py-2.5 text-xs font-medium tracking-wide sm:justify-end sm:px-6 sm:text-sm lg:px-8">
-          {DEALERSHIP_LOCATIONS.map((loc) => (
-            <a
-              key={loc.city}
-              href={loc.phoneHref}
-              className="inline-flex items-center gap-2 transition-opacity hover:opacity-80"
-            >
-              <Phone className="h-4 w-4 shrink-0 text-primary" />
-              <span className="text-muted-foreground">{loc.city}:</span>
-              <span className="font-semibold text-foreground">{loc.phone}</span>
-            </a>
-          ))}
+          <Suspense fallback={<span className="h-5" aria-hidden="true" />}>
+            <LocationPhoneTicker />
+          </Suspense>
         </div>
       </div>
 

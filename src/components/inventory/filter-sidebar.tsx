@@ -107,6 +107,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
       color: parseAsString,
       drivetrain: parseAsString,
       doors: parseAsInteger,
+      location: parseAsString,
       page: parseAsInteger,
     },
     { shallow: false },
@@ -156,6 +157,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
       color: null,
       drivetrain: null,
       doors: null,
+      location: null,
       page: 1,
     });
   };

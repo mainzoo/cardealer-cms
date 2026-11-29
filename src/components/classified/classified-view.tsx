@@ -20,13 +20,18 @@ import {
   Phone,
   MapPin,
 } from "lucide-react";
-import { DEALERSHIP_LOCATIONS } from "@/config/constants";
+import type { Location } from "@prisma/client";
+import {
+  dedupeLocationPhones,
+  parseLocationPhones,
+} from "@/lib/location-phones";
 
 interface Props {
   classified: ClassifiedWithImages & {
     make: { name: string };
     model: { name: string };
     modelVariant?: { name: string } | null;
+    location?: Location | null;
   };
   favourites: Favourites | null;
 }
@@ -44,6 +49,9 @@ export function ClassifiedView({ classified, favourites }: Props) {
     { l: "Seats", i: <Users className="size-4" />, v: classified.seats },
   ];
   const isFav = favourites?.ids.includes(classified.id) ?? false;
+  const locationPhones = classified.location
+    ? dedupeLocationPhones(parseLocationPhones(classified.location.phones))
+    : [];
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -109,15 +117,31 @@ export function ClassifiedView({ classified, favourites }: Props) {
               <span>Certified Quality</span>
             </div>
             <p className="text-xs text-muted-foreground">Inspected & verified history.</p>
-            <div className="flex items-center justify-between pt-2 border-t text-xs">
-              <span className="flex items-center gap-1.5 font-medium">
-                <MapPin className="size-3.5 text-muted-foreground" />
-                {DEALERSHIP_LOCATIONS[0].city}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-2 border-t gap-2 text-xs">
+              <span className="flex items-center gap-1.5 font-medium uppercase">
+                <MapPin className="size-3.5 text-muted-foreground shrink-0" />
+                {classified.location ? classified.location.name : "Showroom Location"}
               </span>
-              <a href={DEALERSHIP_LOCATIONS[0].phoneHref} className="flex items-center gap-1 text-primary font-semibold hover:underline">
-                <Phone className="size-3" />
-                {DEALERSHIP_LOCATIONS[0].phone}
-              </a>
+              {locationPhones.length > 0 ? (
+                <div className="flex flex-col gap-1.5 items-start sm:items-end">
+                  {locationPhones.map((phone) => {
+                    const cleanPhone = phone.number.replace(/\D/g, "");
+                    return (
+                      <a
+                        key={`${phone.label}-${cleanPhone}`}
+                        href={`tel:${cleanPhone}`}
+                        className="flex items-center gap-1.5 text-primary font-semibold hover:underline"
+                      >
+                        <Phone className="size-3 shrink-0" />
+                        <span className="text-[11px] text-muted-foreground font-normal">({phone.label}):</span>
+                        <span>{phone.number}</span>
+                      </a>
+                    );
+                  })}
+                </div>
+              ) : (
+                <span className="text-muted-foreground text-xs">No direct phone</span>
+              )}
             </div>
           </div>
         </div>

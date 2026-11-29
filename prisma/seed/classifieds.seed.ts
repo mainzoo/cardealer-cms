@@ -1,7 +1,12 @@
 import { PrismaClient, ClassifiedStatus, Transmission, FuelType, BodyType, Color, Drivetrain, CurrencyCode, OdoUnit } from "@prisma/client";
 import { faker } from "@faker-js/faker";
+import type { Location as LocationModel } from "@prisma/client";
 
-export async function seedClassifieds(prisma: PrismaClient, count: number = 50) {
+export async function seedClassifieds(
+    prisma: PrismaClient,
+    count: number = 50,
+    locations: Pick<LocationModel, "id">[],
+) {
     console.time("seedClassifieds");
     console.log(`Generating ${count} classifieds using Faker...`);
 
@@ -18,6 +23,9 @@ export async function seedClassifieds(prisma: PrismaClient, count: number = 50) 
     if (makes.length === 0) {
         console.warn("No makes found in database. Please seed taxonomy first.");
         return;
+    }
+    if (locations.length === 0) {
+        throw new Error("Cannot seed classifieds without at least one location.");
     }
 
     const statuses = Object.values(ClassifiedStatus);
@@ -67,6 +75,7 @@ export async function seedClassifieds(prisma: PrismaClient, count: number = 50) 
                 makeId: make.id,
                 modelId: model.id,
                 modelVariantId: variant ? variant.id : null,
+                locationId: faker.helpers.arrayElement(locations).id,
                 status: faker.helpers.arrayElement(statuses),
                 transmission: faker.helpers.arrayElement(transmissions),
                 fuelType: faker.helpers.arrayElement(fuelTypes),

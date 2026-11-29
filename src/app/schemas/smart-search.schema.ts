@@ -15,6 +15,7 @@ export const smartSearchFiltersSchema = z.object({
   bodyType: z.enum(BODY_TYPES).nullable().optional(),
   transmission: z.enum(TRANSMISSIONS).nullable().optional(),
   fuelType: z.enum(FUEL_TYPES).nullable().optional(),
+  locationSlug: optionalNullableText,
 });
 
 export const smartSearchManualFiltersSchema = smartSearchFiltersSchema.partial();
@@ -25,3 +26,4 @@ export const aiSearchResponseSchema = z.object({
 });
 
 export type AiSearchOutput = z.infer<typeof aiSearchResponseSchema>;
+
