@@ -78,54 +78,56 @@ export default async function Home() {
   };
 
   return (
-    <div className="flex flex-col gap-16 py-6 md:py-12">
+    <div className="flex flex-col gap-16 w-full">
       {/* 1. Welcome Banner Section */}
       <WelcomeBannerSection />
 
-      {/* 2. Smart Search Section */}
-      <SmartSearchSection taxonomies={taxonomies} initialData={initialData} favourites={favourites} locations={locations} />
+      <div className="flex flex-col gap-16 mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8">
+        {/* 2. Smart Search Section */}
+        <SmartSearchSection taxonomies={taxonomies} initialData={initialData} favourites={favourites} locations={locations} />
 
-      {/* 3. Inventory Stats Section */}
-      <InventoryStatsSection totalStockCount={totalStockCount} />
+        {/* 3. Inventory Stats Section */}
+        <InventoryStatsSection totalStockCount={totalStockCount} />
 
-      {/* 4. Body Types Section */}
-      <BodyTypesSection bodyTypeCounts={bodyTypeCounts} />
+        {/* 4. Body Types Section */}
+        <BodyTypesSection bodyTypeCounts={bodyTypeCounts} />
 
-      {/* 5. Best Brands Section */}
-      <BestBrandsSection brands={topBrands} />
+        {/* 5. Best Brands Section */}
+        <BestBrandsSection brands={topBrands} />
 
-      {/* 6. Features Grid */}
-      <section className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        <div className="flex flex-col gap-3 rounded-2xl border border-border/50 bg-card p-6 shadow-sm transition-all hover:border-primary/50">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <ShieldCheck className="h-6 w-6" />
+        {/* 6. Features Grid */}
+        <section className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="flex flex-col gap-3 rounded-2xl border border-border/50 bg-card p-6 shadow-sm transition-all hover:border-primary/50">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <ShieldCheck className="h-6 w-6" />
+            </div>
+            <h3 className="text-lg font-bold text-foreground">Verified Quality</h3>
+            <p className="text-sm text-muted-foreground">
+              Every vehicle in our catalog undergoes rigorous multi-point inspection to ensure absolute peace of mind.
+            </p>
           </div>
-          <h3 className="text-lg font-bold text-foreground">Verified Quality</h3>
-          <p className="text-sm text-muted-foreground">
-            Every vehicle in our catalog undergoes rigorous multi-point inspection to ensure absolute peace of mind.
-          </p>
-        </div>
 
-        <div className="flex flex-col gap-3 rounded-2xl border border-border/50 bg-card p-6 shadow-sm transition-all hover:border-primary/50">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <Zap className="h-6 w-6" />
+          <div className="flex flex-col gap-3 rounded-2xl border border-border/50 bg-card p-6 shadow-sm transition-all hover:border-primary/50">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Zap className="h-6 w-6" />
+            </div>
+            <h3 className="text-lg font-bold text-foreground">AI-Powered Insights</h3>
+            <p className="text-sm text-muted-foreground">
+              Leverage advanced AI features to get smart recommendations, valuation summaries, and vehicle comparisons instantly.
+            </p>
           </div>
-          <h3 className="text-lg font-bold text-foreground">AI-Powered Insights</h3>
-          <p className="text-sm text-muted-foreground">
-            Leverage advanced AI features to get smart recommendations, valuation summaries, and vehicle comparisons instantly.
-          </p>
-        </div>
 
-        <div className="flex flex-col gap-3 rounded-2xl border border-border/50 bg-card p-6 shadow-sm transition-all hover:border-primary/50">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <Sparkles className="h-6 w-6" />
+          <div className="flex flex-col gap-3 rounded-2xl border border-border/50 bg-card p-6 shadow-sm transition-all hover:border-primary/50">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Sparkles className="h-6 w-6" />
+            </div>
+            <h3 className="text-lg font-bold text-foreground">Seamless Process</h3>
+            <p className="text-sm text-muted-foreground">
+              Save your favourite cars, compare specs, and contact our team seamlessly with just a few clicks.
+            </p>
           </div>
-          <h3 className="text-lg font-bold text-foreground">Seamless Process</h3>
-          <p className="text-sm text-muted-foreground">
-            Save your favourite cars, compare specs, and contact our team seamlessly with just a few clicks.
-          </p>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

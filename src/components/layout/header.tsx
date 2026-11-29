@@ -47,9 +47,9 @@ async function LocationPhoneTicker() {
 
 export function PublicHeader() {
   return (
-    <header className="border-b border-border bg-card">
-      {/* Top contact ticker (carbón elevado sutil, ~38px) */}
-      <div className="border-b border-border bg-secondary text-secondary-foreground">
+    <header className="sticky top-0 z-50 w-full bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/80">
+      {/* Top contact ticker (~38px) */}
+      <div className="border-b border-border/40 bg-secondary/50 text-secondary-foreground">
         <div className="mx-auto flex w-full max-w-screen-2xl flex-wrap items-center justify-center gap-x-8 gap-y-1.5 px-4 py-2.5 text-xs font-medium tracking-wide sm:justify-end sm:px-6 sm:text-sm lg:px-8">
           <Suspense fallback={<span className="h-5" aria-hidden="true" />}>
             <LocationPhoneTicker />
