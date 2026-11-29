@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryState, parseAsString } from "nuqs";
-import type { ActiveLocation } from "@/lib/locations";
+import type { ActiveLocation } from "@/config/types";
 
 interface InventoryLocationFilterProps {
   locations: ActiveLocation[];

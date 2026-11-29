@@ -20,6 +20,7 @@ const fetchClassifiedData = async (slug: string) => {
       make: true,
       model: true,
       modelVariant: true,
+      location: true,
       images: {
         orderBy: { isMain: "desc" },
       },

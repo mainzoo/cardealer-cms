@@ -1,52 +1,47 @@
-import type { Location, Prisma } from "@prisma/client";
+import type { ActiveLocation } from "@/config/types";
+import type { Location } from "@prisma/client";
 import { connection } from "next/server";
-import type { LocationPhone } from "@/config/types";
 import { prisma } from "@/lib/prisma";
+import {
+    dedupeLocationPhones,
+    parseLocationPhones,
+} from "@/lib/location-phones";
 
-export type ActiveLocation = Omit<Location, "phones"> & {
-    phones: LocationPhone[];
+type LocationRecord = Omit<ActiveLocation, "phones"> & {
+    phones: Location["phones"];
 };
-
-function parseLocationPhone(value: Prisma.JsonValue): LocationPhone | null {
-    if (typeof value !== "object" || value === null || Array.isArray(value)) {
-        return null;
-    }
-
-    const { label, number, isWhatsapp, isPrimary } = value;
-    if (
-        typeof label !== "string" ||
-        typeof number !== "string" ||
-        typeof isWhatsapp !== "boolean" ||
-        typeof isPrimary !== "boolean" ||
-        !number.replace(/\D/g, "")
-    ) {
-        return null;
-    }
-
-    return { label, number: number.trim(), isWhatsapp, isPrimary };
-}
 
 export async function getActiveLocations(): Promise<ActiveLocation[]> {
     await connection();
 
-    let records: Location[];
+    let records: LocationRecord[];
     try {
         records = await prisma.location.findMany({
             where: { isActive: true },
+            select: {
+                id: true,
+                name: true,
+                slug: true,
+                address: true,
+                city: true,
+                state: true,
+                zipCode: true,
+                country: true,
+                phones: true,
+                businessHours: true,
+                latitude: true,
+                longitude: true,
+                isActive: true,
+            },
             orderBy: { id: "asc" },
         });
     } catch (error) {
         console.error("Failed to load active dealership locations:", error);
         return [];
     }
-
     const locations = records.map(({ phones, ...location }) => ({
         ...location,
-        phones: Array.isArray(phones)
-            ? phones
-                  .map(parseLocationPhone)
-                  .filter((phone): phone is LocationPhone => phone !== null)
-            : [],
+        phones: dedupeLocationPhones(parseLocationPhones(phones)),
     }));
 
     const candidates = locations

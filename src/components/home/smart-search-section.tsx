@@ -21,7 +21,7 @@ import { aiSmartSearchAction } from "@/app/actions/smart-search.action";
 import type { SmartSearchState } from "@/app/actions/smart-search.action";
 import { BODY_TYPES, TRANSMISSIONS } from "@/config/classified-enums";
 
-import type { ActiveLocation } from "@/lib/locations";
+import type { ActiveLocation } from "@/config/types";
 
 interface Taxonomies {
   makes: { id: number; name: string }[];

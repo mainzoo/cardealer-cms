@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import type { Location, Prisma } from "@prisma/client";
 
 export interface LocationPhone {
     label: string;
@@ -6,6 +6,28 @@ export interface LocationPhone {
     isWhatsapp: boolean;
     isPrimary: boolean;
 }
+
+export type ActiveLocation = Omit<
+    Pick<
+        Location,
+        | "id"
+        | "name"
+        | "slug"
+        | "address"
+        | "city"
+        | "state"
+        | "zipCode"
+        | "country"
+        | "phones"
+        | "businessHours"
+        | "latitude"
+        | "longitude"
+        | "isActive"
+    >,
+    "phones"
+> & {
+    phones: LocationPhone[];
+};
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 

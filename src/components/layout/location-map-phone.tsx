@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { MapPin, ExternalLink } from "lucide-react";
-import type { ActiveLocation } from "@/lib/locations";
+import type { ActiveLocation } from "@/config/types";
 import {
   Select,
   SelectContent,
@@ -44,7 +44,10 @@ export function LocationMapPhone({ locations }: LocationMapPhoneProps) {
     <div className="flex flex-col items-center w-full max-w-[310px] sm:max-w-[330px] mx-auto gap-3">
       {locations.length > 1 ? (
         <div className="w-full">
-          <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <label
+            htmlFor="showroom-location"
+            className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
+          >
             <MapPin className="h-3.5 w-3.5 text-primary" />
             <span>Select Showroom Location</span>
           </label>
@@ -54,7 +57,10 @@ export function LocationMapPhone({ locations }: LocationMapPhoneProps) {
               if (val) setSelectedId(val);
             }}
           >
-            <SelectTrigger className="w-full bg-card shadow-sm">
+            <SelectTrigger
+              id="showroom-location"
+              className="w-full bg-card shadow-sm"
+            >
               <SelectValue placeholder="Select showroom...">
                 {selectedLocation
                   ? `${selectedLocation.name} — ${selectedLocation.city}, ${selectedLocation.state}`
