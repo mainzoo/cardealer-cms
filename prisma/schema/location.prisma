@@ -8,6 +8,7 @@ model Location {
     zipCode    String?     @map("zip_code")
     country    String      @default("US")
     phones     Json        @default("[]") @db.JsonB
+    businessHours String?  @map("business_hours")
     email      String?
     latitude   Float?
     longitude  Float?
