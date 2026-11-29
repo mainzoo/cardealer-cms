@@ -39,6 +39,7 @@ type SearchFilters = {
   bodyType: (typeof BODY_TYPES)[number] | null;
   transmission: (typeof TRANSMISSIONS)[number] | null;
   fuelType: (typeof FUEL_TYPES)[number] | null;
+  locationSlug: string | null;
 };
 
 export interface SmartSearchState {
@@ -234,6 +235,7 @@ export async function aiSmartSearchAction(
     transmission:
       validManualFilters.transmission ?? parsed.transmission ?? null,
     fuelType: validManualFilters.fuelType ?? parsed.fuelType ?? null,
+    locationSlug: validManualFilters.locationSlug ?? null,
   });
   const finalFilters: SearchFilters = {
     q: parsedFinalFilters.q ?? null,
@@ -246,6 +248,7 @@ export async function aiSmartSearchAction(
     bodyType: parsedFinalFilters.bodyType ?? null,
     transmission: parsedFinalFilters.transmission ?? null,
     fuelType: parsedFinalFilters.fuelType ?? null,
+    locationSlug: parsedFinalFilters.locationSlug ?? null,
   };
 
   const where: Prisma.ClassifiedWhereInput = {
@@ -302,6 +305,9 @@ export async function aiSmartSearchAction(
       ? { transmission: finalFilters.transmission }
       : {}),
     ...(finalFilters.fuelType ? { fuelType: finalFilters.fuelType } : {}),
+    ...(finalFilters.locationSlug && finalFilters.locationSlug !== "all"
+      ? { location: { is: { slug: finalFilters.locationSlug } } }
+      : {}),
   };
 
   const [classifieds, total] = await Promise.all([

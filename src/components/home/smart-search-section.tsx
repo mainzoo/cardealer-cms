@@ -21,6 +21,8 @@ import { aiSmartSearchAction } from "@/app/actions/smart-search.action";
 import type { SmartSearchState } from "@/app/actions/smart-search.action";
 import { BODY_TYPES, TRANSMISSIONS } from "@/config/classified-enums";
 
+import type { ActiveLocation } from "@/lib/locations";
+
 interface Taxonomies {
   makes: { id: number; name: string }[];
   models: { id: number; name: string; makeId: number }[];
@@ -31,16 +33,19 @@ interface Props {
   taxonomies: Taxonomies;
   initialData: SmartSearchState;
   favourites: Favourites | null;
+  locations?: ActiveLocation[];
 }
+
 
 const formatEnumLabel = (v: string) => v.split("_").map((p) => p.charAt(0) + p.slice(1).toLowerCase()).join(" ");
 const PRICE_STEPS = [10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000, 100000, 150000];
 
-export function SmartSearchSection({ taxonomies, initialData, favourites }: Props) {
+export function SmartSearchSection({ taxonomies, initialData, favourites, locations = [] }: Props) {
   const [prompt, setPrompt] = useState("");
   const [isPending, startTransition] = useTransition();
   const [data, setData] = useState<SmartSearchState>(initialData);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [selectedLocationSlug, setSelectedLocationSlug] = useState<string>("all");
 
   const [make, setMake] = useState<string>(data.filters.make || "");
   const [model, setModel] = useState<string>(data.filters.model || "");
@@ -66,15 +71,30 @@ export function SmartSearchSection({ taxonomies, initialData, favourites }: Prop
   const runSearch = (
     searchPrompt: string,
     manualFilters: Parameters<typeof aiSmartSearchAction>[1],
+    locSlug: string = selectedLocationSlug,
   ) => {
     startTransition(async () => {
       try {
-        const result = await aiSmartSearchAction(searchPrompt, manualFilters);
+        const result = await aiSmartSearchAction(searchPrompt, {
+          ...manualFilters,
+          locationSlug: locSlug,
+        });
         updateFromResult(result);
       } catch {
         toast.error("Search failed. Please try again.");
       }
     });
+  };
+
+  const handleLocationChange = (locSlug: string) => {
+    setSelectedLocationSlug(locSlug);
+    runSearch(prompt, {
+      make: make || null,
+      model: model || null,
+      bodyType: bodyType || null,
+      maxPrice: maxPrice ? Number(maxPrice) : null,
+      transmission: transmission || null,
+    }, locSlug);
   };
 
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
@@ -95,7 +115,8 @@ export function SmartSearchSection({ taxonomies, initialData, favourites }: Prop
     setBodyType("");
     setMaxPrice("");
     setTransmission("");
-    runSearch("", {});
+    setSelectedLocationSlug("all");
+    runSearch("", {}, "all");
   };
 
   const selectedMakeObj = taxonomies.makes.find((m) => m.name === make);
@@ -120,6 +141,9 @@ export function SmartSearchSection({ taxonomies, initialData, favourites }: Prop
   if (data.filters.bodyType) inventoryParams.set("bodyType", data.filters.bodyType);
   if (data.filters.transmission) inventoryParams.set("transmission", data.filters.transmission);
   if (data.filters.maxPrice) inventoryParams.set("maxPrice", String(data.filters.maxPrice));
+  if (selectedLocationSlug && selectedLocationSlug !== "all") {
+    inventoryParams.set("location", selectedLocationSlug);
+  }
 
   const inventoryHref = `${routes.inventory}${inventoryParams.toString() ? `?${inventoryParams.toString()}` : ""}`;
 
@@ -263,9 +287,40 @@ export function SmartSearchSection({ taxonomies, initialData, favourites }: Prop
       )}
 
       <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold tracking-tight">Recommended Vehicles</h3>
-          <Link href={inventoryHref} className="text-sm font-semibold text-primary hover:underline inline-flex items-center gap-1">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <h3 className="text-lg font-bold tracking-tight">Recommended Vehicles</h3>
+            {locations.length > 0 && (
+              <div className="flex items-center gap-1 bg-muted p-1 rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => handleLocationChange("all")}
+                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
+                    selectedLocationSlug === "all"
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  All Locations
+                </button>
+                {locations.map((loc) => (
+                  <button
+                    key={loc.id}
+                    type="button"
+                    onClick={() => handleLocationChange(loc.slug)}
+                    className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
+                      selectedLocationSlug === loc.slug
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {loc.name}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <Link href={inventoryHref} className="text-sm font-semibold text-primary hover:underline inline-flex items-center gap-1 self-start sm:self-auto">
             View all ({data.total}) <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

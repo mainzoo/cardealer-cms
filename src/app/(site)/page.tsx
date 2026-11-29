@@ -1,10 +1,12 @@
 export const instant = false;
+
 import React from "react";
 import { connection } from "next/server";
 import { ShieldCheck, Zap, Sparkles } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
+import { getActiveLocations } from "@/lib/locations";
 import { aiSmartSearchAction } from "@/app/actions/smart-search.action";
 import { SmartSearchSection } from "@/components/home/smart-search-section";
 import { WelcomeBannerSection } from "@/components/home/welcome-banner-section";
@@ -16,7 +18,7 @@ import { Favourites } from "@/config/types";
 export default async function Home() {
   await connection();
 
-  const [makes, models, ranges, sourceId, bodyTypeCounts, topBrands, totalStockCount] = await Promise.all([
+  const [makes, models, ranges, sourceId, bodyTypeCounts, topBrands, totalStockCount, locations] = await Promise.all([
     prisma.make.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
     prisma.model.findMany({ select: { id: true, name: true, makeId: true }, orderBy: { name: "asc" } }),
     prisma.classified.aggregate({
@@ -58,6 +60,7 @@ export default async function Home() {
     prisma.classified.count({
       where: { status: "LIVE" },
     }),
+    getActiveLocations(),
   ]);
 
   const members = sourceId ? await redis.smembers(sourceId) : [];
@@ -80,7 +83,7 @@ export default async function Home() {
       <WelcomeBannerSection />
 
       {/* 2. Smart Search Section */}
-      <SmartSearchSection taxonomies={taxonomies} initialData={initialData} favourites={favourites} />
+      <SmartSearchSection taxonomies={taxonomies} initialData={initialData} favourites={favourites} locations={locations} />
 
       {/* 3. Inventory Stats Section */}
       <InventoryStatsSection totalStockCount={totalStockCount} />
@@ -126,6 +129,7 @@ export default async function Home() {
     </div>
   );
 }
+
 
 
 
