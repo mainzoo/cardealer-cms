@@ -9,9 +9,9 @@ interface PublicLayoutProps {
 
 export function PublicLayout({ children }: PublicLayoutProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-screen flex-col bg-background overflow-x-clip">
       <PublicHeader />
-      <main className="flex-1 mx-auto w-full max-w-screen-2xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="flex-1 w-full pb-8">
         {children}
       </main>
       <ContactBanner />
@@ -19,4 +19,6 @@ export function PublicLayout({ children }: PublicLayoutProps) {
     </div>
   );
 }
+
+
 
