@@ -18,9 +18,12 @@ import {
 } from "@/config/classified-enums";
 import type { CustomPageProps, Favourites } from "@/config/types";
 import { prisma } from "@/lib/prisma";
+import { getActiveLocations } from "@/lib/locations";
 import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
 import { FilterSidebar } from "@/components/inventory/filter-sidebar";
+
+import { InventoryLocationFilter } from "@/components/inventory/inventory-location-filter";
 
 const pageSchema = z
   .string()
@@ -72,6 +75,7 @@ const inventoryFiltersSchema = z
     color: optionalEnumFilter(COLORS),
     drivetrain: optionalEnumFilter(DRIVETRAINS),
     doors: optionalDoorsFilter,
+    location: optionalTextFilter,
   })
   .transform((filters) => {
     const normalized = { ...filters };
@@ -216,6 +220,9 @@ const fetchInventoryData = async (
     ...(filters.color ? { color: filters.color } : {}),
     ...(filters.drivetrain ? { drivetrain: filters.drivetrain } : {}),
     ...(filters.doors !== undefined ? { doors: filters.doors } : {}),
+    ...(filters.location && filters.location !== "all"
+      ? { location: { is: { slug: filters.location } } }
+      : {}),
   };
 
   const [classifieds, total] = await Promise.all([
@@ -326,30 +333,38 @@ async function InventoryResults({
     color: getQueryValue(resolved.color),
     drivetrain: getQueryValue(resolved.drivetrain),
     doors: getQueryValue(resolved.doors),
+    location: getQueryValue(resolved.location),
   });
 
-  const [data, sourceId] = await Promise.all([
+  const [data, sourceId, locations] = await Promise.all([
     fetchInventoryData(requestedPage, filters),
     getSourceId(),
+    getActiveLocations(),
   ]);
 
   const members = sourceId ? await redis.smembers(sourceId) : [];
   const favourites: Favourites = { ids: members.map(Number) };
   const { classifieds, total, totalPages } = data;
 
-  if (total === 0) {
-    return (
-      <div className="grid grid-cols-1 gap-6 rounded-xl border border-dashed p-8 text-center">
-        <p className="text-sm text-muted-foreground">No vehicles found matching your filters.</p>
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-col gap-8">
-      <p className="text-muted-foreground">We have found {total} classifieds</p>
-      <ClassifiedsList classifieds={classifieds} favourites={favourites} />
-      {totalPages > 1 && <CustomPagination totalPages={totalPages} />}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <p className="text-muted-foreground">We have found {total} classifieds</p>
+        {locations.length > 0 && (
+          <InventoryLocationFilter locations={locations} currentSlug={filters.location || "all"} />
+        )}
+      </div>
+
+      {total === 0 ? (
+        <div className="grid grid-cols-1 gap-6 rounded-xl border border-dashed p-8 text-center">
+          <p className="text-sm text-muted-foreground">No vehicles found matching your filters.</p>
+        </div>
+      ) : (
+        <>
+          <ClassifiedsList classifieds={classifieds} favourites={favourites} />
+          {totalPages > 1 && <CustomPagination totalPages={totalPages} />}
+        </>
+      )}
     </div>
   );
 }
