@@ -55,7 +55,6 @@ export default async function Home() {
           _count: "desc",
         },
       },
-      take: 8,
     }),
     prisma.classified.count({
       where: { status: "LIVE" },

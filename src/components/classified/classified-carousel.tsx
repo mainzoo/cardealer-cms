@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Image from "next/image";
 import { thumbHashToDataURL } from "thumbhash";
 import { ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "cn";
+import { ClassifiedImage as VehicleImage } from "@/components/shared/classified-image";
 
 interface ClassifiedImage {
   id: number;
@@ -39,7 +39,7 @@ const getBlurDataURL = (thumbhash?: string | null) => {
 export function ClassifiedCarousel({ images, title }: ClassifiedCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const safeImages = images.length > 0 ? images : [{ id: 0, src: "/placeholder.svg", alt: title || "Vehicle", thumbhash: null, isMain: true }];
+  const safeImages = images.length > 0 ? images : [{ id: 0, src: "", alt: title || "Vehicle", thumbhash: null, isMain: true }];
   const currentImage = safeImages[currentIndex] || safeImages[0];
 
   const blurDataURL = useMemo(
@@ -59,7 +59,7 @@ export function ClassifiedCarousel({ images, title }: ClassifiedCarouselProps) {
     <div className="flex flex-col gap-4">
       {/* Main Image */}
       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-muted border shadow-sm">
-        <Image
+        <VehicleImage
           placeholder="blur"
           blurDataURL={blurDataURL}
           src={currentImage.src}
@@ -118,7 +118,7 @@ export function ClassifiedCarousel({ images, title }: ClassifiedCarouselProps) {
                   : "border-transparent opacity-70 hover:opacity-100"
               )}
             >
-              <Image
+              <VehicleImage
                 src={img.src}
                 alt={img.alt || `Thumbnail ${idx + 1}`}
                 className="object-cover"

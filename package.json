@@ -21,6 +21,7 @@
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
     "csv": "^6.6.4",
+    "embla-carousel-react": "^8.6.0",
     "framer-motion": "^14.14.0",
     "html-react-parser": "^6.1.10",
     "ky": "^2.2.0",

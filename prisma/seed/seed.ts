@@ -8,7 +8,7 @@ async function main() {
     console.log("Seeding database...");
     await seedTaxonomy(prisma);
     const locations = await seedLocations(prisma);
-    await seedClassifieds(prisma, 30, locations);
+    await seedClassifieds(prisma, locations);
     await seedImages(prisma);
 }
 
