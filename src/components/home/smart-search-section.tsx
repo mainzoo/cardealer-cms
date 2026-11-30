@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   LoaderCircle,
+  MapPin,
   RefreshCw,
   Search,
   SlidersHorizontal,
@@ -147,6 +148,8 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
 
   const inventoryHref = `${routes.inventory}${inventoryParams.toString() ? `?${inventoryParams.toString()}` : ""}`;
 
+  const selectedLocationObj = locations.find((l) => l.slug === selectedLocationSlug);
+
   return (
     <section className="flex flex-col gap-8 rounded-3xl border border-border/60 bg-card p-6 md:p-10 shadow-lg">
       <div className="flex flex-col items-center text-center gap-3">
@@ -287,40 +290,65 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
       )}
 
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <h3 className="text-lg font-bold tracking-tight">Recommended Vehicles</h3>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex items-center justify-between sm:justify-start gap-3">
+              <h3 className="text-lg font-bold tracking-tight">Recommended Vehicles</h3>
+              <Link href={inventoryHref} className="text-sm font-semibold text-primary hover:underline inline-flex items-center gap-1 sm:hidden">
+                View all ({data.total}) <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
             {locations.length > 0 && (
-              <div className="flex items-center gap-1 bg-muted p-1 rounded-xl">
-                <button
-                  type="button"
-                  onClick={() => handleLocationChange("all")}
-                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
-                    selectedLocationSlug === "all"
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  All Locations
-                </button>
-                {locations.map((loc) => (
+              <>
+                <div className="w-full sm:hidden">
+                  <Select value={selectedLocationSlug} onValueChange={(val) => handleLocationChange(val ?? "all")}>
+                    <SelectTrigger className="w-full bg-background">
+                      <MapPin className="h-4 w-4 text-primary shrink-0 mr-2" />
+                      <SelectValue placeholder="All Locations">
+                        {selectedLocationSlug === "all" ? "All Locations" : selectedLocationObj?.name || "All Locations"}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Locations</SelectItem>
+                      {locations.map((loc) => (
+                        <SelectItem key={loc.id} value={loc.slug}>
+                          {loc.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="hidden sm:inline-flex items-center gap-1 bg-muted p-1 rounded-xl whitespace-nowrap">
                   <button
-                    key={loc.id}
                     type="button"
-                    onClick={() => handleLocationChange(loc.slug)}
-                    className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
-                      selectedLocationSlug === loc.slug
+                    onClick={() => handleLocationChange("all")}
+                    className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                      selectedLocationSlug === "all"
                         ? "bg-primary text-primary-foreground shadow-sm"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    {loc.name}
+                    All Locations
                   </button>
-                ))}
-              </div>
+                  {locations.map((loc) => (
+                    <button
+                      key={loc.id}
+                      type="button"
+                      onClick={() => handleLocationChange(loc.slug)}
+                      className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                        selectedLocationSlug === loc.slug
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {loc.name}
+                    </button>
+                  ))}
+                </div>
+              </>
             )}
           </div>
-          <Link href={inventoryHref} className="text-sm font-semibold text-primary hover:underline inline-flex items-center gap-1 self-start sm:self-auto">
+          <Link href={inventoryHref} className="text-sm font-semibold text-primary hover:underline hidden sm:inline-flex items-center gap-1">
             View all ({data.total}) <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
