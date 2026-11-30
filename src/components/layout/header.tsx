@@ -4,9 +4,11 @@ import { routes } from "@/config/routes";
 import { FavouriteCounter } from "@/components/layout/favourite-counter";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { DesktopNav, MobileNav } from "@/components/layout/nav-menu";
+import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
 import { getActiveLocations } from "@/lib/locations";
+import { getTranslations } from "next-intl/server";
 import { Phone, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,7 +28,15 @@ async function CounterWrapper() {
   return <FavouriteCounter initialCount={members.length} />;
 }
 
-function MobilePhoneDropdown({ locations }: { locations: ActiveLocation[] }) {
+function MobilePhoneDropdown({
+  locations,
+  callLocationsLabel,
+  showroomPhonesLocationsLabel,
+}: {
+  locations: ActiveLocation[];
+  callLocationsLabel: string;
+  showroomPhonesLocationsLabel: string;
+}) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -37,14 +47,14 @@ function MobilePhoneDropdown({ locations }: { locations: ActiveLocation[] }) {
             className="h-8 gap-1.5 px-2.5 text-xs font-semibold text-secondary-foreground hover:bg-secondary/80"
           >
             <Phone className="h-3.5 w-3.5 text-primary shrink-0" />
-            <span>Call / Locations</span>
+            <span>{callLocationsLabel}</span>
             <ChevronDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
           </Button>
         }
       />
       <DropdownMenuContent align="end" className="w-72">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Showroom Phones & Locations</DropdownMenuLabel>
+          <DropdownMenuLabel>{showroomPhonesLocationsLabel}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           {locations.map((location) => {
             const phone =
@@ -77,7 +87,11 @@ function MobilePhoneDropdown({ locations }: { locations: ActiveLocation[] }) {
 }
 
 async function LocationPhoneTicker() {
-  const locations = await getActiveLocations();
+  const [locations, tNavigation, tContact] = await Promise.all([
+    getActiveLocations(),
+    getTranslations("Navigation"),
+    getTranslations("Contact"),
+  ]);
 
   return (
     <>
@@ -108,7 +122,11 @@ async function LocationPhoneTicker() {
 
       {/* Mobile dropdown: md:hidden */}
       <div className="flex md:hidden items-center justify-center w-full">
-        <MobilePhoneDropdown locations={locations} />
+        <MobilePhoneDropdown
+          locations={locations}
+          callLocationsLabel={tNavigation("callLocations")}
+          showroomPhonesLocationsLabel={tContact("showroomPhonesLocations")}
+        />
       </div>
     </>
   );
@@ -146,6 +164,7 @@ export function PublicHeader() {
             >
               <CounterWrapper />
             </Suspense>
+            <LocaleSwitcher />
             <ThemeToggle />
             <MobileNav />
           </div>

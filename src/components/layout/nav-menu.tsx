@@ -3,6 +3,7 @@
 import React, { Suspense } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { navLinks } from "@/config/constants";
+import { useTranslations } from "next-intl";
 import { cn } from "cn";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,9 +19,10 @@ export { navLinks };
 
 function DesktopNavContent() {
   const pathname = usePathname();
+  const t = useTranslations("Navigation");
 
   return (
-    <nav aria-label="Main navigation" className="hidden md:flex items-center gap-6">
+    <nav aria-label={t("mainNavigation")} className="hidden md:flex items-center gap-6">
       {navLinks.map((link) => {
         const isActive = pathname === link.href;
         return (
@@ -34,7 +36,7 @@ function DesktopNavContent() {
                 : "text-foreground/80 hover:text-primary"
             )}
           >
-            {link.name}
+            {t(link.key)}
           </Link>
         );
       })}
@@ -53,6 +55,7 @@ export function DesktopNav() {
 function MobileNavContent() {
   const [open, setOpen] = React.useState(false);
   const pathname = usePathname();
+  const t = useTranslations("Navigation");
 
   return (
     <div className="md:hidden">
@@ -62,7 +65,7 @@ function MobileNavContent() {
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Open navigation menu"
+              aria-label={t("openNavigationMenu")}
               className="text-foreground"
             >
               <Menu className="h-5 w-5" />
@@ -75,7 +78,7 @@ function MobileNavContent() {
               CarDealer CMS
             </SheetTitle>
           </SheetHeader>
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-2 px-4 py-2">
+          <nav aria-label={t("mobileNavigation")} className="flex flex-col gap-2 px-4 py-2">
             {navLinks.map((link) => {
               const isActive = pathname === link.href;
               return (
@@ -90,7 +93,7 @@ function MobileNavContent() {
                       : "text-foreground/80 hover:bg-muted hover:text-foreground"
                   )}
                 >
-                  {link.name}
+                  {t(link.key)}
                 </Link>
               );
             })}
@@ -108,4 +111,3 @@ export function MobileNav() {
     </Suspense>
   );
 }
-

@@ -12,12 +12,22 @@
     "home": "Home",
     "inventory": "Inventory",
     "favourites": "Favourites",
-    "callLocations": "Call / Locations"
+    "callLocations": "Call / Locations",
+    "changeLanguage": "Change language",
+    "language": "Language",
+    "mainNavigation": "Main navigation",
+    "openNavigationMenu": "Open navigation menu",
+    "mobileNavigation": "Mobile navigation"
   },
   "Hero": {
+    "badge": "Welcome to CarDealer CMS",
     "tagline": "AI Smart Search & Filters",
-    "title": "Describe your ideal vehicle",
-    "subtitle": "Type your preferences in natural language or use the filters below to instantly find your next car."
+    "title": "Find the Right Car for Your Everyday Drive",
+    "subtitle": "Browse reliable, inspected vehicles at transparent prices. Compare specs, save your favourites, and connect with our team in minutes.",
+    "browseInventory": "Browse Inventory",
+    "viewFavourites": "View Favourites",
+    "aiSearchTitle": "Describe your ideal vehicle",
+    "aiSearchSubtitle": "Type your preferences in natural language or use the filters below to instantly find your next car."
   },
   "SmartSearch": {
     "recommended": "Recommended Vehicles"
@@ -29,11 +39,45 @@
     "noResults": "No vehicles found matching your filters."
   },
   "Contact": {
-    "bannerTitle": "Ready to Find Your Next Car?",
-    "bannerSubtitle": "Visit our showroom or contact our team for personalized assistance.",
-    "locationsTitle": "Showroom Locations"
+    "badge": "Visit Our Showrooms",
+    "bannerTitle": "Connect With Our Team Today",
+    "bannerSubtitle": "Whether you are looking to test drive your dream car, appraise your trade-in, or discuss flexible financing options, our experts are ready to assist you.",
+    "locationsTitle": "Showroom Locations",
+    "locationLabel": "Location",
+    "phoneLabel": "Phone Direct",
+    "businessHours": "Business Hours",
+    "noLocations": "No active locations are available right now.",
+    "noPhones": "No phone numbers available.",
+    "mapsLabel": "Maps",
+    "selectShowroom": "Select Showroom Location",
+    "showroomPhonesLocations": "Showroom Phones & Locations",
+    "selectShowroomPlaceholder": "Select showroom...",
+    "showroomName": "{name} Showroom",
+    "findUs": "FIND US",
+    "findUsAt": "FIND US • {name}",
+    "mapsLinkLabel": "Open {name} in Google Maps",
+    "mapTitle": "{name} map",
+    "socialLinkLabel": "Visit our {name} page"
   },
   "Footer": {
-    "rights": "All rights reserved."
+    "description": "Your premier destination for finding, comparing, and managing exceptional vehicles with confidence and ease.",
+    "quickLinks": "Quick Links",
+    "stayUpdated": "Stay Updated",
+    "newsletterDesc": "Subscribe to receive updates on newly arrived inventory, special promotions, and exclusive automotive insights.",
+    "firstNamePlaceholder": "First name",
+    "lastNamePlaceholder": "Last name",
+    "emailPlaceholder": "Enter your email",
+    "subscribeButton": "Subscribe",
+    "subscribing": "Subscribing...",
+    "firstNameRequired": "First name is required.",
+    "lastNameRequired": "Last name is required.",
+    "invalidEmail": "Enter a valid email address.",
+    "invalidInput": "Please check your information and try again.",
+    "success": "Successfully subscribed to our newsletter!",
+    "alreadySubscribed": "Your newsletter subscription has been updated.",
+    "subscribeError": "Something went wrong. Please try again later.",
+    "socialLinkLabel": "Visit our {name} page",
+    "rights": "All rights reserved.",
+    "license": "Dealer License #123456789 • EIN: 12-3456789"
   }
 }

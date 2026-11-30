@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { routes } from "@/config/routes";
 import { navLinks } from "@/config/constants";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
+import { getTranslations } from "next-intl/server";
 import {
   SiFacebook,
   SiInstagram,
@@ -17,7 +18,11 @@ const socialLinks = [
   { name: "YouTube", href: "https://youtube.com", icon: SiYoutube },
 ] as const;
 
-export function PublicFooter() {
+export async function PublicFooter() {
+  const [tFooter, tNav] = await Promise.all([
+    getTranslations("Footer"),
+    getTranslations("Navigation"),
+  ]);
   const currentYear = 2026;
 
   return (
@@ -34,8 +39,7 @@ export function PublicFooter() {
               CarDealer CMS
             </Link>
             <p className="text-sm text-muted-foreground">
-              Your premier destination for finding, comparing, and managing
-              exceptional vehicles with confidence and ease.
+              {tFooter("description")}
             </p>
             <div className="flex items-center gap-4">
               {socialLinks.map((social) => {
@@ -46,7 +50,7 @@ export function PublicFooter() {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`Visit our ${social.name} page`}
+                    aria-label={tFooter("socialLinkLabel", { name: social.name })}
                     className="text-muted-foreground transition-colors hover:text-primary"
                   >
                     <IconComponent className="h-5 w-5" />
@@ -59,7 +63,7 @@ export function PublicFooter() {
           {/* Column 2: Quick Navigation */}
           <div className="flex flex-col gap-4">
             <h3 className="font-heading text-base font-semibold uppercase tracking-wider text-foreground">
-              Quick Links
+              {tFooter("quickLinks")}
             </h3>
             <ul className="flex flex-col gap-2.5">
               {navLinks.map((link) => (
@@ -68,7 +72,7 @@ export function PublicFooter() {
                     href={link.href}
                     className="text-sm text-muted-foreground transition-colors hover:text-primary"
                   >
-                    {link.name}
+                    {tNav(link.key)}
                   </Link>
                 </li>
               ))}
@@ -78,11 +82,10 @@ export function PublicFooter() {
           {/* Column 3: Newsletter Form */}
           <div className="flex flex-col gap-4">
             <h3 className="font-heading text-base font-semibold uppercase tracking-wider text-foreground">
-              Stay Updated
+              {tFooter("stayUpdated")}
             </h3>
             <p className="text-sm text-muted-foreground">
-              Subscribe to receive updates on newly arrived inventory, special
-              promotions, and exclusive automotive insights.
+              {tFooter("newsletterDesc")}
             </p>
             <NewsletterForm />
           </div>
@@ -90,9 +93,9 @@ export function PublicFooter() {
 
         {/* Bottom Legal & Corporate Info */}
         <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-center text-sm text-muted-foreground sm:flex-row">
-          <p>&copy; {currentYear} CarDealer CMS. All rights reserved.</p>
+          <p>&copy; {currentYear} CarDealer CMS. {tFooter("rights")}</p>
           <p className="text-xs">
-            Dealer License #123456789 &bull; EIN: 12-3456789
+            {tFooter("license")}
           </p>
         </div>
       </div>

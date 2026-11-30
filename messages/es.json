@@ -12,12 +12,22 @@
     "home": "Inicio",
     "inventory": "Inventario",
     "favourites": "Favoritos",
-    "callLocations": "Llamar / Sucursales"
+    "callLocations": "Llamar / Sucursales",
+    "changeLanguage": "Cambiar idioma",
+    "language": "Idioma",
+    "mainNavigation": "Navegación principal",
+    "openNavigationMenu": "Abrir menú de navegación",
+    "mobileNavigation": "Navegación móvil"
   },
   "Hero": {
+    "badge": "Bienvenido a CarDealer CMS",
     "tagline": "Búsqueda Inteligente con IA",
-    "title": "Describe tu vehículo ideal",
-    "subtitle": "Escribe tus preferencias en lenguaje natural o usa los filtros inferiores para encontrar tu próximo auto al instante."
+    "title": "Encuentra el auto perfecto para tu día a día",
+    "subtitle": "Explora vehículos confiables e inspeccionados a precios transparentes. Compara especificaciones, guarda tus favoritos y contacta a nuestro equipo en minutos.",
+    "browseInventory": "Explorar inventario",
+    "viewFavourites": "Ver favoritos",
+    "aiSearchTitle": "Describe tu vehículo ideal",
+    "aiSearchSubtitle": "Escribe tus preferencias en lenguaje natural o usa los filtros inferiores para encontrar tu próximo auto al instante."
   },
   "SmartSearch": {
     "recommended": "Vehículos recomendados"
@@ -29,11 +39,45 @@
     "noResults": "No se encontraron vehículos que coincidan con tus filtros."
   },
   "Contact": {
-    "bannerTitle": "¿Listo para encontrar tu próximo auto?",
-    "bannerSubtitle": "Visita nuestro salón de exposición o contacta a nuestro equipo para recibir asistencia personalizada.",
-    "locationsTitle": "Sucursales"
+    "badge": "Visita nuestras sucursales",
+    "bannerTitle": "Conéctate con nuestro equipo hoy",
+    "bannerSubtitle": "Ya sea que busques probar el auto de tus sueños, tasar tu vehículo actual o analizar opciones de financiación, nuestros expertos están listos para ayudarte.",
+    "locationsTitle": "Sucursales",
+    "locationLabel": "Ubicación",
+    "phoneLabel": "Teléfono directo",
+    "businessHours": "Horario de atención",
+    "noLocations": "No hay sucursales activas disponibles en este momento.",
+    "noPhones": "No hay números de teléfono disponibles.",
+    "mapsLabel": "Mapas",
+    "selectShowroom": "Seleccionar sucursal",
+    "showroomPhonesLocations": "Teléfonos y sucursales",
+    "selectShowroomPlaceholder": "Selecciona una sucursal...",
+    "showroomName": "Sucursal de {name}",
+    "findUs": "ENCUÉNTRANOS",
+    "findUsAt": "ENCUÉNTRANOS • {name}",
+    "mapsLinkLabel": "Abrir {name} en Google Maps",
+    "mapTitle": "Mapa de {name}",
+    "socialLinkLabel": "Visita nuestra página de {name}"
   },
   "Footer": {
-    "rights": "Todos los derechos reservados."
+    "description": "Tu destino principal para encontrar, comparar y gestionar vehículos excepcionales con confianza y facilidad.",
+    "quickLinks": "Enlaces rápidos",
+    "stayUpdated": "Mantente actualizado",
+    "newsletterDesc": "Suscríbete para recibir actualizaciones sobre inventario recién llegado, promociones especiales e información automotriz exclusiva.",
+    "firstNamePlaceholder": "Nombre",
+    "lastNamePlaceholder": "Apellido",
+    "emailPlaceholder": "Ingresa tu correo",
+    "subscribeButton": "Suscribirse",
+    "subscribing": "Suscribiendo...",
+    "firstNameRequired": "El nombre es obligatorio.",
+    "lastNameRequired": "El apellido es obligatorio.",
+    "invalidEmail": "Ingresa un correo electrónico válido.",
+    "invalidInput": "Revisa tus datos e inténtalo de nuevo.",
+    "success": "Te suscribiste correctamente a nuestro boletín.",
+    "alreadySubscribed": "Tu suscripción al boletín se ha actualizado.",
+    "subscribeError": "Ocurrió un error. Inténtalo de nuevo más tarde.",
+    "socialLinkLabel": "Visita nuestra página de {name}",
+    "rights": "Todos los derechos reservados.",
+    "license": "Licencia de Concesionario #123456789 • EIN: 12-3456789"
   }
 }
