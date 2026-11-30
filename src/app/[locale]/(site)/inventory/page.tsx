@@ -1,7 +1,10 @@
+export const instant = false;
+
 import { Prisma } from "@prisma/client"
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { z } from "zod";
+import { setRequestLocale } from "next-intl/server";
 import { ClassifiedsList } from "@/components/inventory/classifieds-list";
 import { ClassifiedsSkeletonGrid } from "@/components/shared/classifieds-skeleton-grid";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,7 +19,7 @@ import {
   ODO_UNITS,
   TRANSMISSIONS,
 } from "@/config/classified-enums";
-import type { CustomPageProps, Favourites } from "@/config/types";
+import type { Favourites } from "@/config/types";
 import { prisma } from "@/lib/prisma";
 import { getActiveLocations } from "@/lib/locations";
 import { redis } from "@/lib/redis-store";
@@ -369,7 +372,16 @@ async function InventoryResults({
   );
 }
 
-export default function InventoryPage({ searchParams }: CustomPageProps) {
+export default async function InventoryPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<InventorySearchParams>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
   return (
     <div className="mx-auto flex flex-col gap-6 w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 pt-8">
       <div className="flex flex-col gap-2">

@@ -1,0 +1,39 @@
+{
+  "Common": {
+    "search": "Buscar",
+    "allLocations": "Todas las sucursales",
+    "viewAll": "Ver todo",
+    "reset": "Restablecer",
+    "clearAll": "Limpiar todo",
+    "loading": "Cargando...",
+    "resultsFound": "resultados encontrados"
+  },
+  "Navigation": {
+    "home": "Inicio",
+    "inventory": "Inventario",
+    "favourites": "Favoritos",
+    "callLocations": "Llamar / Sucursales"
+  },
+  "Hero": {
+    "tagline": "Búsqueda Inteligente con IA",
+    "title": "Describe tu vehículo ideal",
+    "subtitle": "Escribe tus preferencias en lenguaje natural o usa los filtros inferiores para encontrar tu próximo auto al instante."
+  },
+  "SmartSearch": {
+    "recommended": "Vehículos recomendados"
+  },
+  "Inventory": {
+    "title": "Inventario de Vehículos",
+    "subtitle": "Explora, filtra y gestiona los listados de vehículos.",
+    "found": "Hemos encontrado {count} clasificados",
+    "noResults": "No se encontraron vehículos que coincidan con tus filtros."
+  },
+  "Contact": {
+    "bannerTitle": "¿Listo para encontrar tu próximo auto?",
+    "bannerSubtitle": "Visita nuestro salón de exposición o contacta a nuestro equipo para recibir asistencia personalizada.",
+    "locationsTitle": "Sucursales"
+  },
+  "Footer": {
+    "rights": "Todos los derechos reservados."
+  }
+}

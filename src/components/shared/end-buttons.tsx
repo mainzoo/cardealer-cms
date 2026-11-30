@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/routes";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 
 export function EndButtons() {
   return (

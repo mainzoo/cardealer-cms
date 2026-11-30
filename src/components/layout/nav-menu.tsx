@@ -1,8 +1,7 @@
 "use client";
 
 import React, { Suspense } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { navLinks } from "@/config/constants";
 import { cn } from "cn";
 import { Menu } from "lucide-react";

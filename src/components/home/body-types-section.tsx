@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Plus } from "lucide-react";
 import { TbCarSuv, TbTruck, TbCar4Wd, TbCar } from "react-icons/tb";
 import { MdAirportShuttle, MdTimeToLeave } from "react-icons/md";

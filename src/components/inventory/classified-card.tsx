@@ -1,17 +1,16 @@
 "use client";
 
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { routes } from "@/config/routes";
-import { ClassifiedWithImages, Favourites } from "@/config/types";
-import Link from "next/link";
 import { thumbHashToDataURL } from "thumbhash";
 import { HTMLParser } from "../shared/html-parser";
 import { GaugeCircle, Cog, Fuel, Paintbrush } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FavouriteButton } from "./favourite-button";
 import { ClassifiedImage } from "@/components/shared/classified-image";
+import { routes } from "@/config/routes";
+import type { ClassifiedWithImages, Favourites } from "@/config/types";
 
 interface ClassifiedCardProps {
     classified: ClassifiedWithImages;

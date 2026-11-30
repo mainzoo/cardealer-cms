@@ -1,5 +1,5 @@
 import React, { Suspense } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { routes } from "@/config/routes";
 import { FavouriteCounter } from "@/components/layout/favourite-counter";
 import { ThemeToggle } from "@/components/layout/theme-toggle";

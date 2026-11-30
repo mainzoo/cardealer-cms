@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { routes } from "@/config/routes";
 import { navLinks } from "@/config/constants";
 import { NewsletterForm } from "@/components/layout/newsletter-form";

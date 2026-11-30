@@ -1,0 +1,39 @@
+{
+  "Common": {
+    "search": "Search",
+    "allLocations": "All Locations",
+    "viewAll": "View all",
+    "reset": "Reset",
+    "clearAll": "Clear All",
+    "loading": "Loading...",
+    "resultsFound": "results found"
+  },
+  "Navigation": {
+    "home": "Home",
+    "inventory": "Inventory",
+    "favourites": "Favourites",
+    "callLocations": "Call / Locations"
+  },
+  "Hero": {
+    "tagline": "AI Smart Search & Filters",
+    "title": "Describe your ideal vehicle",
+    "subtitle": "Type your preferences in natural language or use the filters below to instantly find your next car."
+  },
+  "SmartSearch": {
+    "recommended": "Recommended Vehicles"
+  },
+  "Inventory": {
+    "title": "Vehicle Inventory",
+    "subtitle": "Browse, filter, and manage vehicle listings.",
+    "found": "We have found {count} classifieds",
+    "noResults": "No vehicles found matching your filters."
+  },
+  "Contact": {
+    "bannerTitle": "Ready to Find Your Next Car?",
+    "bannerSubtitle": "Visit our showroom or contact our team for personalized assistance.",
+    "locationsTitle": "Showroom Locations"
+  },
+  "Footer": {
+    "rights": "All rights reserved."
+  }
+}

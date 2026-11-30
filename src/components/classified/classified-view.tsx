@@ -5,7 +5,7 @@ import { ClassifiedCarousel } from "./classified-carousel";
 import { HTMLParser } from "@/components/shared/html-parser";
 import { FavouriteButton } from "@/components/inventory/favourite-button";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import {
   GaugeCircle,
   Cog,

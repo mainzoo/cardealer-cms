@@ -1,5 +1,8 @@
+export const instant = false;
+
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { setRequestLocale } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
@@ -7,7 +10,7 @@ import { ClassifiedsList } from "@/components/inventory/classifieds-list";
 import { ClassifiedsSkeletonGrid } from "@/components/shared/classifieds-skeleton-grid";
 import { Favourites } from "@/config/types";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { routes } from "@/config/routes";
 
 const fetchFavouritesData = async (ids: number[]) => {
@@ -46,7 +49,14 @@ async function FavouritesResults() {
   return <ClassifiedsList classifieds={classifieds} favourites={favourites} />;
 }
 
-export default function FavouritesPage() {
+export default async function FavouritesPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
   return (
     <div className="mx-auto flex flex-col gap-6 w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 pt-8">
       <div className="flex flex-col gap-2">

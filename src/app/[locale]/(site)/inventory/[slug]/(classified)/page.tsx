@@ -1,6 +1,10 @@
+export const instant = false;
+
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { notFound, redirect } from "next/navigation";
+import { setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { redirect } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
@@ -10,7 +14,7 @@ import { ClassifiedView } from "@/components/classified/classified-view";
 import ClassifiedLoading from "./loading";
 
 interface ClassifiedPageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 const fetchClassifiedData = async (slug: string) => {
@@ -28,7 +32,7 @@ const fetchClassifiedData = async (slug: string) => {
   });
 };
 
-async function ClassifiedContent({ slug }: { slug: string }) {
+async function ClassifiedContent({ slug, locale }: { slug: string; locale: string }) {
   await connection();
 
   const [classified, sourceId] = await Promise.all([
@@ -41,7 +45,7 @@ async function ClassifiedContent({ slug }: { slug: string }) {
   }
 
   if (classified.status !== "LIVE") {
-    redirect(`${routes.singleClassified(slug)}/not-available`);
+    redirect({ href: `${routes.singleClassified(slug)}/not-available`, locale });
   }
 
   const members = sourceId ? await redis.smembers(sourceId) : [];
@@ -51,12 +55,13 @@ async function ClassifiedContent({ slug }: { slug: string }) {
 }
 
 export default async function ClassifiedPage({ params }: ClassifiedPageProps) {
-  const { slug } = await params;
+  const { locale, slug } = await params;
+  setRequestLocale(locale);
 
   return (
     <div className="mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 pt-8">
       <Suspense fallback={<ClassifiedLoading />}>
-        <ClassifiedContent slug={slug} />
+        <ClassifiedContent slug={slug} locale={locale} />
       </Suspense>
     </div>
   );

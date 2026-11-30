@@ -3,6 +3,7 @@ export const instant = false;
 import React from "react";
 import { connection } from "next/server";
 import { ShieldCheck, Zap, Sparkles } from "lucide-react";
+import { setRequestLocale } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
@@ -15,7 +16,13 @@ import { BodyTypesSection } from "@/components/home/body-types-section";
 import { BestBrandsSection } from "@/components/home/best-brands-section";
 import { Favourites } from "@/config/types";
 
-export default async function Home() {
+export default async function Home({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   await connection();
 
   const [makes, models, ranges, sourceId, bodyTypeCounts, topBrands, totalStockCount, locations] = await Promise.all([
