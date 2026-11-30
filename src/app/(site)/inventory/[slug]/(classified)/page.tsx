@@ -54,8 +54,10 @@ export default async function ClassifiedPage({ params }: ClassifiedPageProps) {
   const { slug } = await params;
 
   return (
-    <Suspense fallback={<ClassifiedLoading />}>
-      <ClassifiedContent slug={slug} />
-    </Suspense>
+    <div className="mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 pt-8">
+      <Suspense fallback={<ClassifiedLoading />}>
+        <ClassifiedContent slug={slug} />
+      </Suspense>
+    </div>
   );
 }
