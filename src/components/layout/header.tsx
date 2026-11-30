@@ -7,7 +7,18 @@ import { DesktopNav, MobileNav } from "@/components/layout/nav-menu";
 import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
 import { getActiveLocations } from "@/lib/locations";
-import { Phone } from "lucide-react";
+import { Phone, ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { ActiveLocation } from "@/config/types";
 
 async function CounterWrapper() {
   const sourceId = await getSourceId();
@@ -15,32 +26,90 @@ async function CounterWrapper() {
   return <FavouriteCounter initialCount={members.length} />;
 }
 
+function MobilePhoneDropdown({ locations }: { locations: ActiveLocation[] }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 gap-1.5 px-2.5 text-xs font-semibold text-secondary-foreground hover:bg-secondary/80"
+          >
+            <Phone className="h-3.5 w-3.5 text-primary shrink-0" />
+            <span>Call / Locations</span>
+            <ChevronDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+          </Button>
+        }
+      />
+      <DropdownMenuContent align="end" className="w-72">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Showroom Phones & Locations</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          {locations.map((location) => {
+            const phone =
+              location.phones.find((item) => item.isPrimary) ?? location.phones[0];
+            const cleanPhone = phone?.number.replace(/\D/g, "");
+            if (!phone || !cleanPhone) return null;
+
+            return (
+              <DropdownMenuItem key={location.id}>
+                <a
+                  href={`tel:${cleanPhone}`}
+                  className="flex items-center justify-between w-full py-1.5 px-1 text-xs font-medium text-foreground hover:text-primary transition-colors"
+                >
+                  <span className="flex items-center gap-1.5 truncate">
+                    <Phone className="h-3.5 w-3.5 text-primary shrink-0" />
+                    <span className="truncate">
+                      <strong className="font-semibold">{location.name}</strong>
+                      {phone.label ? ` (${phone.label})` : ""}
+                    </span>
+                  </span>
+                  <span className="font-semibold text-primary shrink-0 ml-2">{phone.number}</span>
+                </a>
+              </DropdownMenuItem>
+            );
+          })}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 async function LocationPhoneTicker() {
   const locations = await getActiveLocations();
 
   return (
     <>
-      {locations.map((location) => {
-        const phone =
-          location.phones.find((item) => item.isPrimary) ?? location.phones[0];
-        const cleanPhone = phone?.number.replace(/\D/g, "");
-        if (!phone || !cleanPhone) return null;
+      {/* Desktop ticker: hidden md:flex */}
+      <div className="hidden md:flex items-center gap-x-8 gap-y-1.5 flex-wrap justify-end">
+        {locations.map((location) => {
+          const phone =
+            location.phones.find((item) => item.isPrimary) ?? location.phones[0];
+          const cleanPhone = phone?.number.replace(/\D/g, "");
+          if (!phone || !cleanPhone) return null;
 
-        return (
-          <a
-            key={location.id}
-            href={`tel:${cleanPhone}`}
-            className="inline-flex items-center gap-2 transition-opacity hover:opacity-80"
-          >
-            <Phone className="h-4 w-4 shrink-0 text-primary" />
-            <span className="text-muted-foreground">
-              {location.name.toUpperCase()}
-              {phone.label ? ` · ${phone.label}` : ""}:
-            </span>
-            <span className="font-semibold text-foreground">{phone.number}</span>
-          </a>
-        );
-      })}
+          return (
+            <a
+              key={location.id}
+              href={`tel:${cleanPhone}`}
+              className="inline-flex items-center gap-2 transition-opacity hover:opacity-80"
+            >
+              <Phone className="h-4 w-4 shrink-0 text-primary" />
+              <span className="text-muted-foreground">
+                {location.name.toUpperCase()}
+                {phone.label ? ` · ${phone.label}` : ""}:
+              </span>
+              <span className="font-semibold text-foreground">{phone.number}</span>
+            </a>
+          );
+        })}
+      </div>
+
+      {/* Mobile dropdown: md:hidden */}
+      <div className="flex md:hidden items-center justify-center w-full">
+        <MobilePhoneDropdown locations={locations} />
+      </div>
     </>
   );
 }
