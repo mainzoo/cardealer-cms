@@ -5,13 +5,13 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { routes } from "@/config/routes";
 import { ClassifiedWithImages, Favourites } from "@/config/types";
-import Image from "next/image";
 import Link from "next/link";
 import { thumbHashToDataURL } from "thumbhash";
 import { HTMLParser } from "../shared/html-parser";
 import { GaugeCircle, Cog, Fuel, Paintbrush } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FavouriteButton } from "./favourite-button";
+import { ClassifiedImage } from "@/components/shared/classified-image";
 
 interface ClassifiedCardProps {
     classified: ClassifiedWithImages;
@@ -108,10 +108,10 @@ export const ClassifiedCard = (props: ClassifiedCardProps) => {
                     <div className="relative min-w-0">
                         <FavouriteButton classifiedId={classified.id} isFavourite={isFav} />
                         <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
-                            <Image
+                            <ClassifiedImage
                                 placeholder="blur"
                                 blurDataURL={blurDataURL}
-                                src={mainImage?.src || "/placeholder.svg"}
+                                src={mainImage?.src}
                                 alt={mainImage?.alt || classified.title || "Vehicle"}
                                 className="object-cover transition-transform duration-300 group-hover:scale-105"
                                 fill={true}

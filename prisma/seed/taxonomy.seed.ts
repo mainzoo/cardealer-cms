@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { parse } from "csv";
 import fs from "node:fs";
+import { getCarLogoDatasetUrl } from "../../src/lib/make-logos";
 
 type Row = {
     make: string;
@@ -70,8 +71,7 @@ export async function seedTaxonomy(prisma: PrismaClient) {
         const batch = makeEntries.slice(i, i + batchSize);
         await Promise.all(
             batch.map(async ([makeName, modelsMap]) => {
-                const imageUrl = `https://vl.imgix.net/img/${makeName.replace(/\s+/g, '-').toLowerCase()}-logo.png?auto=format,compress`;
-
+                const imageUrl = getCarLogoDatasetUrl(makeName);
                 const make = await prisma.make.upsert({
                     where: { name: makeName },
                     update: { image: imageUrl },
