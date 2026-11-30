@@ -2,7 +2,7 @@ export const instant = false;
 
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
@@ -29,6 +29,7 @@ const fetchFavouritesData = async (ids: number[]) => {
 
 async function FavouritesResults() {
   await connection();
+  const t = await getTranslations("Favourites");
   const sourceId = await getSourceId();
   const members = sourceId ? await redis.smembers(sourceId) : [];
   const favourites: Favourites = { ids: members.map(Number) };
@@ -36,9 +37,9 @@ async function FavouritesResults() {
   if (favourites.ids.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed p-12 text-center">
-        <p className="text-muted-foreground">You haven&apos;t saved any vehicles yet.</p>
+        <p className="text-muted-foreground">{t("empty")}</p>
         <Button nativeButton={false} render={<Link href={routes.home} />}>
-          Explore Inventory
+          {t("exploreInventory")}
         </Button>
       </div>
     );
@@ -56,12 +57,13 @@ export default async function FavouritesPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations("Favourites");
 
   return (
     <div className="mx-auto flex flex-col gap-6 w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 pt-8">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-extrabold tracking-tight">Your Favourites</h1>
-        <p className="text-muted-foreground">Manage your saved vehicles.</p>
+        <h1 className="text-3xl font-extrabold tracking-tight">{t("title")}</h1>
+        <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
 
       <Suspense fallback={<ClassifiedsSkeletonGrid count={8} />}>

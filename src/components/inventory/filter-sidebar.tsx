@@ -22,6 +22,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useTranslations } from "next-intl";
+import { translateVehicleValue } from "@/lib/vehicle-value-label";
 
 interface Taxonomies {
   makes: { id: number; name: string }[];
@@ -44,12 +46,6 @@ const READING_STEPS = [
   5000, 10000, 25000, 50000, 75000, 100000, 150000, 200000,
 ];
 
-const formatEnumLabel = (value: string) =>
-  value
-    .split("_")
-    .map((part) => part.charAt(0) + part.slice(1).toLowerCase())
-    .join(" ");
-
 const getRangeSteps = (steps: number[], min: number, max: number) =>
   Array.from(
     new Set([min, ...steps.filter((step) => step > min && step < max), max]),
@@ -63,6 +59,7 @@ function DebouncedSearchInput({
   onQueryChange: (query: string | null) => void;
 }) {
   const [value, setValue] = useState(query);
+  const t = useTranslations("Filters");
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -79,7 +76,8 @@ function DebouncedSearchInput({
       <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
       <Input
         className="pl-9"
-        placeholder="Search classifieds..."
+        aria-label={t("searchPlaceholder")}
+        placeholder={t("searchPlaceholder")}
         value={value}
         onChange={(event) => setValue(event.target.value)}
       />
@@ -88,6 +86,8 @@ function DebouncedSearchInput({
 }
 
 export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
+  const t = useTranslations("Filters");
+  const tValues = useTranslations("VehicleValues");
   const [filters, setFilters] = useQueryStates(
     {
       q: parseAsString,
@@ -193,9 +193,9 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
   const content = (
     <div className="flex flex-col gap-5 rounded-xl border bg-card p-4">
       <div className="flex items-center justify-between pr-8 lg:pr-0">
-        <h2 className="text-lg font-semibold">Filters</h2>
+        <h2 className="text-lg font-semibold">{t("title")}</h2>
         <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>
-          Clear all
+          {t("resetFilters")}
         </Button>
       </div>
 
@@ -209,13 +209,13 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
 
         {/* Make */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium">Make</label>
+          <label className="mb-1.5 block text-sm font-medium">{t("make")}</label>
           <Select
             value={filters.make ?? ""}
             onValueChange={(v) => handleFilterChange("make", v)}
           >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select" />
+            <SelectTrigger aria-label={t("make")} className="w-full">
+              <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent>
               {taxonomies.makes.map((m) => (
@@ -229,14 +229,14 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
 
         {/* Model */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium">Model</label>
+          <label className="mb-1.5 block text-sm font-medium">{t("model")}</label>
           <Select
             disabled={!selectedMake}
             value={filters.model ?? ""}
             onValueChange={(v) => handleFilterChange("model", v)}
           >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select" />
+            <SelectTrigger aria-label={t("model")} className="w-full">
+              <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent>
               {availableModels.map((m) => (
@@ -251,15 +251,15 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
         {/* Model Variant */}
         <div>
           <label className="mb-1.5 block text-sm font-medium">
-            Model Variant
+            {t("modelVariant")}
           </label>
           <Select
             disabled={!selectedModel}
             value={filters.modelVariant ?? ""}
             onValueChange={(v) => handleFilterChange("modelVariant", v)}
           >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select" />
+            <SelectTrigger aria-label={t("modelVariant")} className="w-full">
+              <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent>
               {availableVariants.map((v) => (
@@ -273,7 +273,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
 
         {/* Year */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium">Year</label>
+          <label className="mb-1.5 block text-sm font-medium">{t("year")}</label>
           <div className="grid grid-cols-2 gap-2">
             <Select
               value={filters.minYear != null ? String(filters.minYear) : ""}
@@ -281,8 +281,8 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
                 handleFilterChange("minYear", v ? Number(v) : null)
               }
             >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select" />
+              <SelectTrigger aria-label={t("minYear")} className="w-full">
+                <SelectValue placeholder={t("select")} />
               </SelectTrigger>
               <SelectContent>
                 {years.map((y) => (
@@ -299,8 +299,8 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
                 handleFilterChange("maxYear", v ? Number(v) : null)
               }
             >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select" />
+              <SelectTrigger aria-label={t("maxYear")} className="w-full">
+                <SelectValue placeholder={t("select")} />
               </SelectTrigger>
               <SelectContent>
                 {years.map((y) => (
@@ -315,7 +315,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
 
         {/* Price */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium">Price</label>
+          <label className="mb-1.5 block text-sm font-medium">{t("price")}</label>
           <div className="grid grid-cols-2 gap-2">
             <Select
               value={filters.minPrice != null ? String(filters.minPrice) : ""}
@@ -323,8 +323,8 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
                 handleFilterChange("minPrice", v ? Number(v) : null)
               }
             >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select" />
+              <SelectTrigger aria-label={t("minPrice")} className="w-full">
+                <SelectValue placeholder={t("select")} />
               </SelectTrigger>
               <SelectContent>
                 {prices.map((p) => (
@@ -341,8 +341,8 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
                 handleFilterChange("maxPrice", v ? Number(v) : null)
               }
             >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select" />
+              <SelectTrigger aria-label={t("maxPrice")} className="w-full">
+                <SelectValue placeholder={t("select")} />
               </SelectTrigger>
               <SelectContent>
                 {prices.map((p) => (
@@ -358,7 +358,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
         {/* Odometer Reading */}
         <div>
           <label className="mb-1.5 block text-sm font-medium">
-            Odometer Reading
+            {t("odometerReading")}
           </label>
           <div className="grid grid-cols-2 gap-2">
             <Select
@@ -367,8 +367,8 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
                 handleFilterChange("minReading", v ? Number(v) : null)
               }
             >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select" />
+              <SelectTrigger aria-label={t("minReading")} className="w-full">
+                <SelectValue placeholder={t("select")} />
               </SelectTrigger>
               <SelectContent>
                 {readings.map((r) => (
@@ -385,8 +385,8 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
                 handleFilterChange("maxReading", v ? Number(v) : null)
               }
             >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select" />
+              <SelectTrigger aria-label={t("maxReading")} className="w-full">
+                <SelectValue placeholder={t("select")} />
               </SelectTrigger>
               <SelectContent>
                 {readings.map((r) => (
@@ -402,19 +402,19 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
         {/* Odometer Unit */}
         <div>
           <label className="mb-1.5 block text-sm font-medium">
-            Odometer Unit
+            {t("odometerUnit")}
           </label>
           <Select
             value={filters.odoUnit ?? ""}
             onValueChange={(v) => handleFilterChange("odoUnit", v)}
           >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select" />
+            <SelectTrigger aria-label={t("odometerUnit")} className="w-full">
+              <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent>
               {ODO_UNITS.map((u) => (
                 <SelectItem key={u} value={u}>
-                  {formatEnumLabel(u)}
+                  {translateVehicleValue(u, tValues)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -424,19 +424,19 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
         {/* Transmission */}
         <div>
           <label className="mb-1.5 block text-sm font-medium">
-            Transmission
+            {t("transmission")}
           </label>
           <Select
             value={filters.transmission ?? ""}
             onValueChange={(v) => handleFilterChange("transmission", v)}
           >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select" />
+            <SelectTrigger aria-label={t("transmission")} className="w-full">
+              <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent>
               {TRANSMISSIONS.map((t) => (
                 <SelectItem key={t} value={t}>
-                  {formatEnumLabel(t)}
+                  {translateVehicleValue(t, tValues)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -445,18 +445,18 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
 
         {/* Fuel Type */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium">Fuel Type</label>
+          <label className="mb-1.5 block text-sm font-medium">{t("fuelType")}</label>
           <Select
             value={filters.fuelType ?? ""}
             onValueChange={(v) => handleFilterChange("fuelType", v)}
           >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select" />
+            <SelectTrigger aria-label={t("fuelType")} className="w-full">
+              <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent>
               {FUEL_TYPES.map((f) => (
                 <SelectItem key={f} value={f}>
-                  {formatEnumLabel(f)}
+                  {translateVehicleValue(f, tValues)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -466,19 +466,19 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
         {/* Drivetrain */}
         <div>
           <label className="mb-1.5 block text-sm font-medium">
-            Drivetrain
+            {t("drivetrain")}
           </label>
           <Select
             value={filters.drivetrain ?? ""}
             onValueChange={(v) => handleFilterChange("drivetrain", v)}
           >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select" />
+            <SelectTrigger aria-label={t("drivetrain")} className="w-full">
+              <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent>
               {DRIVETRAINS.map((drivetrain) => (
                 <SelectItem key={drivetrain} value={drivetrain}>
-                  {drivetrain === "FOUR_WD" ? "4WD" : drivetrain}
+                  {translateVehicleValue(drivetrain, tValues)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -487,18 +487,18 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
 
         {/* Body Type */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium">Body Type</label>
+          <label className="mb-1.5 block text-sm font-medium">{t("bodyType")}</label>
           <Select
             value={filters.bodyType ?? ""}
             onValueChange={(v) => handleFilterChange("bodyType", v)}
           >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select" />
+            <SelectTrigger aria-label={t("bodyType")} className="w-full">
+              <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent>
               {BODY_TYPES.map((b) => (
                 <SelectItem key={b} value={b}>
-                  {formatEnumLabel(b)}
+                  {translateVehicleValue(b, tValues)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -507,18 +507,18 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
 
         {/* Color */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium">Color</label>
+          <label className="mb-1.5 block text-sm font-medium">{t("color")}</label>
           <Select
             value={filters.color ?? ""}
             onValueChange={(v) => handleFilterChange("color", v)}
           >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select" />
+            <SelectTrigger aria-label={t("color")} className="w-full">
+              <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent>
               {COLORS.map((c) => (
                 <SelectItem key={c} value={c}>
-                  {formatEnumLabel(c)}
+                  {translateVehicleValue(c, tValues)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -527,15 +527,15 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
 
         {/* Doors */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium">Doors</label>
+          <label className="mb-1.5 block text-sm font-medium">{t("doors")}</label>
           <Select
             value={filters.doors ? String(filters.doors) : ""}
             onValueChange={(v) =>
               handleFilterChange("doors", v ? Number(v) : null)
             }
           >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select" />
+            <SelectTrigger aria-label={t("doors")} className="w-full">
+              <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent>
               {DOORS.map((d) => (
@@ -559,7 +559,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
             render={
               <Button variant="outline" size="sm">
                 <Filter className="mr-2 h-4 w-4" />
-                Filters
+                {t("mobileFilters")}
               </Button>
             }
           />
