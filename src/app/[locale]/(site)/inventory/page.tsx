@@ -22,8 +22,8 @@ import {
 import type { Favourites } from "@/config/types";
 import { prisma } from "@/lib/prisma";
 import { getActiveLocations } from "@/lib/locations";
-import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
+import { getValidFavouriteIds } from "@/lib/favourites";
 import { FilterSidebar } from "@/components/inventory/filter-sidebar";
 
 import { InventoryLocationFilter } from "@/components/inventory/inventory-location-filter";
@@ -346,8 +346,8 @@ async function InventoryResults({
     getActiveLocations(),
   ]);
 
-  const members = sourceId ? await redis.smembers(sourceId) : [];
-  const favourites: Favourites = { ids: members.map(Number) };
+  const validIds = sourceId ? await getValidFavouriteIds(sourceId) : [];
+  const favourites: Favourites = { ids: validIds };
   const { classifieds, total, totalPages } = data;
 
   return (

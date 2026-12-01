@@ -5,8 +5,8 @@ import { connection } from "next/server";
 import { ShieldCheck, Zap, Sparkles } from "lucide-react";
 import { setRequestLocale } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
-import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
+import { getValidFavouriteIds } from "@/lib/favourites";
 import { getActiveLocations } from "@/lib/locations";
 import { aiSmartSearchAction } from "@/app/actions/smart-search.action";
 import { SmartSearchSection } from "@/components/home/smart-search-section";
@@ -69,8 +69,8 @@ export default async function Home({
     getActiveLocations(),
   ]);
 
-  const members = sourceId ? await redis.smembers(sourceId) : [];
-  const favourites: Favourites = { ids: members.map(Number) };
+  const validIds = sourceId ? await getValidFavouriteIds(sourceId) : [];
+  const favourites: Favourites = { ids: validIds };
 
   const initialData = await aiSmartSearchAction("", {});
 

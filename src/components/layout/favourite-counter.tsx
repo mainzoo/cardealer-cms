@@ -7,21 +7,19 @@ import { useEffect, useState } from "react";
 
 interface FavouriteCounterProps {
   initialCount: number;
+  initialIds: number[];
 }
 
-export function FavouriteCounter({ initialCount }: FavouriteCounterProps) {
+export function FavouriteCounter({
+  initialCount,
+  initialIds,
+}: FavouriteCounterProps) {
   const [count, setCount] = useState(initialCount);
 
   useEffect(() => {
-    const syncFromStorage = () => {
-      const stored = sessionStorage.getItem("favourite-ids");
-      if (stored) {
-        const ids: number[] = JSON.parse(stored);
-        setCount(ids.length);
-      }
-    };
-
-    syncFromStorage();
+    const canonicalIds = [...new Set(initialIds)];
+    sessionStorage.setItem("favourite-ids", JSON.stringify(canonicalIds));
+    sessionStorage.setItem("favourite_ids", JSON.stringify(canonicalIds));
 
     const handleUpdate = (event: Event) => {
       const customEvent = event as CustomEvent<{ ids: number[] }>;
@@ -29,15 +27,11 @@ export function FavouriteCounter({ initialCount }: FavouriteCounterProps) {
     };
 
     window.addEventListener("favourites-updated", handleUpdate);
-    window.addEventListener("pageshow", syncFromStorage);
-    window.addEventListener("focus", syncFromStorage);
 
     return () => {
       window.removeEventListener("favourites-updated", handleUpdate);
-      window.removeEventListener("pageshow", syncFromStorage);
-      window.removeEventListener("focus", syncFromStorage);
     };
-  }, []);
+  }, [initialIds]);
 
   return (
     <Link

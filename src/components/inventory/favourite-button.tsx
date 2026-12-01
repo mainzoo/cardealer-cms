@@ -70,7 +70,8 @@ export const FavouriteButton = ({
         setIsLoading(true);
         const nextFav = !isFav;
         const stored = sessionStorage.getItem("favourite-ids") || sessionStorage.getItem("favourite_ids");
-        let currentIds: number[] = stored ? JSON.parse(stored) : [];
+        const previousIds: number[] = stored ? JSON.parse(stored) : [];
+        let currentIds = [...previousIds];
         if (nextFav) {
             if (!currentIds.includes(classifiedId)) currentIds.push(classifiedId);
         } else {
@@ -87,7 +88,10 @@ export const FavouriteButton = ({
                 body: JSON.stringify({ id: classifiedId }),
             });
             if (!res.ok) {
-                const rollback = nextFav ? currentIds.filter(id => id !== classifiedId) : [...currentIds, classifiedId];
+                const responseBody = await res.json() as { ids?: unknown };
+                const rollback = Array.isArray(responseBody.ids)
+                    ? responseBody.ids.filter((id): id is number => Number.isSafeInteger(id))
+                    : previousIds;
                 sessionStorage.setItem("favourite-ids", JSON.stringify(rollback));
                 sessionStorage.setItem("favourite_ids", JSON.stringify(rollback));
                 window.dispatchEvent(new CustomEvent("favourites-updated", { detail: { ids: rollback } }));
@@ -100,6 +104,9 @@ export const FavouriteButton = ({
                 router.refresh();
             }
         } catch {
+            sessionStorage.setItem("favourite-ids", JSON.stringify(previousIds));
+            sessionStorage.setItem("favourite_ids", JSON.stringify(previousIds));
+            window.dispatchEvent(new CustomEvent("favourites-updated", { detail: { ids: previousIds } }));
             toast.error(t("updateFailed"));
         } finally {
             setIsLoading(false);

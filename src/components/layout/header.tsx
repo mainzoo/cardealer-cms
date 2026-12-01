@@ -5,8 +5,8 @@ import { FavouriteCounter } from "@/components/layout/favourite-counter";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { DesktopNav, MobileNav } from "@/components/layout/nav-menu";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
-import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
+import { getValidFavouriteIds } from "@/lib/favourites";
 import { getActiveLocations } from "@/lib/locations";
 import { getTranslations } from "next-intl/server";
 import { Phone, ChevronDown } from "lucide-react";
@@ -24,8 +24,14 @@ import type { ActiveLocation } from "@/config/types";
 
 async function CounterWrapper() {
   const sourceId = await getSourceId();
-  const members = sourceId ? await redis.smembers(sourceId) : [];
-  return <FavouriteCounter initialCount={members.length} />;
+  const initialIds = sourceId ? await getValidFavouriteIds(sourceId) : [];
+  return (
+    <FavouriteCounter
+      key={initialIds.join(",")}
+      initialCount={initialIds.length}
+      initialIds={initialIds}
+    />
+  );
 }
 
 function MobilePhoneDropdown({

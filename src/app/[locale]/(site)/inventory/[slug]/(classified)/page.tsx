@@ -6,8 +6,8 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { redirect } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
-import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
+import { getValidFavouriteIds } from "@/lib/favourites";
 import { routes } from "@/config/routes";
 import { Favourites } from "@/config/types";
 import { ClassifiedView } from "@/components/classified/classified-view";
@@ -48,8 +48,8 @@ async function ClassifiedContent({ slug, locale }: { slug: string; locale: strin
     redirect({ href: `${routes.singleClassified(slug)}/not-available`, locale });
   }
 
-  const members = sourceId ? await redis.smembers(sourceId) : [];
-  const favourites: Favourites = { ids: members.map(Number) };
+  const validIds = sourceId ? await getValidFavouriteIds(sourceId) : [];
+  const favourites: Favourites = { ids: validIds };
 
   return <ClassifiedView classified={classified} favourites={favourites} />;
 }

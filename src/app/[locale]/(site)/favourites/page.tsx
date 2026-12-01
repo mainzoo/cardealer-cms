@@ -3,9 +3,9 @@ export const instant = false;
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { prisma } from "@/lib/prisma";
-import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
+import { getValidFavouriteIds } from "@/lib/favourites";
+import { prisma } from "@/lib/prisma";
 import { ClassifiedsList } from "@/components/inventory/classifieds-list";
 import { ClassifiedsSkeletonGrid } from "@/components/shared/classifieds-skeleton-grid";
 import { Favourites } from "@/config/types";
@@ -17,6 +17,7 @@ const fetchFavouritesData = async (ids: number[]) => {
   return prisma.classified.findMany({
     where: {
       id: { in: ids },
+      status: "LIVE",
     },
     include: {
       images: true,
@@ -31,8 +32,8 @@ async function FavouritesResults() {
   await connection();
   const t = await getTranslations("Favourites");
   const sourceId = await getSourceId();
-  const members = sourceId ? await redis.smembers(sourceId) : [];
-  const favourites: Favourites = { ids: members.map(Number) };
+  const validIds = sourceId ? await getValidFavouriteIds(sourceId) : [];
+  const favourites: Favourites = { ids: validIds };
   
   if (favourites.ids.length === 0) {
     return (
@@ -45,7 +46,7 @@ async function FavouritesResults() {
     );
   }
 
-  const classifieds = await fetchFavouritesData(favourites.ids);
+  const classifieds = await fetchFavouritesData(validIds);
 
   return <ClassifiedsList classifieds={classifieds} favourites={favourites} />;
 }
