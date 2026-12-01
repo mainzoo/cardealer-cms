@@ -6,7 +6,8 @@ import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { endpoints } from "@/config/endpoints";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 
 interface FavouriteButtonProps {
     classifiedId: number;
@@ -40,6 +41,7 @@ export const FavouriteButton = ({
     className,
 }: FavouriteButtonProps) => {
     const [isLoading, setIsLoading] = useState(false);
+    const t = useTranslations("Favourites");
     const router = useRouter();
     const storeSnapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
@@ -68,7 +70,8 @@ export const FavouriteButton = ({
         setIsLoading(true);
         const nextFav = !isFav;
         const stored = sessionStorage.getItem("favourite-ids") || sessionStorage.getItem("favourite_ids");
-        let currentIds: number[] = stored ? JSON.parse(stored) : [];
+        const previousIds: number[] = stored ? JSON.parse(stored) : [];
+        let currentIds = [...previousIds];
         if (nextFav) {
             if (!currentIds.includes(classifiedId)) currentIds.push(classifiedId);
         } else {
@@ -85,11 +88,14 @@ export const FavouriteButton = ({
                 body: JSON.stringify({ id: classifiedId }),
             });
             if (!res.ok) {
-                const rollback = nextFav ? currentIds.filter(id => id !== classifiedId) : [...currentIds, classifiedId];
+                const responseBody = await res.json() as { ids?: unknown };
+                const rollback = Array.isArray(responseBody.ids)
+                    ? responseBody.ids.filter((id): id is number => Number.isSafeInteger(id))
+                    : previousIds;
                 sessionStorage.setItem("favourite-ids", JSON.stringify(rollback));
                 sessionStorage.setItem("favourite_ids", JSON.stringify(rollback));
                 window.dispatchEvent(new CustomEvent("favourites-updated", { detail: { ids: rollback } }));
-                toast.error("Failed to update favourites");
+                toast.error(t("updateFailed"));
             } else {
                 const data = await res.json();
                 sessionStorage.setItem("favourite-ids", JSON.stringify(data.ids));
@@ -98,7 +104,10 @@ export const FavouriteButton = ({
                 router.refresh();
             }
         } catch {
-            toast.error("Failed to update favourites");
+            sessionStorage.setItem("favourite-ids", JSON.stringify(previousIds));
+            sessionStorage.setItem("favourite_ids", JSON.stringify(previousIds));
+            window.dispatchEvent(new CustomEvent("favourites-updated", { detail: { ids: previousIds } }));
+            toast.error(t("updateFailed"));
         } finally {
             setIsLoading(false);
         }
@@ -111,7 +120,7 @@ export const FavouriteButton = ({
             size="icon"
             onClick={handleClick}
             disabled={isLoading}
-            aria-label={isFav ? "Remove from favorites" : "Add to favorites"}
+            aria-label={isFav ? t("removeFromFavorites") : t("addToFavorites")}
             className={cn(
                 "absolute top-3 right-3 z-10 rounded-full bg-black/40 hover:bg-black/60 text-white backdrop-blur-xs transition-all duration-200 h-8 w-8 lg:h-9 lg:w-9 p-0",
                 isFav && "bg-black/60 text-rose-500",

@@ -1,3 +1,5 @@
+export const instant = false;
+
 import { EndButtons } from "@/components/shared/end-buttons";
 import { AlertCircle } from "lucide-react";
 

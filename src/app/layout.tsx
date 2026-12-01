@@ -4,7 +4,6 @@ import { Mulish, Roboto } from "next/font/google";
 import { cn } from "@/lib/utils";
 import NextTopLoader from "nextjs-toploader";
 import { Toaster } from "sonner";
-import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 
 export const metadata: Metadata = {
@@ -37,12 +36,17 @@ export default function RootLayout({
         className={cn(
           "min-h-full flex flex-col antialiased overscroll-none bg-background",
           roboto.variable,
-          mulish.variable
+          mulish.variable,
         )}
       >
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
           <NextTopLoader showSpinner={false} />
-          <NuqsAdapter>{children}</NuqsAdapter>
+          {children}
           <Toaster />
         </ThemeProvider>
       </body>

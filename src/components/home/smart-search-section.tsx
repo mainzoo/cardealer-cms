@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import {
   ArrowRight,
   LoaderCircle,
@@ -21,6 +21,9 @@ import { routes } from "@/config/routes";
 import { aiSmartSearchAction } from "@/app/actions/smart-search.action";
 import type { SmartSearchState } from "@/app/actions/smart-search.action";
 import { BODY_TYPES, TRANSMISSIONS } from "@/config/classified-enums";
+import { hasLocale, useLocale, useTranslations } from "next-intl";
+import { routing } from "@/i18n/routing";
+import { translateVehicleValue } from "@/lib/vehicle-value-label";
 
 import type { ActiveLocation } from "@/config/types";
 
@@ -38,10 +41,17 @@ interface Props {
 }
 
 
-const formatEnumLabel = (v: string) => v.split("_").map((p) => p.charAt(0) + p.slice(1).toLowerCase()).join(" ");
 const PRICE_STEPS = [10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000, 100000, 150000];
 
 export function SmartSearchSection({ taxonomies, initialData, favourites, locations = [] }: Props) {
+  const t = useTranslations("SmartSearch");
+  const currentLocale = useLocale();
+  const locale = hasLocale(routing.locales, currentLocale)
+    ? currentLocale
+    : routing.defaultLocale;
+  const tFilters = useTranslations("Filters");
+  const tCommon = useTranslations("Common");
+  const tValues = useTranslations("VehicleValues");
   const [prompt, setPrompt] = useState("");
   const [isPending, startTransition] = useTransition();
   const [data, setData] = useState<SmartSearchState>(initialData);
@@ -79,10 +89,10 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
         const result = await aiSmartSearchAction(searchPrompt, {
           ...manualFilters,
           locationSlug: locSlug,
-        });
+        }, locale);
         updateFromResult(result);
       } catch {
-        toast.error("Search failed. Please try again.");
+        toast.error(t("searchFailed"));
       }
     });
   };
@@ -155,11 +165,11 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
       <div className="flex flex-col items-center text-center gap-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/15 px-4 py-1.5 text-xs font-semibold text-primary">
           <Sparkles className="h-3.5 w-3.5 animate-pulse" />
-          <span>AI Smart Search & Filters</span>
+          <span>{t("tagline")}</span>
         </div>
-        <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Describe your ideal vehicle</h2>
+        <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("title")}</h2>
         <p className="text-sm text-muted-foreground max-w-2xl">
-          Type your preferences in natural language or use the filters below to instantly find your next car.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -168,13 +178,14 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
           <Search className="absolute left-4 h-5 w-5 text-muted-foreground" />
           <Input
             className="w-full pl-12 pr-32 py-6 text-base border-0 focus-visible:ring-0 bg-transparent"
-            placeholder="Describe your ideal car, e.g., SUV under $35,000..."
+            aria-label={t("inputAriaLabel")}
+            placeholder={t("inputPlaceholder")}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
           />
           <div className="absolute right-2 flex items-center gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={() => setShowAdvanced(!showAdvanced)} className="hidden sm:inline-flex text-xs gap-1">
-              <SlidersHorizontal className="h-3.5 w-3.5" /> {showAdvanced ? "Hide Filters" : "Filters"}
+              <SlidersHorizontal className="h-3.5 w-3.5" /> {showAdvanced ? t("hideFilters") : t("filters")}
             </Button>
             <Button type="submit" disabled={isPending} className="gap-1.5">
               {isPending ? (
@@ -182,7 +193,7 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
-              {isPending ? "Analyzing..." : "AI Search"}
+              {isPending ? t("analyzing") : t("searchButton")}
             </Button>
           </div>
         </div>
@@ -190,45 +201,45 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
         {showAdvanced && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Make</label>
+            <label className="mb-1 block text-xs font-medium text-muted-foreground">{tFilters("make")}</label>
             <Select value={make} onValueChange={(v) => { setMake(v === "all-makes" ? "" : v || ""); setModel(""); }}>
-              <SelectTrigger className="w-full bg-background"><SelectValue placeholder="All Makes" /></SelectTrigger>
+              <SelectTrigger aria-label={tFilters("make")} className="w-full bg-background"><SelectValue placeholder={tFilters("allMakes")} /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all-makes">All Makes</SelectItem>
+                <SelectItem value="all-makes">{tFilters("allMakes")}</SelectItem>
                 {taxonomies.makes.map((m) => (<SelectItem key={m.id} value={m.name}>{m.name}</SelectItem>))}
               </SelectContent>
             </Select>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Model</label>
+            <label className="mb-1 block text-xs font-medium text-muted-foreground">{tFilters("model")}</label>
             <Select disabled={!make} value={model} onValueChange={(v) => setModel(v === "all-models" ? "" : v || "")}>
-              <SelectTrigger className="w-full bg-background"><SelectValue placeholder="All Models" /></SelectTrigger>
+              <SelectTrigger aria-label={tFilters("model")} className="w-full bg-background"><SelectValue placeholder={tFilters("allModels")} /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all-models">All Models</SelectItem>
+                <SelectItem value="all-models">{tFilters("allModels")}</SelectItem>
                 {availableModels.map((m) => (<SelectItem key={m.id} value={m.name}>{m.name}</SelectItem>))}
               </SelectContent>
             </Select>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Body Type</label>
+            <label className="mb-1 block text-xs font-medium text-muted-foreground">{tFilters("bodyType")}</label>
             <Select
               value={bodyType}
               onValueChange={(value) =>
                 setBodyType(BODY_TYPES.find((type) => type === value) ?? "")
               }
             >
-              <SelectTrigger className="w-full bg-background"><SelectValue placeholder="All Body Types" /></SelectTrigger>
+              <SelectTrigger aria-label={tFilters("bodyType")} className="w-full bg-background"><SelectValue placeholder={tFilters("allBodyTypes")} /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all-body-types">All Body Types</SelectItem>
-                {BODY_TYPES.map((b) => (<SelectItem key={b} value={b}>{formatEnumLabel(b)}</SelectItem>))}
+                <SelectItem value="all-body-types">{tFilters("allBodyTypes")}</SelectItem>
+                {BODY_TYPES.map((b) => (<SelectItem key={b} value={b}>{translateVehicleValue(b, tValues)}</SelectItem>))}
               </SelectContent>
             </Select>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Transmission</label>
+            <label className="mb-1 block text-xs font-medium text-muted-foreground">{tFilters("transmission")}</label>
             <Select
               value={transmission}
               onValueChange={(value) =>
@@ -237,22 +248,22 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
                 )
               }
             >
-              <SelectTrigger className="w-full bg-background"><SelectValue placeholder="All Transmissions" /></SelectTrigger>
+              <SelectTrigger aria-label={tFilters("transmission")} className="w-full bg-background"><SelectValue placeholder={tFilters("allTransmissions")} /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all-transmissions">All Transmissions</SelectItem>
+                <SelectItem value="all-transmissions">{tFilters("allTransmissions")}</SelectItem>
                 {TRANSMISSIONS.map((value) => (
-                  <SelectItem key={value} value={value}>{formatEnumLabel(value)}</SelectItem>
+                  <SelectItem key={value} value={value}>{translateVehicleValue(value, tValues)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Max Price</label>
+            <label className="mb-1 block text-xs font-medium text-muted-foreground">{tFilters("maxPrice")}</label>
             <Select value={maxPrice} onValueChange={(v) => setMaxPrice(v === "no-limit" ? "" : v || "")}>
-              <SelectTrigger className="w-full bg-background"><SelectValue placeholder="No Limit" /></SelectTrigger>
+              <SelectTrigger aria-label={tFilters("maxPrice")} className="w-full bg-background"><SelectValue placeholder={tFilters("noLimit")} /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="no-limit">No Limit</SelectItem>
+                <SelectItem value="no-limit">{tFilters("noLimit")}</SelectItem>
                 {priceSteps.map((p) => (<SelectItem key={p} value={String(p)}>${p.toLocaleString()}</SelectItem>))}
               </SelectContent>
             </Select>
@@ -269,12 +280,12 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
               maxPrice: maxPrice ? Number(maxPrice) : null,
               transmission: transmission || null,
             })} disabled={isPending} className="text-xs">
-              <RefreshCw className={`h-3 w-3 mr-1.5 ${isPending ? "animate-spin" : ""}`} /> Update Search
+              <RefreshCw className={`h-3 w-3 mr-1.5 ${isPending ? "animate-spin" : ""}`} />               {t("updateSearch")}
             </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={handleReset} disabled={isPending} className="text-xs text-muted-foreground">Clear All</Button>
+            <Button type="button" variant="ghost" size="sm" onClick={handleReset} disabled={isPending} className="text-xs text-muted-foreground">{tCommon("clearAll")}</Button>
           </div>
           <span aria-live="polite" className="text-xs font-medium text-muted-foreground">
-            {isPending ? "Updating results..." : `${data.total} result${data.total === 1 ? "" : "s"} found`}
+            {isPending ? t("updatingResults") : t("resultsFoundCount", { count: data.total })}
           </span>
         </div>
       </form>
@@ -283,7 +294,7 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
         <div className="flex items-start gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm text-foreground">
           <Sparkles className="h-5 w-5 text-primary shrink-0 mt-0.5" />
           <div className="flex flex-col gap-1">
-            <span className="font-semibold text-primary">AI Insight:</span>
+            <span className="font-semibold text-primary">{t("aiInsight")}</span>
             <p className="text-muted-foreground text-xs leading-relaxed">{data.reasoning}</p>
           </div>
         </div>
@@ -293,23 +304,23 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="flex items-center justify-between sm:justify-start gap-3">
-              <h3 className="text-lg font-bold tracking-tight">Recommended Vehicles</h3>
+              <h3 className="text-lg font-bold tracking-tight">{t("recommendedVehicles")}</h3>
               <Link href={inventoryHref} className="text-sm font-semibold text-primary hover:underline inline-flex items-center gap-1 sm:hidden">
-                View all ({data.total}) <ArrowRight className="h-4 w-4" />
+                {t("viewAllCount", { count: data.total })} <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
             {locations.length > 0 && (
               <>
                 <div className="w-full sm:hidden">
                   <Select value={selectedLocationSlug} onValueChange={(val) => handleLocationChange(val ?? "all")}>
-                    <SelectTrigger className="w-full bg-background">
+                    <SelectTrigger aria-label={t("locationAriaLabel")} className="w-full bg-background">
                       <MapPin className="h-4 w-4 text-primary shrink-0 mr-2" />
-                      <SelectValue placeholder="All Locations">
-                        {selectedLocationSlug === "all" ? "All Locations" : selectedLocationObj?.name || "All Locations"}
+                      <SelectValue placeholder={tCommon("allLocations")}>
+                        {selectedLocationSlug === "all" ? tCommon("allLocations") : selectedLocationObj?.name || tCommon("allLocations")}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Locations</SelectItem>
+                      <SelectItem value="all">{tCommon("allLocations")}</SelectItem>
                       {locations.map((loc) => (
                         <SelectItem key={loc.id} value={loc.slug}>
                           {loc.name}
@@ -318,23 +329,29 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="hidden sm:inline-flex items-center gap-1 bg-muted p-1 rounded-xl whitespace-nowrap">
+                <div
+                  role="group"
+                  aria-label={t("locationAriaLabel")}
+                  className="hidden sm:inline-flex items-center gap-1 bg-muted p-1 rounded-xl whitespace-nowrap"
+                >
                   <button
                     type="button"
                     onClick={() => handleLocationChange("all")}
+                    aria-pressed={selectedLocationSlug === "all"}
                     className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                       selectedLocationSlug === "all"
                         ? "bg-primary text-primary-foreground shadow-sm"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    All Locations
+                    {tCommon("allLocations")}
                   </button>
                   {locations.map((loc) => (
                     <button
                       key={loc.id}
                       type="button"
                       onClick={() => handleLocationChange(loc.slug)}
+                      aria-pressed={selectedLocationSlug === loc.slug}
                       className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                         selectedLocationSlug === loc.slug
                           ? "bg-primary text-primary-foreground shadow-sm"
@@ -349,14 +366,14 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
             )}
           </div>
           <Link href={inventoryHref} className="text-sm font-semibold text-primary hover:underline hidden sm:inline-flex items-center gap-1">
-            View all ({data.total}) <ArrowRight className="h-4 w-4" />
+            {t("viewAllCount", { count: data.total })} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
         {data.classifieds.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-12 rounded-2xl border border-dashed text-center gap-3">
-            <p className="text-sm font-medium text-muted-foreground">No vehicles found matching your criteria.</p>
-            <Button variant="outline" size="sm" onClick={handleReset}>Reset Search</Button>
+            <p className="text-sm font-medium text-muted-foreground">{t("noVehicles")}</p>
+            <Button variant="outline" size="sm" onClick={handleReset}>{t("resetSearch")}</Button>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -373,7 +390,7 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
 
       <div className="flex justify-center pt-2 border-t border-border/40">
         <Button size="lg" className="w-full sm:w-auto font-semibold gap-2 shadow-md" render={<Link href={inventoryHref} />}>
-          View all {data.total} vehicles in inventory <ArrowRight className="h-4 w-4" />
+          {t("viewAllInventoryCount", { count: data.total })} <ArrowRight className="h-4 w-4" />
         </Button>
       </div>
     </section>

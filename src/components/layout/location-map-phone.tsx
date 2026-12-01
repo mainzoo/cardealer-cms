@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { MapPin, ExternalLink } from "lucide-react";
 import type { ActiveLocation } from "@/config/types";
 import {
@@ -16,6 +17,7 @@ interface LocationMapPhoneProps {
 }
 
 export function LocationMapPhone({ locations }: LocationMapPhoneProps) {
+  const t = useTranslations("Contact");
   const [selectedId, setSelectedId] = useState<string>(
     locations[0]?.id ? String(locations[0].id) : ""
   );
@@ -49,7 +51,7 @@ export function LocationMapPhone({ locations }: LocationMapPhoneProps) {
             className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
           >
             <MapPin className="h-3.5 w-3.5 text-primary" />
-            <span>Select Showroom Location</span>
+            <span>{t("selectShowroom")}</span>
           </label>
           <Select
             value={selectedId}
@@ -61,10 +63,10 @@ export function LocationMapPhone({ locations }: LocationMapPhoneProps) {
               id="showroom-location"
               className="w-full bg-card shadow-sm"
             >
-              <SelectValue placeholder="Select showroom...">
+              <SelectValue placeholder={t("selectShowroomPlaceholder")}>
                 {selectedLocation
                   ? `${selectedLocation.name} — ${selectedLocation.city}, ${selectedLocation.state}`
-                  : "Select showroom..."}
+                  : t("selectShowroomPlaceholder")}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -80,7 +82,7 @@ export function LocationMapPhone({ locations }: LocationMapPhoneProps) {
         <div className="w-full flex items-center justify-between px-1 text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5 font-medium">
             <MapPin className="h-3.5 w-3.5 text-primary" />
-            {selectedLocation.name} Showroom
+            {t("showroomName", { name: selectedLocation.name })}
           </span>
         </div>
       ) : null}
@@ -100,7 +102,9 @@ export function LocationMapPhone({ locations }: LocationMapPhoneProps) {
           <div className="flex items-center gap-2 truncate pr-3">
             <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
             <span className="font-heading text-[11px] font-semibold uppercase tracking-wider truncate text-zinc-200">
-              {selectedLocation ? `FIND US • ${selectedLocation.name}` : "FIND US"}
+              {selectedLocation
+                ? t("findUsAt", { name: selectedLocation.name })
+                : t("findUs")}
             </span>
           </div>
           {selectedLocation ? (
@@ -109,9 +113,9 @@ export function LocationMapPhone({ locations }: LocationMapPhoneProps) {
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:text-primary/90 underline underline-offset-4 shrink-0 transition-colors"
-              aria-label={`Open ${selectedLocation.name} in Google Maps`}
+              aria-label={t("mapsLinkLabel", { name: selectedLocation.name })}
             >
-              <span>Maps</span>
+              <span>{t("mapsLabel")}</span>
               <ExternalLink className="h-3 w-3" />
             </a>
           ) : null}
@@ -127,11 +131,11 @@ export function LocationMapPhone({ locations }: LocationMapPhoneProps) {
               allowFullScreen={false}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              title={`${selectedLocation.name} map`}
+              title={t("mapTitle", { name: selectedLocation.name })}
             />
           ) : (
             <div className="flex h-full items-center justify-center bg-muted p-6 text-center text-sm text-muted-foreground">
-              No active locations are available right now.
+              {t("noLocations")}
             </div>
           )}
         </div>

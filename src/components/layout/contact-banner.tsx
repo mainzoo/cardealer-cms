@@ -8,6 +8,7 @@ import {
 } from "@icons-pack/react-simple-icons";
 import { getActiveLocations } from "@/lib/locations";
 import { LocationMapPhone } from "@/components/layout/location-map-phone";
+import { getTranslations } from "next-intl/server";
 
 const socialLinks = [
   { name: "Facebook", href: "https://facebook.com", icon: SiFacebook },
@@ -26,7 +27,10 @@ function ContactBannerFallback() {
 }
 
 async function ContactBannerContent() {
-  const locations = await getActiveLocations();
+  const [locations, t] = await Promise.all([
+    getActiveLocations(),
+    getTranslations("Contact"),
+  ]);
 
   return (
     <section className="relative overflow-hidden border-t border-border bg-gradient-to-r from-card via-secondary/40 to-card py-12 lg:py-16">
@@ -39,15 +43,13 @@ async function ContactBannerContent() {
           <div className="flex flex-col gap-6 text-foreground lg:col-span-7">
             <div className="space-y-2">
               <span className="font-heading text-xs font-bold uppercase tracking-widest text-primary">
-                Visit Our Showrooms
+                {t("badge")}
               </span>
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
-                Connect With Our Team Today
+                {t("bannerTitle")}
               </h2>
               <p className="text-sm text-muted-foreground sm:text-base">
-                Whether you are looking to test drive your dream car, appraise
-                your trade-in, or discuss flexible financing options, our
-                experts are ready to assist you.
+                {t("bannerSubtitle")}
               </p>
             </div>
 
@@ -68,7 +70,7 @@ async function ContactBannerContent() {
                       </div>
                       <div className="space-y-1">
                         <h4 className="font-heading text-xs font-semibold uppercase tracking-wider">
-                          Location
+                          {t("locationLabel")}
                         </h4>
                         <p className="text-xs text-muted-foreground">
                           {location.address}, {location.city}, {location.state}
@@ -84,7 +86,7 @@ async function ContactBannerContent() {
                       </div>
                       <div className="space-y-2">
                         <h4 className="font-heading text-xs font-semibold uppercase tracking-wider">
-                          Phone Direct
+                          {t("phoneLabel")}
                         </h4>
                         {location.phones.length > 0 ? (
                           <ul className="space-y-1.5">
@@ -107,7 +109,7 @@ async function ContactBannerContent() {
                           </ul>
                         ) : (
                           <p className="text-xs text-muted-foreground">
-                            No phone numbers available.
+                            {t("noPhones")}
                           </p>
                         )}
                       </div>
@@ -118,7 +120,7 @@ async function ContactBannerContent() {
                         <Clock className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                         <div className="space-y-1">
                           <h4 className="font-heading text-xs font-semibold uppercase tracking-wider">
-                            Business Hours
+                            {t("businessHours")}
                           </h4>
                           <p className="text-xs font-medium text-muted-foreground">
                             {location.businessHours}
@@ -131,7 +133,7 @@ async function ContactBannerContent() {
               </div>
             ) : (
               <p className="rounded-xl border border-border bg-background p-4 text-sm text-muted-foreground">
-                No active locations are available right now.
+                {t("noLocations")}
               </p>
             )}
 
@@ -144,7 +146,7 @@ async function ContactBannerContent() {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`Visit our ${social.name} page`}
+                    aria-label={t("socialLinkLabel", { name: social.name })}
                     className="rounded-lg border border-border bg-background p-2 text-muted-foreground transition-colors hover:text-primary"
                   >
                     <IconComp className="h-4 w-4" />

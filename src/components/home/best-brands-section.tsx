@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowRight } from "lucide-react";
 import { routes } from "@/config/routes";
 import { BrandLogo } from "@/components/shared/brand-logo";
@@ -9,6 +9,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { getTranslations } from "next-intl/server";
 
 interface BestBrandsSectionProps {
   brands: {
@@ -21,25 +22,26 @@ interface BestBrandsSectionProps {
   }[];
 }
 
-export function BestBrandsSection({ brands }: BestBrandsSectionProps) {
+export async function BestBrandsSection({ brands }: BestBrandsSectionProps) {
   if (!brands.length) return null;
+  const t = await getTranslations("BestBrands");
 
   return (
     <Carousel
-      aria-label="Best brands"
+      aria-label={t("ariaLabel")}
       className="w-full"
       opts={{ align: "start", loop: false }}
     >
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Best Brands
+          {t("title")}
         </h2>
         <div className="flex items-center justify-between gap-4 sm:justify-end">
           <Link
             href={routes.inventory}
             className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
           >
-            <span>View All Brands</span>
+            <span>{t("viewAll")}</span>
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
           <div className="flex items-center gap-2">
@@ -76,7 +78,7 @@ export function BestBrandsSection({ brands }: BestBrandsSectionProps) {
                       {brand.name}
                     </span>
                     <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
-                      {count} {count === 1 ? "Vehicle" : "Vehicles"}
+                      {t("vehicleCount", { count })}
                     </span>
                   </div>
                 </Link>

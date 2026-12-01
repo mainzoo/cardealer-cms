@@ -5,7 +5,7 @@ import { ClassifiedCarousel } from "./classified-carousel";
 import { HTMLParser } from "@/components/shared/html-parser";
 import { FavouriteButton } from "@/components/inventory/favourite-button";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import {
   GaugeCircle,
   Cog,
@@ -20,6 +20,8 @@ import {
   Phone,
   MapPin,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { translateVehicleValue } from "@/lib/vehicle-value-label";
 import type { Location } from "@prisma/client";
 import {
   dedupeLocationPhones,
@@ -37,16 +39,18 @@ interface Props {
 }
 
 export function ClassifiedView({ classified, favourites }: Props) {
+  const t = useTranslations("ClassifiedDetail");
+  const tValues = useTranslations("VehicleValues");
   const specs = [
-    { l: "Year", i: <Calendar className="size-4" />, v: classified.year },
-    { l: "Mileage", i: <GaugeCircle className="size-4" />, v: `${classified.odoReading.toLocaleString()} ${classified.odoUnit.toLowerCase()}` },
-    { l: "Trans", i: <Cog className="size-4" />, v: classified.transmission.toLowerCase() },
-    { l: "Fuel", i: <Fuel className="size-4" />, v: classified.fuelType.toLowerCase() },
-    { l: "Body", i: <Car className="size-4" />, v: classified.bodyType.toLowerCase() },
-    { l: "Drive", i: <Compass className="size-4" />, v: classified.drivetrain.toLowerCase() },
-    { l: "Color", i: <Paintbrush className="size-4" />, v: classified.color.toLowerCase() },
-    { l: "Doors", i: <DoorClosed className="size-4" />, v: classified.doors },
-    { l: "Seats", i: <Users className="size-4" />, v: classified.seats },
+    { l: t("year"), i: <Calendar className="size-4" />, v: classified.year },
+    { l: t("mileage"), i: <GaugeCircle className="size-4" />, v: `${classified.odoReading.toLocaleString()} ${translateVehicleValue(classified.odoUnit, tValues)}` },
+    { l: t("transmission"), i: <Cog className="size-4" />, v: translateVehicleValue(classified.transmission, tValues) },
+    { l: t("fuel"), i: <Fuel className="size-4" />, v: translateVehicleValue(classified.fuelType, tValues) },
+    { l: t("body"), i: <Car className="size-4" />, v: translateVehicleValue(classified.bodyType, tValues) },
+    { l: t("drivetrain"), i: <Compass className="size-4" />, v: translateVehicleValue(classified.drivetrain, tValues) },
+    { l: t("color"), i: <Paintbrush className="size-4" />, v: translateVehicleValue(classified.color, tValues) },
+    { l: t("doors"), i: <DoorClosed className="size-4" />, v: classified.doors },
+    { l: t("seats"), i: <Users className="size-4" />, v: classified.seats },
   ];
   const isFav = favourites?.ids.includes(classified.id) ?? false;
   const locationPhones = classified.location
@@ -58,7 +62,7 @@ export function ClassifiedView({ classified, favourites }: Props) {
       <div className="lg:col-span-7 flex flex-col gap-8">
         <ClassifiedCarousel images={classified.images} title={classified.title} />
         <div className="flex flex-col gap-4 rounded-xl border bg-card p-6 shadow-sm">
-          <h2 className="text-xl font-bold tracking-tight">Specs</h2>
+          <h2 className="text-xl font-bold tracking-tight">{t("specs")}</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2">
             {specs.map((s, idx) => (
               <div key={idx} className="flex flex-col gap-1 rounded-lg border bg-muted/30 p-3">
@@ -72,7 +76,7 @@ export function ClassifiedView({ classified, favourites }: Props) {
         </div>
         {classified.description && (
           <div className="flex flex-col gap-4 rounded-xl border bg-card p-6 shadow-sm">
-            <h2 className="text-xl font-bold tracking-tight">Description</h2>
+            <h2 className="text-xl font-bold tracking-tight">{t("description")}</h2>
             <div className="prose prose-neutral dark:prose-invert max-w-none text-sm text-muted-foreground leading-relaxed">
               <HTMLParser html={classified.description} />
             </div>
@@ -100,27 +104,27 @@ export function ClassifiedView({ classified, favourites }: Props) {
             <FavouriteButton classifiedId={classified.id} isFavourite={isFav} />
           </div>
           <div className="flex items-baseline justify-between border-y py-4">
-            <span className="text-sm font-medium text-muted-foreground">Price</span>
+            <span className="text-sm font-medium text-muted-foreground">{t("price")}</span>
             <span className="text-3xl font-extrabold text-primary">${classified.price.toLocaleString()}</span>
           </div>
           <div className="flex flex-col gap-3">
             <Button size="lg" className="w-full font-semibold" render={<Link href={`/inventory/${classified.slug}/reserve`} />}>
-              Reserve
+              {t("reserve")}
             </Button>
             <Button variant="outline" size="lg" className="w-full font-semibold" render={<Link href={`/inventory/${classified.slug}/enquire`} />}>
-              Enquire
+              {t("enquire")}
             </Button>
           </div>
           <div className="flex flex-col gap-3 rounded-lg border bg-muted/40 p-4 mt-2">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <ShieldCheck className="size-5 text-primary" />
-              <span>Certified Quality</span>
+              <span>{t("certifiedQuality")}</span>
             </div>
-            <p className="text-xs text-muted-foreground">Inspected & verified history.</p>
+            <p className="text-xs text-muted-foreground">{t("inspectedHistory")}</p>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-2 border-t gap-2 text-xs">
               <span className="flex items-center gap-1.5 font-medium uppercase">
                 <MapPin className="size-3.5 text-muted-foreground shrink-0" />
-                {classified.location ? classified.location.name : "Showroom Location"}
+                {classified.location ? classified.location.name : t("showroomLocation")}
               </span>
               {locationPhones.length > 0 ? (
                 <div className="flex flex-col gap-1.5 items-start sm:items-end">
@@ -140,7 +144,7 @@ export function ClassifiedView({ classified, favourites }: Props) {
                   })}
                 </div>
               ) : (
-                <span className="text-muted-foreground text-xs">No direct phone</span>
+                <span className="text-muted-foreground text-xs">{t("noDirectPhone")}</span>
               )}
             </div>
           </div>

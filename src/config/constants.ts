@@ -13,9 +13,9 @@ export const CLASSIFIEDS_PER_PAGE = 9;
 import { routes } from "@/config/routes";
 
 export const navLinks = [
-  { name: "Home", href: routes.home },
-  { name: "Inventory", href: routes.inventory },
-  { name: "Favourites", href: routes.favourites },
+  { key: "home", href: routes.home },
+  { key: "inventory", href: routes.inventory },
+  { key: "favourites", href: routes.favourites },
 ] as const;
 
 export const DEALERSHIP_LOCATIONS = [

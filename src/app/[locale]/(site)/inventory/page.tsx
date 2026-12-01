@@ -1,7 +1,10 @@
+export const instant = false;
+
 import { Prisma } from "@prisma/client"
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { z } from "zod";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ClassifiedsList } from "@/components/inventory/classifieds-list";
 import { ClassifiedsSkeletonGrid } from "@/components/shared/classifieds-skeleton-grid";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,11 +19,11 @@ import {
   ODO_UNITS,
   TRANSMISSIONS,
 } from "@/config/classified-enums";
-import type { CustomPageProps, Favourites } from "@/config/types";
+import type { Favourites } from "@/config/types";
 import { prisma } from "@/lib/prisma";
 import { getActiveLocations } from "@/lib/locations";
-import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
+import { getValidFavouriteIds } from "@/lib/favourites";
 import { FilterSidebar } from "@/components/inventory/filter-sidebar";
 
 import { InventoryLocationFilter } from "@/components/inventory/inventory-location-filter";
@@ -312,6 +315,7 @@ async function InventoryResults({
   searchParams: Promise<InventorySearchParams>;
 }) {
   const resolved = await searchParams;
+  const t = await getTranslations("Inventory");
   const rawPage = getQueryValue(resolved.page);
   const pageResult = pageSchema.safeParse(rawPage);
   const requestedPage = pageResult.success ? pageResult.data : 1;
@@ -342,14 +346,14 @@ async function InventoryResults({
     getActiveLocations(),
   ]);
 
-  const members = sourceId ? await redis.smembers(sourceId) : [];
-  const favourites: Favourites = { ids: members.map(Number) };
+  const validIds = sourceId ? await getValidFavouriteIds(sourceId) : [];
+  const favourites: Favourites = { ids: validIds };
   const { classifieds, total, totalPages } = data;
 
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <p className="text-muted-foreground">We have found {total} classifieds</p>
+        <p className="text-muted-foreground">{t("found", { count: total })}</p>
         {locations.length > 0 && (
           <InventoryLocationFilter locations={locations} currentSlug={filters.location || "all"} />
         )}
@@ -357,7 +361,7 @@ async function InventoryResults({
 
       {total === 0 ? (
         <div className="grid grid-cols-1 gap-6 rounded-xl border border-dashed p-8 text-center">
-          <p className="text-sm text-muted-foreground">No vehicles found matching your filters.</p>
+          <p className="text-sm text-muted-foreground">{t("noResults")}</p>
         </div>
       ) : (
         <>
@@ -369,15 +373,25 @@ async function InventoryResults({
   );
 }
 
-export default function InventoryPage({ searchParams }: CustomPageProps) {
+export default async function InventoryPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<InventorySearchParams>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("Inventory");
+
   return (
     <div className="mx-auto flex flex-col gap-6 w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 pt-8">
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-extrabold tracking-tight">
-          Vehicle Inventory
+          {t("title")}
         </h1>
         <p className="text-muted-foreground">
-          Browse, filter, and manage vehicle listings.
+          {t("subtitle")}
         </p>
       </div>
 

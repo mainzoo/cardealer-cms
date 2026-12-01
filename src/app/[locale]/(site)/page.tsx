@@ -3,9 +3,12 @@ export const instant = false;
 import React from "react";
 import { connection } from "next/server";
 import { ShieldCheck, Zap, Sparkles } from "lucide-react";
+import { setRequestLocale } from "next-intl/server";
+import { hasLocale } from "next-intl";
+import { routing } from "@/i18n/routing";
 import { prisma } from "@/lib/prisma";
-import { redis } from "@/lib/redis-store";
 import { getSourceId } from "@/lib/source-id";
+import { getValidFavouriteIds } from "@/lib/favourites";
 import { getActiveLocations } from "@/lib/locations";
 import { aiSmartSearchAction } from "@/app/actions/smart-search.action";
 import { SmartSearchSection } from "@/components/home/smart-search-section";
@@ -15,7 +18,16 @@ import { BodyTypesSection } from "@/components/home/body-types-section";
 import { BestBrandsSection } from "@/components/home/best-brands-section";
 import { Favourites } from "@/config/types";
 
-export default async function Home() {
+export default async function Home({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const actionLocale = hasLocale(routing.locales, locale)
+    ? locale
+    : routing.defaultLocale;
   await connection();
 
   const [makes, models, ranges, sourceId, bodyTypeCounts, topBrands, totalStockCount, locations] = await Promise.all([
@@ -62,10 +74,10 @@ export default async function Home() {
     getActiveLocations(),
   ]);
 
-  const members = sourceId ? await redis.smembers(sourceId) : [];
-  const favourites: Favourites = { ids: members.map(Number) };
+  const validIds = sourceId ? await getValidFavouriteIds(sourceId) : [];
+  const favourites: Favourites = { ids: validIds };
 
-  const initialData = await aiSmartSearchAction("", {});
+  const initialData = await aiSmartSearchAction("", {}, actionLocale);
 
   const taxonomies = {
     makes,

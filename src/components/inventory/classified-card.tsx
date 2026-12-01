@@ -1,17 +1,21 @@
 "use client";
 
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { routes } from "@/config/routes";
-import { ClassifiedWithImages, Favourites } from "@/config/types";
-import Link from "next/link";
 import { thumbHashToDataURL } from "thumbhash";
 import { HTMLParser } from "../shared/html-parser";
 import { GaugeCircle, Cog, Fuel, Paintbrush } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FavouriteButton } from "./favourite-button";
 import { ClassifiedImage } from "@/components/shared/classified-image";
+import { routes } from "@/config/routes";
+import type { ClassifiedWithImages, Favourites } from "@/config/types";
+import { useTranslations } from "next-intl";
+import {
+    translateVehicleValue,
+    type VehicleValueLabelKey,
+} from "@/lib/vehicle-value-label";
 
 interface ClassifiedCardProps {
     classified: ClassifiedWithImages;
@@ -34,33 +38,38 @@ const getBlurDataURL = (thumbhash?: string) => {
     }
 };
 
-const getKeyClassifiedInfo = (classified: ClassifiedWithImages) => {
+const getKeyClassifiedInfo = (
+    classified: ClassifiedWithImages,
+    translate: (key: VehicleValueLabelKey) => string,
+) => {
     return [
         {
             id: "odoReading",
             icon: <GaugeCircle className="w-4 h-4" />,
-            value: `${classified.odoReading.toLocaleString()} ${classified.odoUnit}`,
+            value: `${classified.odoReading.toLocaleString()} ${translateVehicleValue(classified.odoUnit, translate)}`,
         },
         {
             id: "transmission",
             icon: <Cog className="w-4 h-4" />,
-            value: classified?.transmission?.toLowerCase(),
+            value: translateVehicleValue(classified.transmission, translate),
         },
         {
             id: "fuelType",
             icon: <Fuel className="w-4 h-4" />,
-            value: classified?.fuelType?.toLowerCase(),
+            value: translateVehicleValue(classified.fuelType, translate),
         },
         {
             id: "color",
             icon: <Paintbrush className="w-4 h-4" />,
-            value: classified?.color?.toLowerCase(),
+            value: translateVehicleValue(classified.color, translate),
         },
     ];
 };
 
 export const ClassifiedCard = (props: ClassifiedCardProps) => {
     const { classified, favourites } = props;
+    const t = useTranslations("ClassifiedCard");
+    const tValues = useTranslations("VehicleValues");
     const [isFav, setIsFav] = useState(favourites?.ids.includes(classified.id) ?? false);
     const pathname = usePathname();
 
@@ -112,7 +121,7 @@ export const ClassifiedCard = (props: ClassifiedCardProps) => {
                                 placeholder="blur"
                                 blurDataURL={blurDataURL}
                                 src={mainImage?.src}
-                                alt={mainImage?.alt || classified.title || "Vehicle"}
+                                alt={mainImage?.alt || classified.title || t("vehicleImageAlt")}
                                 className="object-cover transition-transform duration-300 group-hover:scale-105"
                                 fill={true}
                                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -130,7 +139,7 @@ export const ClassifiedCard = (props: ClassifiedCardProps) => {
                             </div>
                             <Link href={routes.singleClassified(classified.slug)} prefetch={false}>
                                 <h3 className="font-semibold tracking-tight line-clamp-1 hover:underline">
-                                    {classified.title || `${classified.year} Vehicle`}
+                                    {classified.title || `${classified.year} ${t("vehicle")}`}
                                 </h3>
                             </Link>
 
@@ -144,7 +153,7 @@ export const ClassifiedCard = (props: ClassifiedCardProps) => {
 
                     <div className="p-4 pt-0 border-t mt-2 flex flex-col gap-3">
                         <ul className="grid grid-cols-2 gap-2 text-xs text-muted-foreground pt-3">
-                            {getKeyClassifiedInfo(classified)
+                            {getKeyClassifiedInfo(classified, tValues)
                                 .filter((v) => Boolean(v.value))
                                 .map(({ id, icon, value }) => (
                                     <li key={id} className="flex items-center gap-1.5 capitalize">
@@ -161,7 +170,7 @@ export const ClassifiedCard = (props: ClassifiedCardProps) => {
                                 className="flex-1 transition-colors hover:border-white hover:bg-primary hover:text-white py-2 lg:py-2.5 h-full text-xs md:text-sm xl:text-base"
                                 render={<Link href={routes.singleClassified(classified.slug)} prefetch={false} />}
                             >
-                                View details
+                                {t("viewDetails")}
                             </Button>
                         </div>
                     </div>

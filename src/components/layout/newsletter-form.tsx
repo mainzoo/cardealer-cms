@@ -8,6 +8,7 @@ import { subscribeAction, type SubscribeActionState } from "@/app/actions/subscr
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 const initialState: SubscribeActionState = {
   success: false,
@@ -15,7 +16,22 @@ const initialState: SubscribeActionState = {
 };
 
 export function NewsletterForm() {
+  const t = useTranslations("Footer");
   const [state, formAction, isPending] = useActionState(subscribeAction, initialState);
+  const validationMessage = (code: string | undefined) => {
+    switch (code) {
+      case "FIRST_NAME_REQUIRED":
+        return t("firstNameRequired");
+      case "LAST_NAME_REQUIRED":
+        return t("lastNameRequired");
+      case "INVALID_EMAIL":
+        return t("invalidEmail");
+      case undefined:
+        return null;
+      default:
+        return t("invalidInput");
+    }
+  };
 
   const {
     register,
@@ -63,31 +79,35 @@ export function NewsletterForm() {
           ) : (
             <AlertCircle className="h-4 w-4 shrink-0" />
           )}
-          <span>{state.message}</span>
+          <span>{t(state.message)}</span>
         </div>
       )}
 
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
           <Input
-            placeholder="First name"
+            placeholder={t("firstNamePlaceholder")}
             {...register("firstName")}
             disabled={isPending}
             className="bg-background text-xs"
           />
           {errors.firstName && (
-            <p className="text-[10px] text-destructive">{errors.firstName.message}</p>
+            <p className="text-[10px] text-destructive">
+              {validationMessage(errors.firstName.message)}
+            </p>
           )}
         </div>
         <div className="space-y-1">
           <Input
-            placeholder="Last name"
+            placeholder={t("lastNamePlaceholder")}
             {...register("lastName")}
             disabled={isPending}
             className="bg-background text-xs"
           />
           {errors.lastName && (
-            <p className="text-[10px] text-destructive">{errors.lastName.message}</p>
+            <p className="text-[10px] text-destructive">
+              {validationMessage(errors.lastName.message)}
+            </p>
           )}
         </div>
       </div>
@@ -95,13 +115,15 @@ export function NewsletterForm() {
       <div className="space-y-1">
         <Input
           type="email"
-          placeholder="Enter your email"
+          placeholder={t("emailPlaceholder")}
           {...register("email")}
           disabled={isPending}
           className="bg-background text-xs"
         />
         {errors.email && (
-          <p className="text-[10px] text-destructive">{errors.email.message}</p>
+          <p className="text-[10px] text-destructive">
+            {validationMessage(errors.email.message)}
+          </p>
         )}
       </div>
 
@@ -114,10 +136,10 @@ export function NewsletterForm() {
         {isPending ? (
           <>
             <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-            Subscribing...
+            {t("subscribing")}
           </>
         ) : (
-          "Subscribe"
+          t("subscribeButton")
         )}
       </Button>
     </form>

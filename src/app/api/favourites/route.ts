@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { prisma } from "@/lib/prisma";
 import { redis, ratelimit } from "@/lib/redis-store";
 import { setSourceId } from "@/lib/source-id";
-import { routes } from "@/config/routes";
+import {
+  getFavouriteRedisKey,
+  getValidFavouriteIds,
+} from "@/lib/favourites";
 
 export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? req.headers.get("x-real-ip") ?? "127.0.0.1";
@@ -22,18 +26,34 @@ export async function POST(req: Request) {
 
   const { id } = result.data;
   const sourceId = await setSourceId();
+  await getValidFavouriteIds(sourceId);
+  const redisKey = getFavouriteRedisKey(sourceId);
+  const liveClassified = await prisma.classified.findFirst({
+    where: { id, status: "LIVE" },
+    select: { id: true },
+  });
 
-  const isFavourite = await redis.sismember(sourceId, id.toString());
-  
-  if (isFavourite) {
-    await redis.srem(sourceId, id.toString());
-  } else {
-    await redis.sadd(sourceId, id.toString());
+  if (!liveClassified) {
+    const ids = await getValidFavouriteIds(sourceId);
+    revalidatePath("/[locale]/favourites", "page");
+    revalidatePath("/[locale]/inventory", "page");
+    return NextResponse.json(
+      { error: "Vehicle is not available", ids },
+      { status: 404 },
+    );
   }
 
-  const members = await redis.smembers(sourceId);
-  revalidatePath(routes.favourites);
-  revalidatePath(routes.inventory);
+  const isFavourite = await redis.sismember(redisKey, id.toString());
+  
+  if (isFavourite) {
+    await redis.srem(redisKey, id.toString());
+  } else {
+    await redis.sadd(redisKey, id.toString());
+  }
 
-  return NextResponse.json({ ids: members.map(Number) }, { status: 200 });
+  const ids = await getValidFavouriteIds(sourceId);
+  revalidatePath("/[locale]/favourites", "page");
+  revalidatePath("/[locale]/inventory", "page");
+
+  return NextResponse.json({ ids }, { status: 200 });
 }

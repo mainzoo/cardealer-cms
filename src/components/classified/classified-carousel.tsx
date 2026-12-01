@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "cn";
 import { ClassifiedImage as VehicleImage } from "@/components/shared/classified-image";
+import { useTranslations } from "next-intl";
 
 interface ClassifiedImage {
   id: number;
@@ -37,9 +38,10 @@ const getBlurDataURL = (thumbhash?: string | null) => {
 };
 
 export function ClassifiedCarousel({ images, title }: ClassifiedCarouselProps) {
+  const t = useTranslations("ClassifiedDetail");
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const safeImages = images.length > 0 ? images : [{ id: 0, src: "", alt: title || "Vehicle", thumbhash: null, isMain: true }];
+  const safeImages = images.length > 0 ? images : [{ id: 0, src: "", alt: title || t("vehicleImageAlt"), thumbhash: null, isMain: true }];
   const currentImage = safeImages[currentIndex] || safeImages[0];
 
   const blurDataURL = useMemo(
@@ -63,7 +65,7 @@ export function ClassifiedCarousel({ images, title }: ClassifiedCarouselProps) {
           placeholder="blur"
           blurDataURL={blurDataURL}
           src={currentImage.src}
-          alt={currentImage.alt || title || "Vehicle"}
+          alt={currentImage.alt || title || t("vehicleImageAlt")}
           className="object-cover transition-all duration-300"
           fill
           priority
@@ -87,7 +89,7 @@ export function ClassifiedCarousel({ images, title }: ClassifiedCarouselProps) {
               size="icon"
               onClick={handlePrevious}
               className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-background/80 backdrop-blur-md hover:bg-background shadow-md"
-              aria-label="Previous image"
+              aria-label={t("previousImage")}
             >
               <ChevronLeft className="size-5" />
             </Button>
@@ -96,7 +98,7 @@ export function ClassifiedCarousel({ images, title }: ClassifiedCarouselProps) {
               size="icon"
               onClick={handleNext}
               className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-background/80 backdrop-blur-md hover:bg-background shadow-md"
-              aria-label="Next image"
+              aria-label={t("nextImage")}
             >
               <ChevronRight className="size-5" />
             </Button>
@@ -120,7 +122,7 @@ export function ClassifiedCarousel({ images, title }: ClassifiedCarouselProps) {
             >
               <VehicleImage
                 src={img.src}
-                alt={img.alt || `Thumbnail ${idx + 1}`}
+                alt={img.alt || t("thumbnailAlt", { number: idx + 1 })}
                 className="object-cover"
                 fill
                 sizes="(max-width: 640px) 25vw, 15vw"
