@@ -6,16 +6,23 @@ import { MdAirportShuttle, MdTimeToLeave } from "react-icons/md";
 import { routes } from "@/config/routes";
 import { BODY_TYPES } from "@/config/classified-enums";
 import type { BodyType } from "@prisma/client";
+import { getTranslations } from "next-intl/server";
 
 interface BodyTypesSectionProps {
   bodyTypeCounts: { bodyType: BodyType; _count: { _all: number } }[];
 }
 
-const formatBodyTypeLabel = (type: string) =>
-  type
-    .split("_")
-    .map((part) => part.charAt(0) + part.slice(1).toLowerCase())
-    .join(" ");
+const bodyTypeTranslationKeys = {
+  SUV: "suv",
+  TRUCK: "truck",
+  COUPE: "coupe",
+  CONVERTIBLE: "convertible",
+  HATCHBACK: "hatchback",
+  WAGON: "wagon",
+  VAN: "van",
+  MINIVAN: "minivan",
+  SEDAN: "sedan",
+} as const satisfies Record<BodyType, string>;
 
 const getBodyTypeIcon = (type: BodyType) => {
   switch (type) {
@@ -38,7 +45,8 @@ const getBodyTypeIcon = (type: BodyType) => {
   }
 };
 
-export function BodyTypesSection({ bodyTypeCounts }: BodyTypesSectionProps) {
+export async function BodyTypesSection({ bodyTypeCounts }: BodyTypesSectionProps) {
+  const t = await getTranslations("BodyTypes");
   const countMap = new Map(
     bodyTypeCounts.map((item) => [item.bodyType, item._count._all])
   );
@@ -56,13 +64,13 @@ export function BodyTypesSection({ bodyTypeCounts }: BodyTypesSectionProps) {
     <section className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Find Your Car By Type Available
+          {t("title")}
         </h2>
         <Link
           href={routes.inventory}
           className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
         >
-          <span>Show All Cars</span>
+          <span>{t("viewAll")}</span>
           <Plus className="h-4 w-4 text-primary transition-transform group-hover:scale-110" />
         </Link>
       </div>
@@ -79,10 +87,10 @@ export function BodyTypesSection({ bodyTypeCounts }: BodyTypesSectionProps) {
             </div>
             <div className="flex flex-col gap-1">
               <span className="font-semibold text-foreground transition-colors group-hover:text-primary">
-                {formatBodyTypeLabel(type)}
+                {t(bodyTypeTranslationKeys[type])}
               </span>
               <span className="text-xs text-muted-foreground">
-                {count} {count === 1 ? "Listing" : "Listings"}
+                {t("listingsCount", { count })}
               </span>
             </div>
           </Link>

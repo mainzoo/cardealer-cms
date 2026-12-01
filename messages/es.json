@@ -48,9 +48,38 @@
     "aiInsight": "Análisis de IA:",
     "recommendedVehicles": "Vehículos recomendados",
     "viewAllCount": "Ver todos ({count})",
+    "defaultReasoning": "Mostrando vehículos según los criterios de búsqueda seleccionados.",
     "noVehicles": "No se encontraron vehículos que coincidan con tus criterios.",
     "resetSearch": "Restablecer búsqueda",
     "viewAllInventoryCount": "{count, plural, one {Ver # vehículo en el inventario} other {Ver # vehículos en el inventario}}"
+  },
+  "Pagination": {
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "goToPreviousPage": "Ir a la página anterior",
+    "goToNextPage": "Ir a la página siguiente",
+    "morePages": "Más páginas"
+  },
+  "InventoryStats": {
+    "title": "Vehículos usados de calidad listos para conducir",
+    "subtitle": "Bienvenido a Car Dealer CMS de Miami, tu destino de confianza en Miami, Florida, para encontrar vehículos usados confiables. Desde sedanes para el día a día hasta camionetas resistentes y SUV espaciosas, combinamos una selección de calidad con asesoría experta y cordial para garantizar una compra sencilla.",
+    "vehiclesInStock": "VEHÍCULOS EN INVENTARIO",
+    "availableNow": "disponibles ahora",
+    "viewInventory": "Ver inventario completo"
+  },
+  "BodyTypes": {
+    "title": "Encuentra tu auto por tipo de carrocería",
+    "viewAll": "Ver todos los autos",
+    "suv": "SUV",
+    "truck": "Camioneta",
+    "coupe": "Coupé",
+    "convertible": "Convertible",
+    "hatchback": "Hatchback",
+    "wagon": "Familiar",
+    "van": "Furgoneta",
+    "minivan": "Minivan",
+    "sedan": "Sedán",
+    "listingsCount": "{count, plural, one {# anuncio} other {# anuncios}}"
   },
   "BestBrands": {
     "title": "Marcas destacadas",

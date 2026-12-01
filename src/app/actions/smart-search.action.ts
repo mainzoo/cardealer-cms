@@ -13,6 +13,8 @@ import {
   smartSearchFiltersSchema,
 } from "@/app/schemas/smart-search.schema";
 import { prisma } from "@/lib/prisma";
+import { getTranslations } from "next-intl/server";
+import { routing } from "@/i18n/routing";
 
 const promptSchema = z.string().trim().max(500);
 type ParsedFilters = {
@@ -74,7 +76,10 @@ function extractHeuristicFilters(
   prompt: string,
   makes: { id: number; name: string }[],
   models: { name: string; makeId: number }[],
+  locale: "en" | "es",
+  defaultReasoning: string,
 ) {
+  const isSpanish = locale === "es";
   const normalizedPrompt = normalizePhrase(prompt);
   const parsed: ParsedFilters = {};
   const reasons: string[] = [];
@@ -85,7 +90,7 @@ function extractHeuristicFilters(
 
   if (matchedMake) {
     parsed.make = matchedMake.name;
-    reasons.push(`make ${matchedMake.name}`);
+    reasons.push(`${isSpanish ? "marca" : "make"} ${matchedMake.name}`);
   }
 
   const modelCandidates = models
@@ -101,7 +106,7 @@ function extractHeuristicFilters(
       const modelMake = makes.find((make) => make.id === matchedModel.makeId);
       if (modelMake) parsed.make = modelMake.name;
     }
-    reasons.push(`model ${matchedModel.name}`);
+    reasons.push(`${isSpanish ? "modelo" : "model"} ${matchedModel.name}`);
   }
 
   const bodyTypes: {
@@ -123,7 +128,32 @@ function extractHeuristicFilters(
   );
   if (matchedBodyType) {
     parsed.bodyType = matchedBodyType.value;
-    reasons.push(`body type ${matchedBodyType.value.toLowerCase()}`);
+    const bodyTypeLabels = isSpanish
+      ? {
+          SUV: "SUV",
+          TRUCK: "camioneta",
+          SEDAN: "sedán",
+          COUPE: "coupé",
+          CONVERTIBLE: "convertible",
+          HATCHBACK: "hatchback",
+          WAGON: "familiar",
+          MINIVAN: "minivan",
+          VAN: "furgoneta",
+        }
+      : {
+          SUV: "SUV",
+          TRUCK: "truck",
+          SEDAN: "sedan",
+          COUPE: "coupe",
+          CONVERTIBLE: "convertible",
+          HATCHBACK: "hatchback",
+          WAGON: "wagon",
+          MINIVAN: "minivan",
+          VAN: "van",
+        };
+    reasons.push(
+      `${isSpanish ? "tipo de carrocería" : "body type"} ${bodyTypeLabels[matchedBodyType.value]}`,
+    );
   }
 
   if (
@@ -131,13 +161,13 @@ function extractHeuristicFilters(
     containsPhrase(normalizedPrompt, "auto transmission")
   ) {
     parsed.transmission = "AUTOMATIC";
-    reasons.push("automatic transmission");
+    reasons.push(isSpanish ? "transmisión automática" : "automatic transmission");
   } else if (
     containsPhrase(normalizedPrompt, "manual") ||
     containsPhrase(normalizedPrompt, "stick shift")
   ) {
     parsed.transmission = "MANUAL";
-    reasons.push("manual transmission");
+    reasons.push(isSpanish ? "transmisión manual" : "manual transmission");
   }
 
   const maxPriceMatch = prompt.match(
@@ -146,7 +176,9 @@ function extractHeuristicFilters(
   const maxPrice = maxPriceMatch ? parsePrice(maxPriceMatch[1]) : undefined;
   if (maxPrice !== undefined && maxPrice >= 0) {
     parsed.maxPrice = maxPrice;
-    reasons.push(`maximum price $${maxPrice.toLocaleString()}`);
+    reasons.push(
+      `${isSpanish ? "precio máximo" : "maximum price"} $${maxPrice.toLocaleString(locale)}`,
+    );
   }
 
   const minPriceMatch = prompt.match(
@@ -155,7 +187,9 @@ function extractHeuristicFilters(
   const minPrice = minPriceMatch ? parsePrice(minPriceMatch[1]) : undefined;
   if (minPrice !== undefined && minPrice >= 0) {
     parsed.minPrice = minPrice;
-    reasons.push(`minimum price $${minPrice.toLocaleString()}`);
+    reasons.push(
+      `${isSpanish ? "precio mínimo" : "minimum price"} $${minPrice.toLocaleString(locale)}`,
+    );
   }
 
   const yearMatch = normalizedPrompt.match(/\b(19\d{2}|20\d{2})\b/);
@@ -163,7 +197,7 @@ function extractHeuristicFilters(
     const year = Number(yearMatch[1]);
     parsed.minYear = year;
     parsed.maxYear = year;
-    reasons.push(`model year ${year}`);
+    reasons.push(`${isSpanish ? "año del modelo" : "model year"} ${year}`);
   }
 
   const fuelTypes: {
@@ -181,7 +215,24 @@ function extractHeuristicFilters(
   );
   if (matchedFuel) {
     parsed.fuelType = matchedFuel.value;
-    reasons.push(`${matchedFuel.value.toLowerCase()} fuel`);
+    const fuelLabels = isSpanish
+      ? {
+          PLUG_IN_HYBRID: "híbrido enchufable",
+          GASOLINE: "gasolina",
+          DIESEL: "diésel",
+          ELECTRIC: "eléctrico",
+          HYBRID: "híbrido",
+        }
+      : {
+          PLUG_IN_HYBRID: "plug-in hybrid",
+          GASOLINE: "gasoline",
+          DIESEL: "diesel",
+          ELECTRIC: "electric",
+          HYBRID: "hybrid",
+        };
+    reasons.push(
+      `${isSpanish ? "combustible" : "fuel"} ${fuelLabels[matchedFuel.value]}`,
+    );
   }
 
   const recognizedFilterCount = Object.keys(parsed).length;
@@ -190,10 +241,14 @@ function extractHeuristicFilters(
   }
 
   const reasoning = parsed.q
-    ? `Searching inventory for "${parsed.q}".`
+    ? isSpanish
+      ? `Buscando en el inventario: "${parsed.q}".`
+      : `Searching inventory for "${parsed.q}".`
     : reasons.length > 0
-      ? `Applied filters for ${reasons.join(", ")}.`
-      : "Showing vehicles based on your selected search criteria.";
+      ? isSpanish
+        ? `Se aplicaron estos filtros: ${reasons.join(", ")}.`
+        : `Applied filters for ${reasons.join(", ")}.`
+      : defaultReasoning;
 
   return { parsed, reasoning };
 }
@@ -201,7 +256,12 @@ function extractHeuristicFilters(
 export async function aiSmartSearchAction(
   prompt: string,
   manualFilters?: Partial<SearchFilters>,
+  requestedLocale = routing.defaultLocale,
 ): Promise<SmartSearchState> {
+  const locale =
+    routing.locales.find((supportedLocale) => supportedLocale === requestedLocale) ??
+    routing.defaultLocale;
+  const t = await getTranslations({ locale, namespace: "SmartSearch" });
   const validPrompt = promptSchema.parse(prompt);
   const validManualFilters = smartSearchManualFiltersSchema.parse(manualFilters ?? {});
 
@@ -221,6 +281,8 @@ export async function aiSmartSearchAction(
     validPrompt,
     makes,
     models,
+    locale,
+    t("defaultReasoning"),
   );
 
   const parsedFinalFilters = smartSearchFiltersSchema.parse({

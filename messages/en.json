@@ -48,9 +48,38 @@
     "aiInsight": "AI Insight:",
     "recommendedVehicles": "Recommended Vehicles",
     "viewAllCount": "View all ({count})",
+    "defaultReasoning": "Showing vehicles based on your selected search criteria.",
     "noVehicles": "No vehicles found matching your criteria.",
     "resetSearch": "Reset Search",
     "viewAllInventoryCount": "{count, plural, one {View all # vehicle in inventory} other {View all # vehicles in inventory}}"
+  },
+  "Pagination": {
+    "previous": "Previous",
+    "next": "Next",
+    "goToPreviousPage": "Go to previous page",
+    "goToNextPage": "Go to next page",
+    "morePages": "More pages"
+  },
+  "InventoryStats": {
+    "title": "Quality Pre-Owned Vehicles Ready to Drive",
+    "subtitle": "Welcome to Car Dealer CMS of Miami, your trusted destination in Miami, FL for dependable pre-owned vehicles. From everyday sedans to rugged trucks and spacious SUVs, we combine quality selection with friendly, expert advice to guarantee a smooth buying experience.",
+    "vehiclesInStock": "VEHICLES IN STOCK",
+    "availableNow": "available now",
+    "viewInventory": "View Full Inventory"
+  },
+  "BodyTypes": {
+    "title": "Find Your Car By Type Available",
+    "viewAll": "Show All Cars",
+    "suv": "SUV",
+    "truck": "Truck",
+    "coupe": "Coupe",
+    "convertible": "Convertible",
+    "hatchback": "Hatchback",
+    "wagon": "Wagon",
+    "van": "Van",
+    "minivan": "Minivan",
+    "sedan": "Sedan",
+    "listingsCount": "{count, plural, one {# Listing} other {# Listings}}"
   },
   "BestBrands": {
     "title": "Best Brands",

@@ -1,5 +1,7 @@
 import React, { Suspense } from "react";
+import { connection } from "next/server";
 import { Link } from "@/i18n/navigation";
+import { Heart } from "lucide-react";
 import { routes } from "@/config/routes";
 import { FavouriteCounter } from "@/components/layout/favourite-counter";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -23,6 +25,7 @@ import {
 import type { ActiveLocation } from "@/config/types";
 
 async function CounterWrapper() {
+  await connection();
   const sourceId = await getSourceId();
   const initialIds = sourceId ? await getValidFavouriteIds(sourceId) : [];
   return (
@@ -31,6 +34,17 @@ async function CounterWrapper() {
       initialCount={initialIds.length}
       initialIds={initialIds}
     />
+  );
+}
+
+function FavouriteCounterFallback() {
+  return (
+    <div
+      aria-hidden="true"
+      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-muted/70 text-muted-foreground"
+    >
+      <Heart className="h-5 w-5" />
+    </div>
   );
 }
 
@@ -163,11 +177,7 @@ export function PublicHeader() {
             <div className="mr-4">
               <DesktopNav />
             </div>
-            <Suspense
-              fallback={
-                <div className="h-10 w-10 animate-pulse rounded-full bg-muted" />
-              }
-            >
+            <Suspense fallback={<FavouriteCounterFallback />}>
               <CounterWrapper />
             </Suspense>
             <LocaleSwitcher />

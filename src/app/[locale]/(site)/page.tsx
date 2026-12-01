@@ -4,6 +4,8 @@ import React from "react";
 import { connection } from "next/server";
 import { ShieldCheck, Zap, Sparkles } from "lucide-react";
 import { setRequestLocale } from "next-intl/server";
+import { hasLocale } from "next-intl";
+import { routing } from "@/i18n/routing";
 import { prisma } from "@/lib/prisma";
 import { getSourceId } from "@/lib/source-id";
 import { getValidFavouriteIds } from "@/lib/favourites";
@@ -23,6 +25,9 @@ export default async function Home({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const actionLocale = hasLocale(routing.locales, locale)
+    ? locale
+    : routing.defaultLocale;
   await connection();
 
   const [makes, models, ranges, sourceId, bodyTypeCounts, topBrands, totalStockCount, locations] = await Promise.all([
@@ -72,7 +77,7 @@ export default async function Home({
   const validIds = sourceId ? await getValidFavouriteIds(sourceId) : [];
   const favourites: Favourites = { ids: validIds };
 
-  const initialData = await aiSmartSearchAction("", {});
+  const initialData = await aiSmartSearchAction("", {}, actionLocale);
 
   const taxonomies = {
     makes,

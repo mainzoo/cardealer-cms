@@ -21,7 +21,8 @@ import { routes } from "@/config/routes";
 import { aiSmartSearchAction } from "@/app/actions/smart-search.action";
 import type { SmartSearchState } from "@/app/actions/smart-search.action";
 import { BODY_TYPES, TRANSMISSIONS } from "@/config/classified-enums";
-import { useTranslations } from "next-intl";
+import { hasLocale, useLocale, useTranslations } from "next-intl";
+import { routing } from "@/i18n/routing";
 import { translateVehicleValue } from "@/lib/vehicle-value-label";
 
 import type { ActiveLocation } from "@/config/types";
@@ -44,6 +45,10 @@ const PRICE_STEPS = [10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000, 100
 
 export function SmartSearchSection({ taxonomies, initialData, favourites, locations = [] }: Props) {
   const t = useTranslations("SmartSearch");
+  const currentLocale = useLocale();
+  const locale = hasLocale(routing.locales, currentLocale)
+    ? currentLocale
+    : routing.defaultLocale;
   const tFilters = useTranslations("Filters");
   const tCommon = useTranslations("Common");
   const tValues = useTranslations("VehicleValues");
@@ -84,7 +89,7 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
         const result = await aiSmartSearchAction(searchPrompt, {
           ...manualFilters,
           locationSlug: locSlug,
-        });
+        }, locale);
         updateFromResult(result);
       } catch {
         toast.error(t("searchFailed"));
@@ -361,7 +366,7 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
             )}
           </div>
           <Link href={inventoryHref} className="text-sm font-semibold text-primary hover:underline hidden sm:inline-flex items-center gap-1">
-            View all ({data.total}) <ArrowRight className="h-4 w-4" />
+            {t("viewAllCount", { count: data.total })} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
