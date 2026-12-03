@@ -154,6 +154,12 @@
     "previousImage": "Previous image",
     "nextImage": "Next image"
   },
+  "NotAvailable": {
+    "title": "Vehicle Not Available",
+    "description": "Sorry, that vehicle is no longer available or has been sold. Browse our active inventory to find similar vehicles.",
+    "backToHome": "Back to Home",
+    "browseInventory": "Browse Inventory"
+  },
   "Favourites": {
     "title": "Your Favourites",
     "subtitle": "Manage your saved vehicles.",
