@@ -37,9 +37,10 @@ export async function BestBrandsSection({ brands }: BestBrandsSectionProps) {
           {t("title")}
         </h2>
         <div className="flex items-center justify-between gap-4 sm:justify-end">
+          {/* Mobile/Tablet View All - hidden on desktop */}
           <Link
             href={routes.inventory}
-            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
+            className="lg:hidden group inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
           >
             <span>{t("viewAll")}</span>
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -86,6 +87,17 @@ export async function BestBrandsSection({ brands }: BestBrandsSectionProps) {
             );
           })}
         </CarouselContent>
+      </div>
+
+      {/* Desktop View All - below CarouselContent, right aligned */}
+      <div className="hidden lg:block mt-6 text-right">
+        <Link
+          href={routes.inventory}
+          className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
+        >
+          <span>{t("viewAll")}</span>
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+        </Link>
       </div>
     </Carousel>
   );

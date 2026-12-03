@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "@/i18n/navigation";
-import { Plus } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { TbCarSuv, TbTruck, TbCar4Wd, TbCar } from "react-icons/tb";
 import { MdAirportShuttle, MdTimeToLeave } from "react-icons/md";
 import { routes } from "@/config/routes";
@@ -71,7 +71,7 @@ export async function BodyTypesSection({ bodyTypeCounts }: BodyTypesSectionProps
           className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
         >
           <span>{t("viewAll")}</span>
-          <Plus className="h-4 w-4 text-primary transition-transform group-hover:scale-110" />
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </Link>
       </div>
 
