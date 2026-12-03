@@ -154,6 +154,12 @@
     "previousImage": "Imagen anterior",
     "nextImage": "Imagen siguiente"
   },
+  "NotAvailable": {
+    "title": "Vehículo no disponible",
+    "description": "Lo sentimos, ese vehículo ya no está disponible o ha sido vendido. Explora nuestro inventario activo para encontrar vehículos similares.",
+    "backToHome": "Volver al inicio",
+    "browseInventory": "Explorar inventario"
+  },
   "Favourites": {
     "title": "Tus favoritos",
     "subtitle": "Administra los vehículos que guardaste.",
