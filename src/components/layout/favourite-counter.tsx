@@ -36,12 +36,18 @@ export function FavouriteCounter({
   return (
     <Link
       href={routes.favourites}
-      className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-muted/70 text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+      className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-navbar-border bg-transparent text-navbar-foreground transition-colors hover:bg-navbar-hover"
     >
-      <Heart className="h-5 w-5 fill-rose-500 text-rose-500" />
+      <Heart
+        className={
+          count > 0
+            ? "h-5 w-5 fill-mv-pink-dark text-mv-pink-dark"
+            : "h-5 w-5 text-navbar-foreground"
+        }
+      />
       <span
         id="favourites-badge-count"
-        className={`absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground ring-2 ring-background ${count > 0 ? "flex" : "hidden"}`}
+        className={`absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-mv-pink text-[10px] font-bold text-mv-black ring-2 ring-background ${count > 0 ? "flex" : "hidden"}`}
       >
         {count}
       </span>

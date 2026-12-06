@@ -30,10 +30,10 @@ function DesktopNavContent() {
             key={link.href}
             href={link.href}
             className={cn(
-              "font-heading text-xs md:text-sm font-semibold uppercase tracking-wider transition-colors",
+              "font-heading text-xs md:text-sm font-semibold uppercase tracking-wider transition-colors rounded-md px-2 py-1",
               isActive
-                ? "text-primary"
-                : "text-foreground/80 hover:text-primary"
+                ? "text-navbar-foreground font-semibold bg-navbar-hover shadow-[inset_0_-2px_0_var(--mv-pink)]"
+                : "text-navbar-foreground/80 hover:text-navbar-foreground hover:bg-navbar-hover"
             )}
           >
             {t(link.key)}
@@ -66,7 +66,7 @@ function MobileNavContent() {
               variant="ghost"
               size="icon"
               aria-label={t("openNavigationMenu")}
-              className="text-foreground"
+              className="text-navbar-foreground hover:bg-navbar-hover dark:hover:bg-navbar-hover aria-expanded:bg-navbar-hover aria-expanded:text-navbar-foreground"
             >
               <Menu className="h-5 w-5" />
             </Button>
@@ -89,7 +89,7 @@ function MobileNavContent() {
                   className={cn(
                     "flex items-center rounded-md px-3 py-2.5 font-heading text-base font-semibold uppercase tracking-wide transition-colors",
                     isActive
-                      ? "bg-primary/10 text-primary"
+                      ? "border-l-2 border-mv-pink bg-mv-pink/10 text-foreground font-semibold"
                       : "text-foreground/80 hover:bg-muted hover:text-foreground"
                   )}
                 >
