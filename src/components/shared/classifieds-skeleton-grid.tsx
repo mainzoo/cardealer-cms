@@ -15,10 +15,10 @@ export function ClassifiedsSkeletonGrid({
       {Array.from({ length: count }, (_, index) => index + 1).map((id) => (
         <Card
           key={id}
-          className="group relative overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm flex flex-col justify-between min-w-0 p-0 gap-0"
+          className="group relative overflow-hidden rounded-xl border border-inventory-border bg-inventory text-inventory-foreground shadow-sm flex flex-col justify-between min-w-0 p-0 gap-0"
         >
           <div className="relative min-w-0">
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-mv-white-dark dark:bg-mv-black-light">
               <Skeleton className="h-full w-full rounded-none" />
             </div>
             <div className="p-4 flex flex-col gap-2">
@@ -34,7 +34,7 @@ export function ClassifiedsSkeletonGrid({
             </div>
           </div>
 
-          <div className="p-4 pt-0 border-t mt-2 flex flex-col gap-3">
+          <div className="p-4 pt-0 border-t border-inventory-border mt-2 flex flex-col gap-3">
             <ul className="grid grid-cols-2 gap-2 pt-3">
               <li className="flex items-center gap-1.5">
                 <Skeleton className="size-4 rounded-full shrink-0" />
