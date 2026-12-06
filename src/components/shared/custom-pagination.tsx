@@ -40,7 +40,7 @@ export function CustomPagination({ totalPages, maxVisiblePages = 5 }: CustomPagi
           <PaginationItem>
             <PaginationPrevious
               onClick={() => setCurrentPage(currentPage - 1)}
-              className="cursor-pointer"
+              className="cursor-pointer border border-inventory-border hover:bg-mv-cyan-lighter/50 hover:text-mv-cyan-dark dark:border-inventory-border dark:hover:bg-mv-cyan-dark/25 dark:hover:text-mv-cyan"
             />
           </PaginationItem>
         )}
@@ -79,7 +79,7 @@ export function CustomPagination({ totalPages, maxVisiblePages = 5 }: CustomPagi
           <PaginationItem>
             <PaginationNext
               onClick={() => setCurrentPage(currentPage + 1)}
-              className="cursor-pointer"
+              className="cursor-pointer border border-inventory-border hover:bg-mv-cyan-lighter/50 hover:text-mv-cyan-dark dark:border-inventory-border dark:hover:bg-mv-cyan-dark/25 dark:hover:text-mv-cyan"
             />
           </PaginationItem>
         )}
