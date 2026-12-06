@@ -2,6 +2,7 @@ export const instant = false;
 
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { Heart } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getSourceId } from "@/lib/source-id";
 import { getValidFavouriteIds } from "@/lib/favourites";
@@ -37,9 +38,16 @@ async function FavouritesResults() {
   
   if (favourites.ids.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed p-12 text-center">
-        <p className="text-muted-foreground">{t("empty")}</p>
-        <Button nativeButton={false} render={<Link href={routes.home} />}>
+      <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-inventory-border bg-inventory text-inventory-foreground p-10 text-center shadow-xs">
+        <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-mv-pink-dark/25 bg-mv-pink-lighter/50 text-mv-pink-dark dark:border-mv-pink/35 dark:bg-mv-pink/15 dark:text-mv-pink">
+          <Heart className="size-6" />
+        </div>
+        <p className="text-inventory-foreground font-bold">{t("empty")}</p>
+        <Button
+          nativeButton={false}
+          render={<Link href={routes.home} />}
+          className="bg-mv-cyan text-mv-black font-semibold hover:bg-mv-cyan-light shadow-md shadow-mv-cyan/20"
+        >
           {t("exploreInventory")}
         </Button>
       </div>
@@ -63,8 +71,8 @@ export default async function FavouritesPage({
   return (
     <div className="mx-auto flex flex-col gap-6 w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 pt-8">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-extrabold tracking-tight">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("subtitle")}</p>
+        <h1 className="text-3xl font-extrabold tracking-tight text-inventory-foreground">{t("title")}</h1>
+        <p className="text-inventory-foreground/80">{t("subtitle")}</p>
       </div>
 
       <Suspense fallback={<ClassifiedsSkeletonGrid count={8} />}>
