@@ -122,15 +122,17 @@ export const FavouriteButton = ({
             disabled={isLoading}
             aria-label={isFav ? t("removeFromFavorites") : t("addToFavorites")}
             className={cn(
-                "absolute top-3 right-3 z-10 rounded-full bg-black/40 hover:bg-black/60 text-white backdrop-blur-xs transition-all duration-200 h-8 w-8 lg:h-9 lg:w-9 p-0",
-                isFav && "bg-black/60 text-rose-500",
+                "group absolute top-3 right-3 z-10 rounded-full bg-black/40 hover:bg-black/60 dark:hover:bg-black/60 text-white backdrop-blur-xs transition-all duration-200 h-8 w-8 lg:h-9 lg:w-9 p-0 hover:border-mv-pink/50",
+                isFav && "bg-black/60 text-mv-pink",
                 className
             )}
         >
             <Heart
                 className={cn(
                     "w-4 h-4 lg:w-5 lg:h-5 transition-all duration-200",
-                    isFav ? "fill-rose-500 text-rose-500 scale-110" : "text-white hover:text-rose-400"
+                    isFav
+                        ? "fill-mv-pink text-mv-pink scale-110"
+                        : "text-white group-hover:text-mv-pink-light"
                 )}
             />
         </Button>
