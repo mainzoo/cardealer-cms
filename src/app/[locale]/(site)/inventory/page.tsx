@@ -353,14 +353,14 @@ async function InventoryResults({
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <p className="text-muted-foreground">{t("found", { count: total })}</p>
+        <p className="text-inventory-foreground/80">{t("found", { count: total })}</p>
         {locations.length > 0 && (
           <InventoryLocationFilter locations={locations} currentSlug={filters.location || "all"} />
         )}
       </div>
 
       {total === 0 ? (
-        <div className="grid grid-cols-1 gap-6 rounded-xl border border-dashed p-8 text-center">
+        <div className="grid grid-cols-1 gap-6 rounded-2xl border border-dashed border-inventory-border bg-inventory text-inventory-foreground p-8 text-center shadow-xs">
           <p className="text-sm text-muted-foreground">{t("noResults")}</p>
         </div>
       ) : (
@@ -387,7 +387,7 @@ export default async function InventoryPage({
   return (
     <div className="mx-auto flex flex-col gap-6 w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 pt-8">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-extrabold tracking-tight">
+        <h1 className="text-3xl font-extrabold tracking-tight text-inventory-foreground">
           {t("title")}
         </h1>
         <p className="text-muted-foreground">
@@ -398,7 +398,7 @@ export default async function InventoryPage({
       <div className="flex flex-col gap-8 lg:flex-row">
         <Suspense
           fallback={
-            <div className="hidden h-[200px] w-[280px] animate-pulse rounded-xl border bg-card lg:block" />
+            <div className="hidden h-[200px] w-[280px] animate-pulse rounded-2xl border border-inventory-border bg-inventory lg:block" />
           }
         >
           <InventoryFilterSidebar searchParams={searchParams} />
