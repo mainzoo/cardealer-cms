@@ -51,7 +51,12 @@ function PaginationLink({
     <Button
       variant={isActive ? "outline" : "ghost"}
       size={size}
-      className={cn(className)}
+      className={cn(
+        isActive
+          ? "border-mv-cyan bg-mv-cyan text-mv-black font-semibold shadow-xs hover:bg-mv-cyan-light hover:text-mv-black dark:border-mv-cyan dark:bg-mv-cyan dark:text-mv-black dark:hover:bg-mv-cyan-light dark:hover:text-mv-black"
+          : "text-inventory-foreground hover:bg-mv-cyan-lighter/50 hover:text-mv-cyan-dark dark:hover:bg-mv-cyan-dark/25 dark:hover:text-mv-cyan",
+        className
+      )}
       nativeButton={false}
       render={
         <a
@@ -116,7 +121,7 @@ function PaginationEllipsis({
       aria-hidden
       data-slot="pagination-ellipsis"
       className={cn(
-        "flex size-8 items-center justify-center [&_svg:not([class*='size-'])]:size-4",
+        "flex size-8 items-center justify-center text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

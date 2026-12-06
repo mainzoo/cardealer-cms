@@ -5,6 +5,54 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-mv-cyan: var(--mv-cyan);
+  --color-mv-cyan-dark: var(--mv-cyan-dark);
+  --color-mv-cyan-light: var(--mv-cyan-light);
+  --color-mv-cyan-lighter: var(--mv-cyan-lighter);
+  --color-mv-pink: var(--mv-pink);
+  --color-mv-pink-dark: var(--mv-pink-dark);
+  --color-mv-pink-light: var(--mv-pink-light);
+  --color-mv-pink-lighter: var(--mv-pink-lighter);
+  --color-mv-black: var(--mv-black);
+  --color-mv-black-dark: var(--mv-black-dark);
+  --color-mv-black-light: var(--mv-black-light);
+  --color-mv-black-lighter: var(--mv-black-lighter);
+  --color-mv-white: var(--mv-white);
+  --color-mv-white-dark: var(--mv-white-dark);
+  --color-mv-white-light: var(--mv-white-light);
+  --color-mv-white-lighter: var(--mv-white-lighter);
+  --color-navbar: var(--navbar);
+  --color-navbar-foreground: var(--navbar-foreground);
+  --color-navbar-hover: var(--navbar-hover);
+  --color-navbar-border: var(--navbar-border);
+  --color-smart-search: var(--smart-search);
+  --color-smart-search-foreground: var(--smart-search-foreground);
+  --color-smart-search-hover: var(--smart-search-hover);
+  --color-smart-search-border: var(--smart-search-border);
+  --color-brands: var(--brands);
+  --color-brands-foreground: var(--brands-foreground);
+  --color-brands-hover: var(--brands-hover);
+  --color-brands-border: var(--brands-border);
+  --color-stats: var(--stats);
+  --color-stats-foreground: var(--stats-foreground);
+  --color-stats-hover: var(--stats-hover);
+  --color-stats-border: var(--stats-border);
+  --color-body-types: var(--body-types);
+  --color-body-types-foreground: var(--body-types-foreground);
+  --color-body-types-hover: var(--body-types-hover);
+  --color-body-types-border: var(--body-types-border);
+  --color-inventory: var(--inventory);
+  --color-inventory-foreground: var(--inventory-foreground);
+  --color-inventory-hover: var(--inventory-hover);
+  --color-inventory-border: var(--inventory-border);
+  --color-contact: var(--contact);
+  --color-contact-foreground: var(--contact-foreground);
+  --color-contact-hover: var(--contact-hover);
+  --color-contact-border: var(--contact-border);
+  --color-footer: var(--footer);
+  --color-footer-foreground: var(--footer-foreground);
+  --color-footer-hover: var(--footer-hover);
+  --color-footer-border: var(--footer-border);
   --font-heading: var(--font-heading), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-body: var(--font-body), system-ui, ui-sans-serif, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --color-background: var(--background);
@@ -51,8 +99,25 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --mv-cyan: #0BD2D3;
+  --mv-cyan-dark: #069899;
+  --mv-cyan-light: #45E6E7;
+  --mv-cyan-lighter: #A5F6F7;
+  --mv-pink: #F990E8;
+  --mv-pink-dark: #C256B0;
+  --mv-pink-light: #FBB8F0;
+  --mv-pink-lighter: #FDE2F9;
+  --mv-black: #09090B;
+  --mv-black-dark: #000000;
+  --mv-black-light: #18181B;
+  --mv-black-lighter: #27272A;
+  --mv-white: #FFFFFF;
+  --mv-white-dark: #F4F4F5;
+  --mv-white-light: #FAFAFA;
+  --mv-white-lighter: #FFFFFF;
+
+  --background: var(--mv-white);
+  --foreground: var(--mv-black);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -83,12 +148,51 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  --navbar: color-mix(in srgb, var(--mv-cyan) 82%, transparent);
+  --navbar-foreground: var(--mv-black);
+  --navbar-hover: var(--mv-cyan-light);
+  --navbar-border: color-mix(in srgb, var(--mv-cyan-dark) 45%, transparent);
+
+  --smart-search: var(--mv-white-light);
+  --smart-search-foreground: var(--mv-black);
+  --smart-search-hover: var(--mv-cyan-lighter);
+  --smart-search-border: color-mix(in srgb, var(--mv-cyan-dark) 30%, var(--mv-white-dark));
+
+  --brands: var(--mv-white);
+  --brands-foreground: var(--mv-black);
+  --brands-hover: var(--mv-pink-lighter);
+  --brands-border: color-mix(in srgb, var(--mv-pink-dark) 34%, var(--mv-white-dark));
+
+  --stats: var(--mv-cyan-lighter);
+  --stats-foreground: var(--mv-black);
+  --stats-hover: var(--mv-cyan-light);
+  --stats-border: color-mix(in srgb, var(--mv-cyan-dark) 38%, var(--mv-white));
+
+  --body-types: var(--mv-white-light);
+  --body-types-foreground: var(--mv-black);
+  --body-types-hover: var(--mv-cyan-lighter);
+  --body-types-border: color-mix(in srgb, var(--mv-cyan-dark) 24%, var(--mv-white-dark));
+
+  --inventory: var(--mv-white);
+  --inventory-foreground: var(--mv-black);
+  --inventory-hover: var(--mv-pink-lighter);
+  --inventory-border: color-mix(in srgb, var(--mv-black-lighter) 18%, var(--mv-white));
+
+  --contact: var(--mv-pink-lighter);
+  --contact-foreground: var(--mv-black);
+  --contact-hover: var(--mv-pink-light);
+  --contact-border: color-mix(in srgb, var(--mv-pink-dark) 32%, var(--mv-white));
+
+  --footer: var(--mv-black-light);
+  --footer-foreground: var(--mv-white);
+  --footer-hover: var(--mv-cyan);
+  --footer-border: var(--mv-black-lighter);
 }
 
 .dark {
-  /* Fondo principal neutro (#1E1E1E) */
-  --background: oklch(0.235 0 0);
-  --foreground: oklch(0.985 0 0);
+  --background: var(--mv-black);
+  --foreground: var(--mv-white);
 
   /* Tarjetas y menús desplegables un paso más claros */
   --card: oklch(0.278 0 0);
@@ -132,6 +236,46 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 11%);
   --sidebar-ring: oklch(0.60 0 0);
+
+  --navbar: color-mix(in srgb, var(--mv-cyan) 82%, transparent);
+  --navbar-foreground: var(--mv-black);
+  --navbar-hover: var(--mv-cyan-light);
+  --navbar-border: color-mix(in srgb, var(--mv-cyan-light) 55%, transparent);
+
+  --smart-search: var(--mv-black-light);
+  --smart-search-foreground: var(--mv-white);
+  --smart-search-hover: color-mix(in srgb, var(--mv-cyan-dark) 28%, var(--mv-black-light));
+  --smart-search-border: color-mix(in srgb, var(--mv-cyan) 40%, var(--mv-black-lighter));
+
+  --brands: var(--mv-black-light);
+  --brands-foreground: var(--mv-white);
+  --brands-hover: color-mix(in srgb, var(--mv-pink-dark) 30%, var(--mv-black-light));
+  --brands-border: color-mix(in srgb, var(--mv-pink-light) 36%, var(--mv-black-lighter));
+
+  --stats: color-mix(in srgb, var(--mv-cyan-dark) 30%, var(--mv-black-light));
+  --stats-foreground: var(--mv-white);
+  --stats-hover: color-mix(in srgb, var(--mv-cyan-dark) 46%, var(--mv-black-light));
+  --stats-border: color-mix(in srgb, var(--mv-cyan-light) 42%, var(--mv-black-lighter));
+
+  --body-types: var(--mv-black-light);
+  --body-types-foreground: var(--mv-white);
+  --body-types-hover: color-mix(in srgb, var(--mv-cyan-dark) 28%, var(--mv-black-light));
+  --body-types-border: color-mix(in srgb, var(--mv-cyan-light) 28%, var(--mv-black-lighter));
+
+  --inventory: var(--mv-black);
+  --inventory-foreground: var(--mv-white);
+  --inventory-hover: color-mix(in srgb, var(--mv-pink-dark) 28%, var(--mv-black-light));
+  --inventory-border: color-mix(in srgb, var(--mv-white) 16%, var(--mv-black-lighter));
+
+  --contact: color-mix(in srgb, var(--mv-pink-dark) 28%, var(--mv-black-light));
+  --contact-foreground: var(--mv-white);
+  --contact-hover: color-mix(in srgb, var(--mv-pink-dark) 44%, var(--mv-black-light));
+  --contact-border: color-mix(in srgb, var(--mv-pink-light) 36%, var(--mv-black-lighter));
+
+  --footer: var(--mv-black-dark);
+  --footer-foreground: var(--mv-white);
+  --footer-hover: var(--mv-cyan-light);
+  --footer-border: var(--mv-black-lighter);
 }
 
 @layer base {

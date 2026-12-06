@@ -42,15 +42,15 @@ export function ClassifiedView({ classified, favourites }: Props) {
   const t = useTranslations("ClassifiedDetail");
   const tValues = useTranslations("VehicleValues");
   const specs = [
-    { l: t("year"), i: <Calendar className="size-4" />, v: classified.year },
-    { l: t("mileage"), i: <GaugeCircle className="size-4" />, v: `${classified.odoReading.toLocaleString()} ${translateVehicleValue(classified.odoUnit, tValues)}` },
-    { l: t("transmission"), i: <Cog className="size-4" />, v: translateVehicleValue(classified.transmission, tValues) },
-    { l: t("fuel"), i: <Fuel className="size-4" />, v: translateVehicleValue(classified.fuelType, tValues) },
-    { l: t("body"), i: <Car className="size-4" />, v: translateVehicleValue(classified.bodyType, tValues) },
-    { l: t("drivetrain"), i: <Compass className="size-4" />, v: translateVehicleValue(classified.drivetrain, tValues) },
-    { l: t("color"), i: <Paintbrush className="size-4" />, v: translateVehicleValue(classified.color, tValues) },
-    { l: t("doors"), i: <DoorClosed className="size-4" />, v: classified.doors },
-    { l: t("seats"), i: <Users className="size-4" />, v: classified.seats },
+    { l: t("year"), i: <Calendar className="size-4 text-mv-cyan-dark dark:text-mv-cyan" />, v: classified.year },
+    { l: t("mileage"), i: <GaugeCircle className="size-4 text-mv-cyan-dark dark:text-mv-cyan" />, v: `${classified.odoReading.toLocaleString()} ${translateVehicleValue(classified.odoUnit, tValues)}` },
+    { l: t("transmission"), i: <Cog className="size-4 text-mv-cyan-dark dark:text-mv-cyan" />, v: translateVehicleValue(classified.transmission, tValues) },
+    { l: t("fuel"), i: <Fuel className="size-4 text-mv-cyan-dark dark:text-mv-cyan" />, v: translateVehicleValue(classified.fuelType, tValues) },
+    { l: t("body"), i: <Car className="size-4 text-mv-cyan-dark dark:text-mv-cyan" />, v: translateVehicleValue(classified.bodyType, tValues) },
+    { l: t("drivetrain"), i: <Compass className="size-4 text-mv-cyan-dark dark:text-mv-cyan" />, v: translateVehicleValue(classified.drivetrain, tValues) },
+    { l: t("color"), i: <Paintbrush className="size-4 text-mv-cyan-dark dark:text-mv-cyan" />, v: translateVehicleValue(classified.color, tValues) },
+    { l: t("doors"), i: <DoorClosed className="size-4 text-mv-cyan-dark dark:text-mv-cyan" />, v: classified.doors },
+    { l: t("seats"), i: <Users className="size-4 text-mv-cyan-dark dark:text-mv-cyan" />, v: classified.seats },
   ];
   const isFav = favourites?.ids.includes(classified.id) ?? false;
   const locationPhones = classified.location
@@ -61,21 +61,21 @@ export function ClassifiedView({ classified, favourites }: Props) {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <div className="lg:col-span-7 flex flex-col gap-8">
         <ClassifiedCarousel images={classified.images} title={classified.title} />
-        <div className="flex flex-col gap-4 rounded-xl border bg-card p-6 shadow-sm">
+        <div className="flex flex-col gap-4 rounded-2xl border border-inventory-border bg-inventory text-inventory-foreground p-6 shadow-sm">
           <h2 className="text-xl font-bold tracking-tight">{t("specs")}</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2">
             {specs.map((s, idx) => (
-              <div key={idx} className="flex flex-col gap-1 rounded-lg border bg-muted/30 p-3">
+              <div key={idx} className="flex flex-col gap-1 rounded-xl border border-inventory-border bg-mv-white-dark/60 dark:bg-mv-black-light/80 transition-colors hover:border-mv-cyan-dark dark:hover:border-mv-cyan p-3">
                 <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                   {s.i}<span>{s.l}</span>
                 </div>
-                <span className="text-sm font-semibold capitalize text-foreground truncate">{s.v}</span>
+                <span className="text-sm font-semibold capitalize text-inventory-foreground truncate">{s.v}</span>
               </div>
             ))}
           </div>
         </div>
         {classified.description && (
-          <div className="flex flex-col gap-4 rounded-xl border bg-card p-6 shadow-sm">
+          <div className="flex flex-col gap-4 rounded-2xl border border-inventory-border bg-inventory text-inventory-foreground p-6 shadow-sm">
             <h2 className="text-xl font-bold tracking-tight">{t("description")}</h2>
             <div className="prose prose-neutral dark:prose-invert max-w-none text-sm text-muted-foreground leading-relaxed">
               <HTMLParser html={classified.description} />
@@ -84,15 +84,15 @@ export function ClassifiedView({ classified, favourites }: Props) {
         )}
       </div>
       <div className="lg:col-span-5 flex flex-col gap-6 sticky top-6">
-        <div className="flex flex-col gap-6 rounded-xl border bg-card p-6 shadow-sm">
+        <div className="flex flex-col gap-6 rounded-2xl border border-inventory-border bg-inventory text-inventory-foreground p-6 shadow-sm">
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center gap-2">
-                <span className="rounded-md bg-primary/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-primary">
+                <span className="rounded-md border border-mv-pink-dark/30 bg-mv-pink-lighter/60 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-mv-pink-dark dark:border-mv-pink/40 dark:bg-mv-pink/15 dark:text-mv-pink">
                   {classified.make.name}
                 </span>
                 {classified.modelVariant && (
-                  <span className="rounded-md bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                  <span className="rounded-md border border-mv-cyan-dark/30 bg-mv-cyan-lighter/60 px-2.5 py-0.5 text-xs font-medium text-mv-cyan-dark dark:border-mv-cyan/40 dark:bg-mv-cyan/15 dark:text-mv-cyan">
                     {classified.modelVariant.name}
                   </span>
                 )}
@@ -103,25 +103,25 @@ export function ClassifiedView({ classified, favourites }: Props) {
             </div>
             <FavouriteButton classifiedId={classified.id} isFavourite={isFav} />
           </div>
-          <div className="flex items-baseline justify-between border-y py-4">
+          <div className="flex items-baseline justify-between gap-3 border-y border-inventory-border py-4">
             <span className="text-sm font-medium text-muted-foreground">{t("price")}</span>
-            <span className="text-3xl font-extrabold text-primary">${classified.price.toLocaleString()}</span>
+            <span className="inline-flex items-center rounded-xl bg-mv-cyan px-3.5 py-1.5 text-2xl sm:text-3xl font-extrabold text-mv-black shadow-xs">${classified.price.toLocaleString()}</span>
           </div>
           <div className="flex flex-col gap-3">
-            <Button size="lg" className="w-full font-semibold" render={<Link href={`/inventory/${classified.slug}/reserve`} />}>
+            <Button size="lg" className="w-full font-semibold bg-mv-cyan text-mv-black hover:bg-mv-cyan-light shadow-md shadow-mv-cyan/20" render={<Link href={`/inventory/${classified.slug}/reserve`} />}>
               {t("reserve")}
             </Button>
-            <Button variant="outline" size="lg" className="w-full font-semibold" render={<Link href={`/inventory/${classified.slug}/enquire`} />}>
+            <Button variant="outline" size="lg" className="w-full font-semibold border-mv-cyan-dark/50 bg-transparent text-mv-cyan-dark hover:bg-mv-cyan-lighter/40 dark:border-mv-cyan/50 dark:bg-transparent dark:text-mv-cyan dark:hover:bg-mv-cyan/15" render={<Link href={`/inventory/${classified.slug}/enquire`} />}>
               {t("enquire")}
             </Button>
           </div>
-          <div className="flex flex-col gap-3 rounded-lg border bg-muted/40 p-4 mt-2">
+          <div className="flex flex-col gap-3 rounded-xl border border-inventory-border bg-mv-white-dark/60 dark:bg-mv-black-light/80 p-4 mt-2">
             <div className="flex items-center gap-2 text-sm font-semibold">
-              <ShieldCheck className="size-5 text-primary" />
+              <ShieldCheck className="size-5 text-mv-cyan-dark dark:text-mv-cyan" />
               <span>{t("certifiedQuality")}</span>
             </div>
             <p className="text-xs text-muted-foreground">{t("inspectedHistory")}</p>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-2 border-t gap-2 text-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-2 border-t border-inventory-border gap-2 text-xs">
               <span className="flex items-center gap-1.5 font-medium uppercase">
                 <MapPin className="size-3.5 text-muted-foreground shrink-0" />
                 {classified.location ? classified.location.name : t("showroomLocation")}
@@ -134,7 +134,7 @@ export function ClassifiedView({ classified, favourites }: Props) {
                       <a
                         key={`${phone.label}-${cleanPhone}`}
                         href={`tel:${cleanPhone}`}
-                        className="flex items-center gap-1.5 text-primary font-semibold hover:underline"
+                        className="flex items-center gap-1.5 text-mv-cyan-dark dark:text-mv-cyan font-semibold hover:underline"
                       >
                         <Phone className="size-3 shrink-0" />
                         <span className="text-[11px] text-muted-foreground font-normal">({phone.label}):</span>

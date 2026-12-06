@@ -41,7 +41,7 @@ function FavouriteCounterFallback() {
   return (
     <div
       aria-hidden="true"
-      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-muted/70 text-muted-foreground"
+      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-navbar-border bg-transparent text-navbar-foreground"
     >
       <Heart className="h-5 w-5" />
     </div>
@@ -64,11 +64,11 @@ function MobilePhoneDropdown({
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 gap-1.5 px-2.5 text-xs font-semibold text-secondary-foreground hover:bg-secondary/80"
+            className="h-8 gap-1.5 px-2.5 text-xs font-semibold text-navbar-foreground hover:bg-navbar-hover dark:hover:bg-navbar-hover aria-expanded:bg-navbar-hover aria-expanded:text-navbar-foreground"
           >
-            <Phone className="h-3.5 w-3.5 text-primary shrink-0" />
+            <Phone className="h-3.5 w-3.5 text-mv-black shrink-0" />
             <span>{callLocationsLabel}</span>
-            <ChevronDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+            <ChevronDown className="h-3.5 w-3.5 text-navbar-foreground/70 shrink-0" />
           </Button>
         }
       />
@@ -129,12 +129,12 @@ async function LocationPhoneTicker() {
               href={`tel:${cleanPhone}`}
               className="inline-flex items-center gap-2 transition-opacity hover:opacity-80"
             >
-              <Phone className="h-4 w-4 shrink-0 text-primary" />
-              <span className="text-muted-foreground">
+              <Phone className="h-4 w-4 shrink-0 text-mv-black" />
+              <span className="text-navbar-foreground/80">
                 {location.name.toUpperCase()}
                 {phone.label ? ` · ${phone.label}` : ""}:
               </span>
-              <span className="font-semibold text-foreground">{phone.number}</span>
+              <span className="font-semibold text-navbar-foreground">{phone.number}</span>
             </a>
           );
         })}
@@ -154,9 +154,9 @@ async function LocationPhoneTicker() {
 
 export function PublicHeader() {
   return (
-    <header className="sticky top-0 z-50 w-full bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/80">
+    <header className="sticky top-0 z-50 w-full border-b border-navbar-border bg-navbar/85 text-navbar-foreground backdrop-blur-md supports-[backdrop-filter]:bg-navbar/75">
       {/* Top contact ticker (~38px) */}
-      <div className="border-b border-border/40 bg-secondary/50 text-secondary-foreground">
+      <div className="border-b border-navbar-border bg-transparent text-navbar-foreground">
         <div className="mx-auto flex w-full max-w-screen-2xl flex-wrap items-center justify-center gap-x-8 gap-y-1.5 px-4 py-2.5 text-xs font-medium tracking-wide sm:justify-end sm:px-6 sm:text-sm lg:px-8">
           <Suspense fallback={<span className="h-5" aria-hidden="true" />}>
             <LocationPhoneTicker />
@@ -169,7 +169,7 @@ export function PublicHeader() {
         <div className="mx-auto flex w-full max-w-screen-2xl items-center justify-between">
           <Link
             href={routes.home}
-            className="text-xl font-bold tracking-tight text-foreground"
+            className="text-xl font-bold tracking-tight text-navbar-foreground"
           >
             CarDealer CMS
           </Link>
@@ -186,6 +186,12 @@ export function PublicHeader() {
           </div>
         </div>
       </div>
+
+      {/* Línea decorativa inferior (Miami Vice) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-linear-to-r from-mv-black via-mv-pink to-mv-black"
+      />
     </header>
   );
 }

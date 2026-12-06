@@ -45,22 +45,22 @@ const getKeyClassifiedInfo = (
     return [
         {
             id: "odoReading",
-            icon: <GaugeCircle className="w-4 h-4" />,
+            icon: <GaugeCircle className="w-4 h-4 shrink-0 text-mv-cyan-dark dark:text-mv-cyan" />,
             value: `${classified.odoReading.toLocaleString()} ${translateVehicleValue(classified.odoUnit, translate)}`,
         },
         {
             id: "transmission",
-            icon: <Cog className="w-4 h-4" />,
+            icon: <Cog className="w-4 h-4 shrink-0 text-mv-cyan-dark dark:text-mv-cyan" />,
             value: translateVehicleValue(classified.transmission, translate),
         },
         {
             id: "fuelType",
-            icon: <Fuel className="w-4 h-4" />,
+            icon: <Fuel className="w-4 h-4 shrink-0 text-mv-cyan-dark dark:text-mv-cyan" />,
             value: translateVehicleValue(classified.fuelType, translate),
         },
         {
             id: "color",
-            icon: <Paintbrush className="w-4 h-4" />,
+            icon: <Paintbrush className="w-4 h-4 shrink-0 text-mv-cyan-dark dark:text-mv-cyan" />,
             value: translateVehicleValue(classified.color, translate),
         },
     ];
@@ -112,11 +112,11 @@ export const ClassifiedCard = (props: ClassifiedCardProps) => {
                     initial={{ opacity: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.2 }}
-                    className="group relative overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm transition-all hover:shadow-md flex flex-col justify-between min-w-0"
+                    className="group relative overflow-hidden rounded-xl border border-inventory-border bg-inventory text-inventory-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-mv-pink hover:shadow-lg hover:shadow-mv-pink/10 dark:hover:border-mv-cyan dark:hover:shadow-mv-cyan/10 flex flex-col justify-between min-w-0"
                 >
                     <div className="relative min-w-0">
                         <FavouriteButton classifiedId={classified.id} isFavourite={isFav} />
-                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-mv-white-dark dark:bg-mv-black-light">
                             <ClassifiedImage
                                 placeholder="blur"
                                 blurDataURL={blurDataURL}
@@ -130,10 +130,10 @@ export const ClassifiedCard = (props: ClassifiedCardProps) => {
                         </div>
                         <div className="p-4 flex flex-col gap-2">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                <span className="inline-flex items-center rounded-md border border-white/15 bg-mv-black/80 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-mv-white backdrop-blur-xs">
                                     {classified.year}
                                 </span>
-                                <span className="text-lg font-bold text-primary">
+                                <span className="inline-flex items-center rounded-lg bg-mv-cyan px-2.5 py-1 text-base font-bold text-mv-black shadow-xs">
                                     ${classified.price.toLocaleString()}
                                 </span>
                             </div>
@@ -151,7 +151,7 @@ export const ClassifiedCard = (props: ClassifiedCardProps) => {
                         </div>
                     </div>
 
-                    <div className="p-4 pt-0 border-t mt-2 flex flex-col gap-3">
+                    <div className="p-4 pt-0 border-t border-inventory-border mt-2 flex flex-col gap-3">
                         <ul className="grid grid-cols-2 gap-2 text-xs text-muted-foreground pt-3">
                             {getKeyClassifiedInfo(classified, tValues)
                                 .filter((v) => Boolean(v.value))
@@ -167,7 +167,7 @@ export const ClassifiedCard = (props: ClassifiedCardProps) => {
                             <Button
                                 variant="outline"
                                 size="sm"
-                                className="flex-1 transition-colors hover:border-white hover:bg-primary hover:text-white py-2 lg:py-2.5 h-full text-xs md:text-sm xl:text-base"
+                                className="flex-1 border-inventory-border dark:border-inventory-border dark:bg-transparent transition-colors hover:border-mv-cyan hover:bg-mv-cyan hover:text-mv-black dark:hover:border-mv-cyan dark:hover:bg-mv-cyan dark:hover:text-mv-black py-2 lg:py-2.5 h-full text-xs md:text-sm xl:text-base"
                                 render={<Link href={routes.singleClassified(classified.slug)} prefetch={false} />}
                             >
                                 {t("viewDetails")}

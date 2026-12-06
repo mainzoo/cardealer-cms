@@ -161,9 +161,9 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
   const selectedLocationObj = locations.find((l) => l.slug === selectedLocationSlug);
 
   return (
-    <section className="flex flex-col gap-8 rounded-3xl border border-border/60 bg-card p-6 md:p-10 shadow-lg">
+    <section className="flex flex-col gap-8 rounded-3xl border border-smart-search-border bg-smart-search text-smart-search-foreground shadow-xl p-6 md:p-10">
       <div className="flex flex-col items-center text-center gap-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/15 px-4 py-1.5 text-xs font-semibold text-primary">
+        <div className="inline-flex items-center gap-2 rounded-full border border-mv-pink-dark/30 bg-mv-pink-lighter/50 px-4 py-1.5 text-xs font-semibold text-mv-pink-dark dark:border-mv-pink/40 dark:bg-mv-pink/15 dark:text-mv-pink">
           <Sparkles className="h-3.5 w-3.5 animate-pulse" />
           <span>{t("tagline")}</span>
         </div>
@@ -174,20 +174,20 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
       </div>
 
       <form onSubmit={handleSearch} aria-busy={isPending} className="flex flex-col gap-4">
-        <div className="relative flex items-center shadow-md rounded-2xl overflow-hidden border border-border/80 bg-background">
+        <div className="relative flex items-center shadow-md rounded-2xl overflow-hidden border border-smart-search-border bg-background focus-within:border-mv-cyan-dark focus-within:ring-2 focus-within:ring-mv-cyan/35 dark:focus-within:border-mv-cyan">
           <Search className="absolute left-4 h-5 w-5 text-muted-foreground" />
           <Input
-            className="w-full pl-12 pr-32 py-6 text-base border-0 focus-visible:ring-0 bg-transparent"
+            className="w-full pl-12 pr-32 py-6 text-base border-0 focus-visible:ring-0 bg-transparent dark:bg-transparent text-smart-search-foreground placeholder:text-muted-foreground"
             aria-label={t("inputAriaLabel")}
             placeholder={t("inputPlaceholder")}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
           />
           <div className="absolute right-2 flex items-center gap-2">
-            <Button type="button" variant="ghost" size="sm" onClick={() => setShowAdvanced(!showAdvanced)} className="hidden sm:inline-flex text-xs gap-1">
+            <Button type="button" variant="ghost" size="sm" onClick={() => setShowAdvanced(!showAdvanced)} className="hidden sm:inline-flex text-xs gap-1 border border-smart-search-border hover:bg-smart-search-hover dark:hover:bg-smart-search-hover">
               <SlidersHorizontal className="h-3.5 w-3.5" /> {showAdvanced ? t("hideFilters") : t("filters")}
             </Button>
-            <Button type="submit" disabled={isPending} className="gap-1.5">
+            <Button type="submit" disabled={isPending} className="gap-1.5 bg-mv-cyan text-mv-black font-semibold hover:bg-mv-cyan-light shadow-sm">
               {isPending ? (
                 <LoaderCircle className="h-4 w-4 animate-spin" />
               ) : (
@@ -279,10 +279,10 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
               bodyType: bodyType || null,
               maxPrice: maxPrice ? Number(maxPrice) : null,
               transmission: transmission || null,
-            })} disabled={isPending} className="text-xs">
+            })} disabled={isPending} className="text-xs border-smart-search-border dark:border-smart-search-border hover:bg-smart-search-hover dark:hover:bg-smart-search-hover">
               <RefreshCw className={`h-3 w-3 mr-1.5 ${isPending ? "animate-spin" : ""}`} />               {t("updateSearch")}
             </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={handleReset} disabled={isPending} className="text-xs text-muted-foreground">{tCommon("clearAll")}</Button>
+            <Button type="button" variant="ghost" size="sm" onClick={handleReset} disabled={isPending} className="text-xs text-muted-foreground hover:bg-smart-search-hover dark:hover:bg-smart-search-hover">{tCommon("clearAll")}</Button>
           </div>
           <span aria-live="polite" className="text-xs font-medium text-muted-foreground">
             {isPending ? t("updatingResults") : t("resultsFoundCount", { count: data.total })}
@@ -291,11 +291,11 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
       </form>
 
       {data.reasoning && (
-        <div className="flex items-start gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm text-foreground">
-          <Sparkles className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 rounded-2xl border border-mv-cyan-dark/30 bg-mv-cyan-lighter/35 p-4 text-sm text-smart-search-foreground dark:border-mv-cyan/35 dark:bg-mv-cyan/10">
+          <Sparkles className="h-5 w-5 text-mv-pink-dark dark:text-mv-pink shrink-0 mt-0.5" />
           <div className="flex flex-col gap-1">
-            <span className="font-semibold text-primary">{t("aiInsight")}</span>
-            <p className="text-muted-foreground text-xs leading-relaxed">{data.reasoning}</p>
+            <span className="font-semibold">{t("aiInsight")}</span>
+            <p className="text-smart-search-foreground/80 text-xs leading-relaxed">{data.reasoning}</p>
           </div>
         </div>
       )}
@@ -332,7 +332,7 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
                 <div
                   role="group"
                   aria-label={t("locationAriaLabel")}
-                  className="hidden sm:inline-flex items-center gap-1 bg-muted p-1 rounded-xl whitespace-nowrap"
+                  className="hidden sm:inline-flex items-center gap-1 border border-smart-search-border bg-smart-search-hover/40 p-1 rounded-xl whitespace-nowrap"
                 >
                   <button
                     type="button"
@@ -340,8 +340,8 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
                     aria-pressed={selectedLocationSlug === "all"}
                     className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                       selectedLocationSlug === "all"
-                        ? "bg-primary text-primary-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
+                        ? "bg-mv-cyan text-mv-black shadow-sm"
+                        : "text-smart-search-foreground/75 hover:bg-smart-search-hover hover:text-smart-search-foreground"
                     }`}
                   >
                     {tCommon("allLocations")}
@@ -354,8 +354,8 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
                       aria-pressed={selectedLocationSlug === loc.slug}
                       className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                         selectedLocationSlug === loc.slug
-                          ? "bg-primary text-primary-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground"
+                          ? "bg-mv-cyan text-mv-black shadow-sm"
+                          : "text-smart-search-foreground/75 hover:bg-smart-search-hover hover:text-smart-search-foreground"
                       }`}
                     >
                       {loc.name}
@@ -371,9 +371,9 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
         </div>
 
         {data.classifieds.length === 0 ? (
-          <div className="flex flex-col items-center justify-center p-12 rounded-2xl border border-dashed text-center gap-3">
+          <div className="flex flex-col items-center justify-center p-12 rounded-2xl border border-dashed border-smart-search-border text-center gap-3">
             <p className="text-sm font-medium text-muted-foreground">{t("noVehicles")}</p>
-            <Button variant="outline" size="sm" onClick={handleReset}>{t("resetSearch")}</Button>
+            <Button variant="outline" size="sm" onClick={handleReset} className="border-smart-search-border dark:border-smart-search-border hover:bg-smart-search-hover dark:hover:bg-smart-search-hover">{t("resetSearch")}</Button>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -388,8 +388,8 @@ export function SmartSearchSection({ taxonomies, initialData, favourites, locati
         )}
       </div>
 
-      <div className="flex justify-center pt-2 border-t border-border/40">
-        <Button size="lg" className="w-full sm:w-auto font-semibold gap-2 shadow-md" render={<Link href={inventoryHref} />}>
+      <div className="flex justify-center pt-2 border-t border-smart-search-border">
+        <Button size="lg" className="w-full sm:w-auto font-semibold gap-2 shadow-sm bg-mv-cyan text-mv-black hover:bg-mv-cyan-light" render={<Link href={inventoryHref} />}>
           {t("viewAllInventoryCount", { count: data.total })} <ArrowRight className="h-4 w-4" />
         </Button>
       </div>

@@ -30,16 +30,16 @@ export function InventoryLocationFilter({
     <div
       role="group"
       aria-label={t("locationFilter")}
-      className="flex items-center gap-1 bg-muted p-1 rounded-xl"
+      className="flex items-center gap-1 border border-inventory-border bg-inventory p-1 rounded-xl"
     >
       <button
         type="button"
         onClick={() => handleLocationChange("all")}
         aria-pressed={activeSlug === "all"}
-        className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
+        className={`border px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
           activeSlug === "all"
-            ? "bg-primary text-primary-foreground shadow-sm"
-            : "text-muted-foreground hover:text-foreground"
+            ? "border-mv-cyan bg-mv-cyan text-mv-black font-semibold shadow-xs hover:bg-mv-cyan-light dark:border-mv-cyan dark:bg-mv-cyan dark:text-mv-black dark:hover:bg-mv-cyan-light"
+            : "border-inventory-border bg-inventory text-inventory-foreground hover:border-mv-cyan hover:bg-mv-cyan-lighter/40 dark:border-inventory-border dark:bg-inventory dark:hover:border-mv-cyan dark:hover:bg-mv-cyan-dark/25"
         }`}
       >
         {tCommon("allLocations")}
@@ -50,10 +50,10 @@ export function InventoryLocationFilter({
           type="button"
           onClick={() => handleLocationChange(loc.slug)}
           aria-pressed={activeSlug === loc.slug}
-          className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
+          className={`border px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
             activeSlug === loc.slug
-              ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
+              ? "border-mv-cyan bg-mv-cyan text-mv-black font-semibold shadow-xs hover:bg-mv-cyan-light dark:border-mv-cyan dark:bg-mv-cyan dark:text-mv-black dark:hover:bg-mv-cyan-light"
+              : "border-inventory-border bg-inventory text-inventory-foreground hover:border-mv-cyan hover:bg-mv-cyan-lighter/40 dark:border-inventory-border dark:bg-inventory dark:hover:border-mv-cyan dark:hover:bg-mv-cyan-dark/25"
           }`}
         >
           {loc.name}

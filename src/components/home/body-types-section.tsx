@@ -27,21 +27,21 @@ const bodyTypeTranslationKeys = {
 const getBodyTypeIcon = (type: BodyType) => {
   switch (type) {
     case "SUV":
-      return <TbCarSuv className="h-7 w-7 text-primary" />;
+      return <TbCarSuv className="h-7 w-7 text-mv-cyan-dark dark:text-mv-cyan" />;
     case "TRUCK":
-      return <TbTruck className="h-7 w-7 text-primary" />;
+      return <TbTruck className="h-7 w-7 text-mv-cyan-dark dark:text-mv-cyan" />;
     case "COUPE":
     case "CONVERTIBLE":
-      return <MdTimeToLeave className="h-7 w-7 text-primary" />;
+      return <MdTimeToLeave className="h-7 w-7 text-mv-cyan-dark dark:text-mv-cyan" />;
     case "HATCHBACK":
     case "WAGON":
-      return <TbCar4Wd className="h-7 w-7 text-primary" />;
+      return <TbCar4Wd className="h-7 w-7 text-mv-cyan-dark dark:text-mv-cyan" />;
     case "VAN":
     case "MINIVAN":
-      return <MdAirportShuttle className="h-7 w-7 text-primary" />;
+      return <MdAirportShuttle className="h-7 w-7 text-mv-cyan-dark dark:text-mv-cyan" />;
     case "SEDAN":
     default:
-      return <TbCar className="h-7 w-7 text-primary" />;
+      return <TbCar className="h-7 w-7 text-mv-cyan-dark dark:text-mv-cyan" />;
   }
 };
 
@@ -68,7 +68,7 @@ export async function BodyTypesSection({ bodyTypeCounts }: BodyTypesSectionProps
         </h2>
         <Link
           href={routes.inventory}
-          className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
+          className="group inline-flex items-center gap-1.5 text-sm font-medium text-mv-cyan-dark transition-colors hover:text-mv-cyan dark:text-mv-cyan dark:hover:text-mv-cyan-light"
         >
           <span>{t("viewAll")}</span>
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -80,13 +80,13 @@ export async function BodyTypesSection({ bodyTypeCounts }: BodyTypesSectionProps
           <Link
             key={type}
             href={`${routes.inventory}?bodyType=${type}`}
-            className="group flex flex-col items-center justify-center gap-3 rounded-2xl border border-border/50 bg-card p-6 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-md"
+            className="group flex flex-col items-center justify-center gap-3 rounded-2xl border border-body-types-border bg-body-types text-body-types-foreground p-6 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-mv-cyan hover:shadow-lg hover:shadow-mv-cyan/15 dark:hover:border-mv-pink dark:hover:shadow-mv-pink/15"
           >
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 transition-colors group-hover:bg-primary/20">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-mv-cyan-lighter/50 transition-colors group-hover:bg-mv-cyan-light/60 dark:bg-mv-cyan-dark/25 dark:group-hover:bg-mv-cyan-dark/45">
               {getBodyTypeIcon(type)}
             </div>
             <div className="flex flex-col gap-1">
-              <span className="font-semibold text-foreground transition-colors group-hover:text-primary">
+              <span className="font-semibold text-body-types-foreground transition-colors group-hover:text-mv-cyan-dark dark:group-hover:text-mv-cyan">
                 {t(bodyTypeTranslationKeys[type])}
               </span>
               <span className="text-xs text-muted-foreground">

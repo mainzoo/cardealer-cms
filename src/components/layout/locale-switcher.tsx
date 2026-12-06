@@ -39,13 +39,13 @@ export function LocaleSwitcher() {
             variant="ghost"
             size="sm"
             disabled={isPending}
-            className="h-9 gap-1.5 px-2.5 text-xs font-semibold text-foreground hover:bg-muted"
+            className="h-9 gap-1.5 px-2.5 text-xs font-semibold border-navbar-border bg-transparent text-navbar-foreground hover:bg-navbar-hover dark:hover:bg-navbar-hover aria-expanded:bg-navbar-hover aria-expanded:text-navbar-foreground"
             aria-label={t("changeLanguage")}
           >
             {isPending ? (
-              <LoaderCircle className="h-4 w-4 animate-spin text-primary" />
+              <LoaderCircle className="h-4 w-4 animate-spin text-navbar-foreground" />
             ) : (
-              <Globe className="h-4 w-4 text-primary" />
+              <Globe className="h-4 w-4 text-navbar-foreground" />
             )}
             <span className="uppercase">{locale}</span>
           </Button>
