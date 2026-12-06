@@ -40,14 +40,14 @@ export async function BestBrandsSection({ brands }: BestBrandsSectionProps) {
           {/* Mobile/Tablet View All - hidden on desktop */}
           <Link
             href={routes.inventory}
-            className="lg:hidden group inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
+            className="lg:hidden group inline-flex items-center gap-1.5 text-sm font-medium text-mv-cyan-dark transition-colors hover:text-mv-cyan dark:text-mv-cyan dark:hover:text-mv-cyan-light"
           >
             <span>{t("viewAll")}</span>
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
           <div className="flex items-center gap-2">
-            <CarouselPrevious className="static left-auto top-auto translate-y-0" />
-            <CarouselNext className="static right-auto top-auto translate-y-0" />
+            <CarouselPrevious className="static left-auto top-auto translate-y-0 border-brands-border bg-brands text-brands-foreground hover:border-mv-cyan hover:bg-mv-cyan hover:text-mv-black dark:border-brands-border dark:bg-brands dark:hover:border-mv-cyan dark:hover:bg-mv-cyan dark:hover:text-mv-black" />
+            <CarouselNext className="static right-auto top-auto translate-y-0 border-brands-border bg-brands text-brands-foreground hover:border-mv-cyan hover:bg-mv-cyan hover:text-mv-black dark:border-brands-border dark:bg-brands dark:hover:border-mv-cyan dark:hover:bg-mv-cyan dark:hover:text-mv-black" />
           </div>
         </div>
       </div>
@@ -64,9 +64,9 @@ export async function BestBrandsSection({ brands }: BestBrandsSectionProps) {
               >
                 <Link
                   href={`${routes.inventory}?make=${brand.id}`}
-                  className="group flex h-full flex-col items-center justify-between gap-4 rounded-2xl border border-border/50 bg-card p-5 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-md"
+                  className="group flex h-full flex-col items-center justify-between gap-4 rounded-2xl border border-brands-border bg-brands text-brands-foreground p-5 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-mv-pink hover:shadow-lg hover:shadow-mv-pink/15 dark:hover:border-mv-pink dark:hover:shadow-mv-pink/15"
                 >
-                  <div className="flex h-16 w-full items-center justify-center rounded-xl border border-border/60 bg-muted/50 p-3 shadow-inner transition-transform duration-300 group-hover:scale-105 dark:bg-muted/30">
+                  <div className="flex h-16 w-full items-center justify-center rounded-xl border border-brands-border bg-mv-white-dark/80 p-3 shadow-inner transition-transform duration-300 group-hover:scale-105 dark:bg-mv-black-lighter/60">
                     <BrandLogo
                       name={brand.name}
                       image={brand.image}
@@ -75,10 +75,10 @@ export async function BestBrandsSection({ brands }: BestBrandsSectionProps) {
                   </div>
 
                   <div className="flex flex-col items-center gap-1">
-                    <span className="line-clamp-1 font-bold text-foreground transition-colors group-hover:text-primary">
+                    <span className="line-clamp-1 font-bold text-brands-foreground transition-colors group-hover:text-mv-cyan-dark dark:group-hover:text-mv-cyan">
                       {brand.name}
                     </span>
-                    <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
+                    <span className="inline-flex items-center rounded-full bg-mv-pink-lighter px-2.5 py-0.5 text-xs font-medium text-mv-black dark:bg-mv-pink/20 dark:text-mv-pink-light">
                       {t("vehicleCount", { count })}
                     </span>
                   </div>
@@ -93,7 +93,7 @@ export async function BestBrandsSection({ brands }: BestBrandsSectionProps) {
       <div className="hidden lg:block mt-6 text-right">
         <Link
           href={routes.inventory}
-          className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
+          className="group inline-flex items-center gap-1.5 text-sm font-medium text-mv-cyan-dark transition-colors hover:text-mv-cyan dark:text-mv-cyan dark:hover:text-mv-cyan-light"
         >
           <span>{t("viewAll")}</span>
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
