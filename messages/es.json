@@ -88,6 +88,32 @@
     "ariaLabel": "Marcas destacadas",
     "vehicleCount": "{count, plural, one {# vehículo} other {# vehículos}}"
   },
+  "LatestArrivals": {
+    "ariaLabel": "Últimos vehículos llegados",
+    "badge": "Nuevos en los últimos 15 días",
+    "badgeFallback": "Agregados recientemente",
+    "title": "Últimos llegados",
+    "subtitle": "Inventario recién agregado durante los últimos 15 días, listo para explorar.",
+    "subtitleFallback": "Nuestros vehículos más recientes, listos para explorar.",
+    "viewAll": "Ver todo el inventario"
+  },
+  "Features": {
+    "ariaLabel": "Por qué elegirnos",
+    "items": {
+      "quality": {
+        "title": "Calidad verificada",
+        "description": "Cada vehículo de nuestro catálogo pasa por una rigurosa inspección de varios puntos para garantizar total tranquilidad."
+      },
+      "ai": {
+        "title": "Análisis con IA",
+        "description": "Aprovecha funciones avanzadas de IA para obtener recomendaciones inteligentes, resúmenes de valoración y comparaciones de vehículos al instante."
+      },
+      "process": {
+        "title": "Proceso sencillo",
+        "description": "Guarda tus autos favoritos, compara especificaciones y contacta a nuestro equipo con solo unos clics."
+      }
+    }
+  },
   "Inventory": {
     "title": "Inventario de Vehículos",
     "subtitle": "Explora, filtra y gestiona los listados de vehículos.",

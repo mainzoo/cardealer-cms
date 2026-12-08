@@ -88,6 +88,32 @@
     "ariaLabel": "Best brands",
     "vehicleCount": "{count, plural, one {# Vehicle} other {# Vehicles}}"
   },
+  "LatestArrivals": {
+    "ariaLabel": "Latest vehicle arrivals",
+    "badge": "New in the last 15 days",
+    "badgeFallback": "Recently added",
+    "title": "Latest Arrivals",
+    "subtitle": "Fresh inventory added during the last 15 days, ready to explore.",
+    "subtitleFallback": "Our most recently added vehicles, ready to explore.",
+    "viewAll": "View all inventory"
+  },
+  "Features": {
+    "ariaLabel": "Why choose us",
+    "items": {
+      "quality": {
+        "title": "Verified Quality",
+        "description": "Every vehicle in our catalog undergoes a rigorous multi-point inspection to ensure absolute peace of mind."
+      },
+      "ai": {
+        "title": "AI-Powered Insights",
+        "description": "Leverage advanced AI features to get smart recommendations, valuation summaries, and vehicle comparisons instantly."
+      },
+      "process": {
+        "title": "Seamless Process",
+        "description": "Save your favourite cars, compare specs, and contact our team seamlessly with just a few clicks."
+      }
+    }
+  },
   "Inventory": {
     "title": "Vehicle Inventory",
     "subtitle": "Browse, filter, and manage vehicle listings.",
