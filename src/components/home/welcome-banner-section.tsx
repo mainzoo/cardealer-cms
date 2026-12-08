@@ -1,15 +1,27 @@
 import React from "react";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/routes";
 import { getTranslations } from "next-intl/server";
+import heroBg from "../../../public/images/hero-bg.png";
 
 export async function WelcomeBannerSection() {
   const t = await getTranslations("Hero");
 
   return (
     <section className="relative w-full overflow-hidden bg-linear-to-b from-background via-mv-cyan-lighter/25 to-mv-pink-lighter/20 dark:from-background dark:via-mv-cyan-dark/15 dark:to-mv-pink-dark/15 py-16 md:py-24 px-4 sm:px-6 lg:px-8 border-b border-border/40">
+      <Image
+        src={heroBg}
+        alt={t("imageAlt")}
+        fill
+        preload
+        placeholder="blur"
+        sizes="100vw"
+        className="pointer-events-none select-none z-0 object-contain object-right-bottom opacity-25 mix-blend-multiply dark:opacity-30 dark:mix-blend-screen [mask-image:radial-gradient(ellipse_at_bottom_right,black_0%,black_35%,transparent_68%)]"
+      />
+
       <div
         aria-hidden="true"
         className="pointer-events-none absolute right-1/4 top-0 -mt-12 h-72 w-72 rounded-full bg-linear-to-br from-mv-cyan/15 via-mv-cyan/10 to-mv-pink/15 blur-3xl"
