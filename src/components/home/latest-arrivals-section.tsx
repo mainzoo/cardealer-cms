@@ -23,6 +23,9 @@ interface LatestArrivalsSectionProps {
 const controlClassName =
   "static left-auto right-auto top-auto translate-y-0 border-inventory-border bg-inventory text-inventory-foreground hover:border-mv-cyan hover:bg-mv-cyan hover:text-mv-black dark:border-inventory-border dark:bg-inventory dark:hover:border-mv-cyan dark:hover:bg-mv-cyan dark:hover:text-mv-black";
 
+const viewAllLinkClassName =
+  "group inline-flex items-center gap-1.5 text-sm font-medium text-mv-cyan-dark transition-colors hover:text-mv-cyan dark:text-mv-cyan dark:hover:text-mv-cyan-light";
+
 export async function LatestArrivalsSection({
   classifieds,
   favourites,
@@ -52,18 +55,9 @@ export async function LatestArrivalsSection({
           </p>
         </div>
 
-        <div className="flex items-center justify-between gap-4 sm:justify-end">
-          <Link
-            href={routes.inventory}
-            className="group inline-flex items-center gap-1.5 text-sm font-medium text-mv-cyan-dark transition-colors hover:text-mv-cyan dark:text-mv-cyan dark:hover:text-mv-cyan-light"
-          >
-            <span>{t("viewAll")}</span>
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-          </Link>
-          <div className="flex items-center gap-2">
-            <CarouselPrevious className={controlClassName} />
-            <CarouselNext className={controlClassName} />
-          </div>
+        <div className="flex items-center justify-end gap-2">
+          <CarouselPrevious className={controlClassName} />
+          <CarouselNext className={controlClassName} />
         </div>
       </div>
 
@@ -78,6 +72,13 @@ export async function LatestArrivalsSection({
             </CarouselItem>
           ))}
         </CarouselContent>
+      </div>
+
+      <div className="mt-6 flex justify-start lg:justify-end">
+        <Link href={routes.inventory} className={viewAllLinkClassName}>
+          <span>{t("viewAll")}</span>
+          <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+        </Link>
       </div>
     </Carousel>
   );
