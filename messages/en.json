@@ -155,6 +155,66 @@
     "previousImage": "Previous image",
     "nextImage": "Next image"
   },
+  "Reserve": {
+    "title": "Reserve your vehicle",
+    "subtitle": "Complete these three steps to request a handover appointment with our team.",
+    "stepsLabel": "Reservation steps",
+    "steps": {
+      "welcome": "Welcome",
+      "date": "Select handover date",
+      "details": "Submit details"
+    },
+    "welcome": {
+      "title": "Let's start your reservation",
+      "description": "Review the vehicle below, then continue to choose your preferred handover date and time.",
+      "vehicle": "Vehicle",
+      "price": "Price"
+    },
+    "date": {
+      "title": "Select handover date",
+      "description": "Choose the date and time that work best for you. Our team will confirm availability after receiving your request.",
+      "label": "Preferred date and time",
+      "hint": "Requests must be for a future date and time."
+    },
+    "details": {
+      "title": "Submit details",
+      "description": "Share your contact information so we can confirm your reservation.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "phone": "Phone (optional)",
+      "terms": "I accept the terms and privacy policy."
+    },
+    "actions": {
+      "continue": "Continue",
+      "back": "Back",
+      "submit": "Confirm reservation",
+      "submitting": "Submitting..."
+    },
+    "status": {
+      "navigating": "Loading next step...",
+      "submitting": "Submitting your reservation..."
+    },
+    "errors": {
+      "FIRST_NAME_REQUIRED": "First name is required.",
+      "LAST_NAME_REQUIRED": "Last name is required.",
+      "INVALID_EMAIL": "Enter a valid email address.",
+      "INVALID_PHONE": "Enter a valid phone number.",
+      "INVALID_DATE": "Select a valid date and time.",
+      "DATE_IN_PAST": "Select a future date and time.",
+      "TERMS_REQUIRED": "You must accept the terms to continue.",
+      "INVALID_INPUT": "Please check your information and try again.",
+      "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+      "UNAVAILABLE": "This vehicle is no longer available for reservations.",
+      "ERROR": "Something went wrong. Please try again later."
+    },
+    "success": {
+      "title": "Reservation requested",
+      "description": "We received your request. Our team will contact you shortly to confirm the handover appointment.",
+      "backToVehicle": "Back to vehicle",
+      "browseInventory": "Browse inventory"
+    }
+  },
   "NotAvailable": {
     "title": "Vehicle Not Available",
     "description": "Sorry, that vehicle is no longer available or has been sold. Browse our active inventory to find similar vehicles.",
