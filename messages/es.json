@@ -17,7 +17,33 @@
     "language": "Idioma",
     "mainNavigation": "Navegación principal",
     "openNavigationMenu": "Abrir menú de navegación",
-    "mobileNavigation": "Navegación móvil"
+    "mobileNavigation": "Navegación móvil",
+    "signIn": "Iniciar sesión"
+  },
+  "Auth": {
+    "signIn": {
+      "title": "Inicia sesión en tu cuenta",
+      "subtitle": "Accede a tu espacio de concesionario para gestionar inventario y reservas.",
+      "email": "Correo electrónico",
+      "emailPlaceholder": "tu@ejemplo.com",
+      "password": "Contraseña",
+      "passwordPlaceholder": "Ingresa tu contraseña",
+      "submit": "Iniciar sesión",
+      "submitting": "Iniciando sesión...",
+      "errors": {
+        "EMAIL_REQUIRED": "El correo electrónico es obligatorio.",
+        "INVALID_EMAIL": "Ingresa un correo electrónico válido.",
+        "PASSWORD_REQUIRED": "La contraseña es obligatoria.",
+        "INVALID_PASSWORD": "La contraseña debe tener 200 caracteres o menos.",
+        "INVALID_INPUT": "Revisa tus datos e inténtalo de nuevo."
+      }
+    },
+    "challenge": {
+      "title": "Verifica tu identidad",
+      "description": "Por tu seguridad, necesitamos verificar este intento de acceso antes de concederlo.",
+      "hint": "La verificación en dos pasos es obligatoria para las cuentas de concesionario.",
+      "backToSignIn": "Volver al inicio de sesión"
+    }
   },
   "Hero": {
     "badge": "Bienvenido a CarDealer CMS",

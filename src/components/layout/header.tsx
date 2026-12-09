@@ -152,6 +152,49 @@ async function LocationPhoneTicker() {
   );
 }
 
+interface MainNavigationProps {
+  showFavouriteCounter?: boolean;
+}
+
+export function MainNavigation({
+  showFavouriteCounter = true,
+}: MainNavigationProps) {
+  return (
+    <div className="px-4 py-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-screen-2xl items-center justify-between">
+        <Link
+          href={routes.home}
+          className="text-xl font-bold tracking-tight text-navbar-foreground"
+        >
+          CarDealer CMS
+        </Link>
+        <div className="flex items-center gap-2">
+          <div className="mr-4">
+            <DesktopNav />
+          </div>
+          {showFavouriteCounter && (
+            <Suspense fallback={<FavouriteCounterFallback />}>
+              <CounterWrapper />
+            </Suspense>
+          )}
+          <LocaleSwitcher />
+          <ThemeToggle />
+          <MobileNav />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function NavbarDecorativeLine() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-linear-to-r from-mv-black via-mv-pink to-mv-black"
+    />
+  );
+}
+
 export function PublicHeader() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-navbar-border bg-navbar/85 text-navbar-foreground backdrop-blur-md supports-[backdrop-filter]:bg-navbar/75">
@@ -164,34 +207,19 @@ export function PublicHeader() {
         </div>
       </div>
 
-      {/* Main navigation row */}
-      <div className="px-4 py-4 sm:px-6 lg:px-8">
-        <div className="mx-auto flex w-full max-w-screen-2xl items-center justify-between">
-          <Link
-            href={routes.home}
-            className="text-xl font-bold tracking-tight text-navbar-foreground"
-          >
-            CarDealer CMS
-          </Link>
-          <div className="flex items-center gap-2">
-            <div className="mr-4">
-              <DesktopNav />
-            </div>
-            <Suspense fallback={<FavouriteCounterFallback />}>
-              <CounterWrapper />
-            </Suspense>
-            <LocaleSwitcher />
-            <ThemeToggle />
-            <MobileNav />
-          </div>
-        </div>
-      </div>
+      <MainNavigation />
 
-      {/* Línea decorativa inferior (Miami Vice) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-linear-to-r from-mv-black via-mv-pink to-mv-black"
-      />
+      <NavbarDecorativeLine />
+    </header>
+  );
+}
+
+export function AuthHeader() {
+  return (
+    <header className="sticky top-0 z-50 w-full border-b border-navbar-border bg-navbar/85 text-navbar-foreground backdrop-blur-md supports-[backdrop-filter]:bg-navbar/75">
+      <MainNavigation showFavouriteCounter={false} />
+
+      <NavbarDecorativeLine />
     </header>
   );
 }

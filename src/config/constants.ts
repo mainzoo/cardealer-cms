@@ -16,6 +16,7 @@ export const navLinks = [
   { key: "home", href: routes.home },
   { key: "inventory", href: routes.inventory },
   { key: "favourites", href: routes.favourites },
+  { key: "signIn", href: routes.signIn },
 ] as const;
 
 export const DEALERSHIP_LOCATIONS = [

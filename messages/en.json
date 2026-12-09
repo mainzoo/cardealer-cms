@@ -17,7 +17,33 @@
     "language": "Language",
     "mainNavigation": "Main navigation",
     "openNavigationMenu": "Open navigation menu",
-    "mobileNavigation": "Mobile navigation"
+    "mobileNavigation": "Mobile navigation",
+    "signIn": "Sign in"
+  },
+  "Auth": {
+    "signIn": {
+      "title": "Sign in to your account",
+      "subtitle": "Access your dealer workspace to manage inventory and reservations.",
+      "email": "Email",
+      "emailPlaceholder": "you@example.com",
+      "password": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "errors": {
+        "EMAIL_REQUIRED": "Email is required.",
+        "INVALID_EMAIL": "Enter a valid email address.",
+        "PASSWORD_REQUIRED": "Password is required.",
+        "INVALID_PASSWORD": "Password must be 200 characters or fewer.",
+        "INVALID_INPUT": "Please check your information and try again."
+      }
+    },
+    "challenge": {
+      "title": "Verify your identity",
+      "description": "For your security, we need to verify this sign-in attempt before granting access.",
+      "hint": "Two-step verification is required for dealer accounts.",
+      "backToSignIn": "Back to sign in"
+    }
   },
   "Hero": {
     "badge": "Welcome to CarDealer CMS",
