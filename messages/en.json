@@ -35,7 +35,9 @@
         "INVALID_EMAIL": "Enter a valid email address.",
         "PASSWORD_REQUIRED": "Password is required.",
         "INVALID_PASSWORD": "Password must be 200 characters or fewer.",
-        "INVALID_INPUT": "Please check your information and try again."
+        "INVALID_INPUT": "Please check your information and try again.",
+        "INVALID_CREDENTIALS": "Incorrect email or password.",
+        "ERROR": "We could not sign you in right now. Please try again."
       }
     },
     "challenge": {

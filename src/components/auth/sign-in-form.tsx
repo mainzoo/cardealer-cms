@@ -1,20 +1,36 @@
 "use client";
 
-import { useTransition } from "react";
+import { useActionState, useEffect, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { LoaderCircle, LogIn } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signInSchema, type SignInInput } from "@/app/schemas/auth.schema";
+import {
+  signInAction,
+  type SignInActionState,
+} from "@/app/actions/sign-in.action";
 import { routes } from "@/config/routes";
+
+const initialState: SignInActionState = {
+  success: false,
+  message: "",
+};
 
 export function SignInForm() {
   const t = useTranslations("Auth.signIn");
+  const locale = useLocale();
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [isTransitionPending, startTransition] = useTransition();
+  const [state, formAction, isActionPending] = useActionState(
+    signInAction,
+    initialState,
+  );
+
+  const isPending = isActionPending || isTransitionPending;
 
   const {
     register,
@@ -28,6 +44,12 @@ export function SignInForm() {
     },
     mode: "onTouched",
   });
+
+  useEffect(() => {
+    if (state.success) {
+      router.push(routes.challenge);
+    }
+  }, [state.success, router]);
 
   const validationMessage = (code: string | undefined) => {
     switch (code) {
@@ -46,9 +68,28 @@ export function SignInForm() {
     }
   };
 
-  const onSubmit = () => {
+  const actionMessage = (code: SignInActionState["message"]) => {
+    switch (code) {
+      case "INVALID_CREDENTIALS":
+        return t("errors.INVALID_CREDENTIALS");
+      case "ERROR":
+        return t("errors.ERROR");
+      case "":
+        return null;
+      default:
+        return t("errors.INVALID_INPUT");
+    }
+  };
+
+  const onSubmit = (data: SignInInput) => {
+    const formData = new FormData();
+    formData.append("email", data.email);
+    formData.append("password", data.password);
+    // El locale se valida en el servidor antes de construir la ruta de reto.
+    formData.append("locale", locale);
+
     startTransition(() => {
-      router.push(routes.challenge);
+      formAction(formData);
     });
   };
 
@@ -105,6 +146,15 @@ export function SignInForm() {
           </p>
         )}
       </div>
+
+      {state.message && (
+        <p
+          role="alert"
+          className="rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
+        >
+          {actionMessage(state.message)}
+        </p>
+      )}
 
       <Button type="submit" disabled={isPending} className="w-full gap-2">
         {isPending ? (

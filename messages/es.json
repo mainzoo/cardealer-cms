@@ -35,7 +35,9 @@
         "INVALID_EMAIL": "Ingresa un correo electrónico válido.",
         "PASSWORD_REQUIRED": "La contraseña es obligatoria.",
         "INVALID_PASSWORD": "La contraseña debe tener 200 caracteres o menos.",
-        "INVALID_INPUT": "Revisa tus datos e inténtalo de nuevo."
+        "INVALID_INPUT": "Revisa tus datos e inténtalo de nuevo.",
+        "INVALID_CREDENTIALS": "El correo o la contraseña son incorrectos.",
+        "ERROR": "No pudimos iniciar sesión ahora. Inténtalo de nuevo."
       }
     },
     "challenge": {
