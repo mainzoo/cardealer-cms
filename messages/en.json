@@ -37,6 +37,7 @@
         "INVALID_PASSWORD": "Password must be 200 characters or fewer.",
         "INVALID_INPUT": "Please check your information and try again.",
         "INVALID_CREDENTIALS": "Incorrect email or password.",
+        "RATE_LIMITED": "Too many sign-in attempts. Please wait a few minutes and try again.",
         "ERROR": "We could not sign you in right now. Please try again."
       }
     },
@@ -59,6 +60,11 @@
         "INVALID_CODE": "That code is not valid. Check it and try again.",
         "CHALLENGE_NOT_FOUND": "Your code expired. Request a new one.",
         "SESSION_NOT_FOUND": "Your session is no longer active. Sign in again.",
+        "TOO_MANY_ATTEMPTS": "Too many incorrect codes. Request a new code.",
+        "RATE_LIMITED": "Too many verification attempts. Please wait a few minutes and try again.",
+        "VERIFICATION_IN_PROGRESS": "A verification is already in progress. Please wait a moment.",
+        "RESEND_COOLDOWN": "Wait {seconds} seconds before requesting a new code.",
+        "SEND_LIMIT_REACHED": "You requested too many codes. Try again in {seconds} seconds.",
         "ERROR": "We could not do that right now. Please try again."
       },
       "email": {

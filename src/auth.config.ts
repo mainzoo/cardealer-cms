@@ -4,6 +4,7 @@ import Credentials from "next-auth/providers/credentials";
 import { signInSchema } from "@/app/schemas/auth.schema";
 import { routes } from "@/config/routes";
 import { bcryptPasswordCompare } from "@/lib/bcrypt";
+import { loginFailureLimiter, RateLimitError } from "@/lib/otp-rate-limit";
 import { prisma } from "@/lib/prisma";
 
 /** 30 días de validez del token de sesión. */
@@ -44,14 +45,23 @@ export const authConfig = {
         }
 
         const { email, password } = parsed.data;
+        const limiterKey = email.trim().toLowerCase();
 
         try {
+          // Se comprueba sin consumir: los tokens solo se gastan en fallos.
+          const { remaining } = await loginFailureLimiter.getRemaining(limiterKey);
+
+          if (remaining <= 0) {
+            throw new RateLimitError();
+          }
+
           const user = await prisma.user.findUnique({
             where: { email },
             select: { id: true, email: true, hashPassword: true },
           });
 
           if (!user) {
+            await loginFailureLimiter.limit(limiterKey);
             return null;
           }
 
@@ -61,6 +71,7 @@ export const authConfig = {
           );
 
           if (!passwordMatches) {
+            await loginFailureLimiter.limit(limiterKey);
             return null;
           }
 
@@ -72,6 +83,12 @@ export const authConfig = {
             require2fa: true,
           };
         } catch (error) {
+          // El límite debe llegar al cliente como un código propio, no como
+          // credenciales inválidas.
+          if (error instanceof RateLimitError) {
+            throw error;
+          }
+
           // No se filtra el motivo al cliente: Auth.js responderá CredentialsSignin.
           console.error("[auth] Credentials authorize failed", error);
           return null;

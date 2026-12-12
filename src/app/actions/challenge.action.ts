@@ -9,11 +9,13 @@ import {
   completeChallenge,
   issueChallenge,
   type ChallengeStatus,
+  type IssueChallengeStatus,
 } from "@/lib/otp";
 import { routing, type Locale } from "@/i18n/routing";
 
 export type ChallengeMessageCode =
   | ChallengeStatus
+  | IssueChallengeStatus
   | OtpValidationCode
   | "RESENT"
   | "ERROR";
@@ -21,6 +23,8 @@ export type ChallengeMessageCode =
 export interface ChallengeActionState {
   success: boolean;
   message: ChallengeMessageCode | "";
+  /** Segundos de espera cuando se alcanza un límite. */
+  retryAfterSeconds?: number;
 }
 
 const validationMessageCodes = [
@@ -59,7 +63,22 @@ export async function resendChallengeAction(
   }
 
   try {
-    await issueChallenge(userId, email, resolveLocale(formData.get("locale")));
+    const result = await issueChallenge(
+      userId,
+      email,
+      resolveLocale(formData.get("locale")),
+    );
+
+    if (result.status !== "SENT") {
+      return {
+        success: false,
+        message: result.status,
+        ...(result.retryAfterSeconds === undefined
+          ? {}
+          : { retryAfterSeconds: result.retryAfterSeconds }),
+      };
+    }
+
     return { success: true, message: "RESENT" };
   } catch (error) {
     console.error("[auth] resendChallengeAction failed", error);
@@ -98,7 +117,10 @@ export async function completeChallengeAction(
 
     return {
       success: result.status === "SUCCESS",
-      message: result.status === "SUCCESS" ? "SUCCESS" : result.status,
+      message: result.status,
+      ...(result.retryAfterSeconds === undefined
+        ? {}
+        : { retryAfterSeconds: result.retryAfterSeconds }),
     };
   } catch (error) {
     console.error("[auth] completeChallengeAction failed", error);
