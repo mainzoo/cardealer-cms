@@ -1,9 +1,14 @@
 export const instant = false;
 
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { hasLocale } from "next-intl";
+import { connection } from "next/server";
 import { ShieldCheck } from "lucide-react";
+import { auth } from "@/auth";
+import { OtpForm } from "@/components/auth/otp-form";
 import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
+import { routing, type Locale } from "@/i18n/routing";
 import { routes } from "@/config/routes";
 
 interface ChallengePageProps {
@@ -13,6 +18,27 @@ interface ChallengePageProps {
 export default async function ChallengePage({ params }: ChallengePageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+
+  const activeLocale: Locale = hasLocale(routing.locales, locale)
+    ? locale
+    : routing.defaultLocale;
+
+  // `auth()` inicializa el CSRF token con `crypto.getRandomValues()` y consulta
+  // PostgreSQL (SCRAM): se marca la página como dinámica antes de leerla.
+  await connection();
+
+  const session = await auth();
+
+  if (!session?.user) {
+    redirect({ href: routes.signIn, locale: activeLocale });
+    // `redirect` lanza NEXT_REDIRECT; este throw mantiene el narrowing de TS.
+    throw new Error("[auth] Unreachable challenge redirect");
+  }
+
+  // Un usuario ya verificado no necesita volver al reto.
+  if (session.user.require2fa === false) {
+    redirect({ href: routes.admin.dashboard, locale: activeLocale });
+  }
 
   const t = await getTranslations("Auth.challenge");
 
@@ -35,7 +61,10 @@ export default async function ChallengePage({ params }: ChallengePageProps) {
         {t("hint")}
       </p>
 
+      <OtpForm email={session.user.email ?? undefined} />
+
       <Button
+        variant="link"
         className="w-full"
         nativeButton={false}
         render={<Link href={routes.signIn} />}

@@ -6,6 +6,8 @@ import { signInSchema } from "@/app/schemas/auth.schema";
 import { routes } from "@/config/routes";
 import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import { issueChallenge } from "@/lib/otp";
+import { prisma } from "@/lib/prisma";
 
 export type SignInMessageCode =
   | "EMAIL_REQUIRED"
@@ -72,6 +74,23 @@ export async function signInAction(
       redirect: false,
       redirectTo,
     });
+
+    // La sesión híbrida ya existe con `require2fa: true` (ver `auth.config.ts`).
+    // El reto se emite después del sign-in para disponer del `User.id` de
+    // Prisma; el envío del correo es best-effort: si falla, la página de reto
+    // permite reenviar el código.
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+
+    if (user) {
+      try {
+        await issueChallenge(user.id, email, locale);
+      } catch (error) {
+        console.error("[auth] Failed to issue 2FA challenge", error);
+      }
+    }
 
     return { success: true, message: "" };
   } catch (error) {

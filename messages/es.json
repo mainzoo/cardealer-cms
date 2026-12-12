@@ -44,7 +44,45 @@
       "title": "Verifica tu identidad",
       "description": "Por tu seguridad, necesitamos verificar este intento de acceso antes de concederlo.",
       "hint": "La verificación en dos pasos es obligatoria para las cuentas de concesionario.",
-      "backToSignIn": "Volver al inicio de sesión"
+      "backToSignIn": "Volver al inicio de sesión",
+      "codeLabel": "Código de verificación",
+      "codeDigitLabel": "Dígito {digit} de 6",
+      "sentTo": "Enviamos un código de 6 dígitos a {email}.",
+      "submit": "Verificar código",
+      "submitting": "Verificando...",
+      "verifyingStatus": "Verificando tu código.",
+      "resend": "Reenviar código",
+      "resending": "Enviando un nuevo código...",
+      "resent": "Enviamos un nuevo código a tu correo.",
+      "errors": {
+        "CODE_REQUIRED": "Ingresa el código de 6 dígitos.",
+        "INVALID_CODE": "El código no es válido. Revísalo e inténtalo de nuevo.",
+        "CHALLENGE_NOT_FOUND": "Tu código expiró. Solicita uno nuevo.",
+        "SESSION_NOT_FOUND": "Tu sesión ya no está activa. Inicia sesión de nuevo.",
+        "ERROR": "No pudimos completar la operación ahora. Inténtalo de nuevo."
+      },
+      "email": {
+        "subject": "Tu código de verificación de CarDealer CMS",
+        "preview": "Usa tu código de verificación para terminar de iniciar sesión.",
+        "title": "Verifica tu identidad",
+        "description": "Usa el código de abajo para terminar de iniciar sesión en CarDealer CMS.",
+        "hint": "Este código expira en 1 hora. Si no intentaste iniciar sesión, puedes ignorar este correo.",
+        "footer": "CarDealer CMS · Mensaje de seguridad automático"
+      }
+    },
+    "account": {
+      "signIn": "Iniciar sesión",
+      "adminPanel": "Panel de administración",
+      "completeVerification": "Verificar identidad",
+      "signOut": "Cerrar sesión",
+      "signingOut": "Cerrando sesión...",
+      "backToSite": "Volver al sitio"
+    }
+  },
+  "Admin": {
+    "dashboard": {
+      "title": "Panel",
+      "subtitle": "Bienvenido al espacio de administración de CarDealer CMS. Aquí vivirán las herramientas de inventario y reservas."
     }
   },
   "Hero": {

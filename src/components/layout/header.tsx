@@ -7,6 +7,10 @@ import { FavouriteCounter } from "@/components/layout/favourite-counter";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { DesktopNav, MobileNav } from "@/components/layout/nav-menu";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
+import {
+  AccountMenu,
+  AccountMenuFallback,
+} from "@/components/layout/account-menu";
 import { getSourceId } from "@/lib/source-id";
 import { getValidFavouriteIds } from "@/lib/favourites";
 import { getActiveLocations } from "@/lib/locations";
@@ -179,6 +183,9 @@ export function MainNavigation({
           )}
           <LocaleSwitcher />
           <ThemeToggle />
+          <Suspense fallback={<AccountMenuFallback />}>
+            <AccountMenu />
+          </Suspense>
           <MobileNav />
         </div>
       </div>
