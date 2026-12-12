@@ -72,6 +72,8 @@ export function SignInForm() {
     switch (code) {
       case "INVALID_CREDENTIALS":
         return t("errors.INVALID_CREDENTIALS");
+      case "RATE_LIMITED":
+        return t("errors.RATE_LIMITED");
       case "ERROR":
         return t("errors.ERROR");
       case "":

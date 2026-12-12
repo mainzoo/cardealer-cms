@@ -7,6 +7,7 @@ import { routes } from "@/config/routes";
 import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { issueChallenge } from "@/lib/otp";
+import { RateLimitError } from "@/lib/otp-rate-limit";
 import { prisma } from "@/lib/prisma";
 
 export type SignInMessageCode =
@@ -16,6 +17,7 @@ export type SignInMessageCode =
   | "INVALID_PASSWORD"
   | "INVALID_INPUT"
   | "INVALID_CREDENTIALS"
+  | "RATE_LIMITED"
   | "ERROR";
 
 export interface SignInActionState {
@@ -86,7 +88,17 @@ export async function signInAction(
 
     if (user) {
       try {
-        await issueChallenge(user.id, email, locale);
+        const challenge = await issueChallenge(user.id, email, locale);
+
+        if (challenge.status !== "SENT") {
+          // La sesión ya existe: el reto puede reenviarse desde /auth/challenge,
+          // donde se mostrará el tiempo de espera del límite.
+          console.warn(
+            "[auth] 2FA challenge not sent",
+            challenge.status,
+            challenge.retryAfterSeconds,
+          );
+        }
       } catch (error) {
         console.error("[auth] Failed to issue 2FA challenge", error);
       }
@@ -94,6 +106,17 @@ export async function signInAction(
 
     return { success: true, message: "" };
   } catch (error) {
+    if (error instanceof RateLimitError) {
+      return { success: false, message: "RATE_LIMITED" };
+    }
+
+    if (
+      error instanceof CredentialsSignin &&
+      error.code === "rate_limited"
+    ) {
+      return { success: false, message: "RATE_LIMITED" };
+    }
+
     if (error instanceof CredentialsSignin) {
       return { success: false, message: "INVALID_CREDENTIALS" };
     }

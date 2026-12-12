@@ -149,12 +149,39 @@ export function OtpForm({ email }: OtpFormProps) {
     }
   };
 
-  const actionError = (code: ChallengeActionState["message"]) => {
-    switch (code) {
+  const verifyError = (state: ChallengeActionState) => {
+    switch (state.message) {
       case "CHALLENGE_NOT_FOUND":
         return t("errors.CHALLENGE_NOT_FOUND");
       case "INVALID_CODE":
         return t("errors.INVALID_CODE");
+      case "SESSION_NOT_FOUND":
+        return t("errors.SESSION_NOT_FOUND");
+      case "TOO_MANY_ATTEMPTS":
+        return t("errors.TOO_MANY_ATTEMPTS");
+      case "RATE_LIMITED":
+        return t("errors.RATE_LIMITED");
+      case "VERIFICATION_IN_PROGRESS":
+        return t("errors.VERIFICATION_IN_PROGRESS");
+      case "ERROR":
+        return t("errors.ERROR");
+      case "":
+        return null;
+      default:
+        return null;
+    }
+  };
+
+  const resendError = (state: ChallengeActionState) => {
+    switch (state.message) {
+      case "RESEND_COOLDOWN":
+        return t("errors.RESEND_COOLDOWN", {
+          seconds: state.retryAfterSeconds ?? 60,
+        });
+      case "SEND_LIMIT_REACHED":
+        return t("errors.SEND_LIMIT_REACHED", {
+          seconds: state.retryAfterSeconds ?? 3600,
+        });
       case "SESSION_NOT_FOUND":
         return t("errors.SESSION_NOT_FOUND");
       case "ERROR":
@@ -166,7 +193,8 @@ export function OtpForm({ email }: OtpFormProps) {
     }
   };
 
-  const errorMessage = actionError(verifyState.message);
+  const errorMessage = verifyError(verifyState);
+  const resendErrorMessage = resendError(resendState);
 
   return (
     <form
@@ -213,12 +241,12 @@ export function OtpForm({ email }: OtpFormProps) {
         </p>
       )}
 
-      {resendState.message === "ERROR" && (
+      {resendErrorMessage && (
         <p
           role="alert"
           className="rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
         >
-          {t("errors.ERROR")}
+          {resendErrorMessage}
         </p>
       )}
 
