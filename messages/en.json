@@ -17,7 +17,73 @@
     "language": "Language",
     "mainNavigation": "Main navigation",
     "openNavigationMenu": "Open navigation menu",
-    "mobileNavigation": "Mobile navigation"
+    "mobileNavigation": "Mobile navigation",
+    "signIn": "Sign in"
+  },
+  "Auth": {
+    "signIn": {
+      "title": "Sign in to your account",
+      "subtitle": "Access your dealer workspace to manage inventory and reservations.",
+      "email": "Email",
+      "emailPlaceholder": "you@example.com",
+      "password": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "errors": {
+        "EMAIL_REQUIRED": "Email is required.",
+        "INVALID_EMAIL": "Enter a valid email address.",
+        "PASSWORD_REQUIRED": "Password is required.",
+        "INVALID_PASSWORD": "Password must be 200 characters or fewer.",
+        "INVALID_INPUT": "Please check your information and try again.",
+        "INVALID_CREDENTIALS": "Incorrect email or password.",
+        "ERROR": "We could not sign you in right now. Please try again."
+      }
+    },
+    "challenge": {
+      "title": "Verify your identity",
+      "description": "For your security, we need to verify this sign-in attempt before granting access.",
+      "hint": "Two-step verification is required for dealer accounts.",
+      "backToSignIn": "Back to sign in",
+      "codeLabel": "Verification code",
+      "codeDigitLabel": "Digit {digit} of 6",
+      "sentTo": "We sent a 6-digit code to {email}.",
+      "submit": "Verify code",
+      "submitting": "Verifying...",
+      "verifyingStatus": "Verifying your code.",
+      "resend": "Resend code",
+      "resending": "Sending a new code...",
+      "resent": "We sent a new code to your email.",
+      "errors": {
+        "CODE_REQUIRED": "Enter the 6-digit code.",
+        "INVALID_CODE": "That code is not valid. Check it and try again.",
+        "CHALLENGE_NOT_FOUND": "Your code expired. Request a new one.",
+        "SESSION_NOT_FOUND": "Your session is no longer active. Sign in again.",
+        "ERROR": "We could not do that right now. Please try again."
+      },
+      "email": {
+        "subject": "Your CarDealer CMS verification code",
+        "preview": "Use your verification code to finish signing in.",
+        "title": "Verify your identity",
+        "description": "Use the code below to finish signing in to CarDealer CMS.",
+        "hint": "This code expires in 1 hour. If you did not try to sign in, you can ignore this email.",
+        "footer": "CarDealer CMS · Automated security message"
+      }
+    },
+    "account": {
+      "signIn": "Sign in",
+      "adminPanel": "Admin panel",
+      "completeVerification": "Verify identity",
+      "signOut": "Sign out",
+      "signingOut": "Signing out...",
+      "backToSite": "Back to site"
+    }
+  },
+  "Admin": {
+    "dashboard": {
+      "title": "Dashboard",
+      "subtitle": "Welcome to the CarDealer CMS admin workspace. Inventory and reservation tools will live here."
+    }
   },
   "Hero": {
     "badge": "Welcome to CarDealer CMS",

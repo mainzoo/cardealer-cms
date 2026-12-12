@@ -17,7 +17,73 @@
     "language": "Idioma",
     "mainNavigation": "Navegación principal",
     "openNavigationMenu": "Abrir menú de navegación",
-    "mobileNavigation": "Navegación móvil"
+    "mobileNavigation": "Navegación móvil",
+    "signIn": "Iniciar sesión"
+  },
+  "Auth": {
+    "signIn": {
+      "title": "Inicia sesión en tu cuenta",
+      "subtitle": "Accede a tu espacio de concesionario para gestionar inventario y reservas.",
+      "email": "Correo electrónico",
+      "emailPlaceholder": "tu@ejemplo.com",
+      "password": "Contraseña",
+      "passwordPlaceholder": "Ingresa tu contraseña",
+      "submit": "Iniciar sesión",
+      "submitting": "Iniciando sesión...",
+      "errors": {
+        "EMAIL_REQUIRED": "El correo electrónico es obligatorio.",
+        "INVALID_EMAIL": "Ingresa un correo electrónico válido.",
+        "PASSWORD_REQUIRED": "La contraseña es obligatoria.",
+        "INVALID_PASSWORD": "La contraseña debe tener 200 caracteres o menos.",
+        "INVALID_INPUT": "Revisa tus datos e inténtalo de nuevo.",
+        "INVALID_CREDENTIALS": "El correo o la contraseña son incorrectos.",
+        "ERROR": "No pudimos iniciar sesión ahora. Inténtalo de nuevo."
+      }
+    },
+    "challenge": {
+      "title": "Verifica tu identidad",
+      "description": "Por tu seguridad, necesitamos verificar este intento de acceso antes de concederlo.",
+      "hint": "La verificación en dos pasos es obligatoria para las cuentas de concesionario.",
+      "backToSignIn": "Volver al inicio de sesión",
+      "codeLabel": "Código de verificación",
+      "codeDigitLabel": "Dígito {digit} de 6",
+      "sentTo": "Enviamos un código de 6 dígitos a {email}.",
+      "submit": "Verificar código",
+      "submitting": "Verificando...",
+      "verifyingStatus": "Verificando tu código.",
+      "resend": "Reenviar código",
+      "resending": "Enviando un nuevo código...",
+      "resent": "Enviamos un nuevo código a tu correo.",
+      "errors": {
+        "CODE_REQUIRED": "Ingresa el código de 6 dígitos.",
+        "INVALID_CODE": "El código no es válido. Revísalo e inténtalo de nuevo.",
+        "CHALLENGE_NOT_FOUND": "Tu código expiró. Solicita uno nuevo.",
+        "SESSION_NOT_FOUND": "Tu sesión ya no está activa. Inicia sesión de nuevo.",
+        "ERROR": "No pudimos completar la operación ahora. Inténtalo de nuevo."
+      },
+      "email": {
+        "subject": "Tu código de verificación de CarDealer CMS",
+        "preview": "Usa tu código de verificación para terminar de iniciar sesión.",
+        "title": "Verifica tu identidad",
+        "description": "Usa el código de abajo para terminar de iniciar sesión en CarDealer CMS.",
+        "hint": "Este código expira en 1 hora. Si no intentaste iniciar sesión, puedes ignorar este correo.",
+        "footer": "CarDealer CMS · Mensaje de seguridad automático"
+      }
+    },
+    "account": {
+      "signIn": "Iniciar sesión",
+      "adminPanel": "Panel de administración",
+      "completeVerification": "Verificar identidad",
+      "signOut": "Cerrar sesión",
+      "signingOut": "Cerrando sesión...",
+      "backToSite": "Volver al sitio"
+    }
+  },
+  "Admin": {
+    "dashboard": {
+      "title": "Panel",
+      "subtitle": "Bienvenido al espacio de administración de CarDealer CMS. Aquí vivirán las herramientas de inventario y reservas."
+    }
   },
   "Hero": {
     "badge": "Bienvenido a CarDealer CMS",
