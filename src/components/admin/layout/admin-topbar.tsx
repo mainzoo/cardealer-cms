@@ -1,0 +1,85 @@
+"use client";
+
+import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { SignOutForm } from "@/components/auth/sign-out-form";
+import { LocaleSwitcher } from "@/components/layout/locale-switcher";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { usePathname } from "@/i18n/navigation";
+import { routes } from "@/config/routes";
+
+interface AdminTopbarProps {
+  userEmail?: string | undefined;
+  collapsed: boolean;
+  onToggleCollapse: () => void;
+  onOpenMobile: () => void;
+}
+
+export function AdminTopbar({
+  userEmail,
+  collapsed,
+  onToggleCollapse,
+  onOpenMobile,
+}: AdminTopbarProps) {
+  const t = useTranslations("Admin.layout");
+  const tDashboard = useTranslations("Admin.dashboard");
+  const pathname = usePathname();
+
+  const isDashboard =
+    pathname === routes.admin.dashboard ||
+    pathname.startsWith(`${routes.admin.dashboard}/`);
+  const sectionTitle = isDashboard ? tDashboard("title") : t("sectionTitle");
+
+  return (
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="text-foreground hover:bg-muted lg:hidden"
+        onClick={onOpenMobile}
+        aria-label={t("openMenu")}
+      >
+        <Menu className="size-5" aria-hidden="true" />
+      </Button>
+
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="hidden text-foreground hover:bg-muted lg:inline-flex"
+        onClick={onToggleCollapse}
+        aria-label={collapsed ? t("expandSidebar") : t("collapseSidebar")}
+        aria-expanded={!collapsed}
+      >
+        {collapsed ? (
+          <PanelLeftOpen className="size-5" aria-hidden="true" />
+        ) : (
+          <PanelLeftClose className="size-5" aria-hidden="true" />
+        )}
+      </Button>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-sm font-semibold text-foreground">
+          {sectionTitle}
+        </span>
+        {userEmail && (
+          <span className="truncate text-xs text-muted-foreground">
+            {t("signedInAs", { email: userEmail })}
+          </span>
+        )}
+      </div>
+
+      <div className="flex items-center gap-1.5">
+        <LocaleSwitcher className="border-border text-foreground hover:bg-muted" />
+        <ThemeToggle
+          className="border-border text-foreground hover:bg-muted"
+          label={t("toggleTheme")}
+        />
+        <div aria-hidden="true" className="hidden h-6 w-px bg-border sm:block" />
+        <SignOutForm />
+      </div>
+    </header>
+  );
+}

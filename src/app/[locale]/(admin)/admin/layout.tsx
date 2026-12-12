@@ -2,11 +2,11 @@ export const instant = false;
 
 import React, { Suspense } from "react";
 import { hasLocale } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 import { connection } from "next/server";
 import { auth } from "@/auth";
-import { SignOutForm } from "@/components/auth/sign-out-form";
-import { Link, redirect } from "@/i18n/navigation";
+import { AdminShell } from "@/components/admin/layout/admin-shell";
+import { redirect } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { routes } from "@/config/routes";
 
@@ -49,37 +49,10 @@ async function AdminGuard({
     redirect({ href: routes.challenge, locale });
   }
 
-  const t = await getTranslations("Auth.account");
-
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex w-full max-w-screen-2xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4">
-            <Link
-              href={routes.admin.dashboard}
-              className="text-lg font-bold tracking-tight text-foreground"
-            >
-              CarDealer CMS
-            </Link>
-            <Link
-              href={routes.home}
-              className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {t("backToSite")}
-            </Link>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="hidden max-w-48 truncate text-xs text-muted-foreground sm:inline">
-              {session.user.email}
-            </span>
-            <SignOutForm />
-          </div>
-        </div>
-      </header>
-
-      <main className="w-full flex-1">{children}</main>
-    </div>
+    <AdminShell userEmail={session.user.email ?? undefined}>
+      {children}
+    </AdminShell>
   );
 }
 
