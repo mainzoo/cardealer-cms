@@ -15,22 +15,4 @@ import { routes } from "@/config/routes";
 export const navLinks = [
   { key: "home", href: routes.home },
   { key: "inventory", href: routes.inventory },
-  { key: "favourites", href: routes.favourites },
-  { key: "signIn", href: routes.signIn },
 ] as const;
-
-export const DEALERSHIP_LOCATIONS = [
-  {
-    city: "ORLANDO (HQ)",
-    phone: "+1 (555) 382-9471",
-    phoneHref: "tel:+15553829471",
-  },
-  {
-    city: "MIAMI SHOWROOM",
-    phone: "+1 (555) 491-8203",
-    phoneHref: "tel:+15554918203",
-  },
-] as const;
-
-
-
