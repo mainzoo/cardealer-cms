@@ -1,6 +1,12 @@
 "use client";
 
-import { ArrowLeft, LayoutDashboard } from "lucide-react";
+import {
+  ArrowLeft,
+  Car,
+  LayoutDashboard,
+  Settings,
+  Users,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -22,12 +28,30 @@ function SidebarNav({ collapsed, onNavigate }: SidebarNavProps) {
   const pathname = usePathname();
   const tLayout = useTranslations("Admin.layout");
   const tDashboard = useTranslations("Admin.dashboard");
+  const tClassifieds = useTranslations("Admin.classifieds");
+  const tCustomers = useTranslations("Admin.customers");
+  const tSettings = useTranslations("Admin.settings");
 
   const navItems = [
     {
       href: routes.admin.dashboard,
       label: tDashboard("title"),
       icon: LayoutDashboard,
+    },
+    {
+      href: routes.admin.classifieds,
+      label: tClassifieds("title"),
+      icon: Car,
+    },
+    {
+      href: routes.admin.customers,
+      label: tCustomers("title"),
+      icon: Users,
+    },
+    {
+      href: routes.admin.settings,
+      label: tSettings("title"),
+      icon: Settings,
     },
   ];
 

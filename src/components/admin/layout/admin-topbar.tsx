@@ -24,12 +24,31 @@ export function AdminTopbar({
 }: AdminTopbarProps) {
   const t = useTranslations("Admin.layout");
   const tDashboard = useTranslations("Admin.dashboard");
+  const tClassifieds = useTranslations("Admin.classifieds");
+  const tCustomers = useTranslations("Admin.customers");
+  const tSettings = useTranslations("Admin.settings");
   const pathname = usePathname();
 
-  const isDashboard =
-    pathname === routes.admin.dashboard ||
-    pathname.startsWith(`${routes.admin.dashboard}/`);
-  const sectionTitle = isDashboard ? tDashboard("title") : t("sectionTitle");
+  const isWithin = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+
+  const resolveSectionTitle = () => {
+    if (isWithin(routes.admin.dashboard)) {
+      return tDashboard("title");
+    }
+    if (isWithin(routes.admin.classifieds)) {
+      return tClassifieds("title");
+    }
+    if (isWithin(routes.admin.customers)) {
+      return tCustomers("title");
+    }
+    if (isWithin(routes.admin.settings)) {
+      return tSettings("title");
+    }
+    return t("sectionTitle");
+  };
+
+  const sectionTitle = resolveSectionTitle();
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6">
