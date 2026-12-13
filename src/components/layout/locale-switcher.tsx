@@ -4,6 +4,7 @@ import React, { useTransition } from "react";
 import { hasLocale, useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
 import { Globe, Check, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function LocaleSwitcher() {
+export function LocaleSwitcher({ className }: { className?: string | undefined }) {
   const locale = useLocale();
   const t = useTranslations("Navigation");
   const router = useRouter();
@@ -39,7 +40,10 @@ export function LocaleSwitcher() {
             variant="ghost"
             size="sm"
             disabled={isPending}
-            className="h-9 gap-1.5 px-2.5 text-xs font-semibold border-navbar-border bg-transparent text-navbar-foreground hover:bg-navbar-hover dark:hover:bg-navbar-hover aria-expanded:bg-navbar-hover aria-expanded:text-navbar-foreground"
+            className={cn(
+              "h-9 gap-1.5 px-2.5 text-xs font-semibold border-navbar-border bg-transparent text-navbar-foreground hover:bg-navbar-hover dark:hover:bg-navbar-hover aria-expanded:bg-navbar-hover aria-expanded:text-navbar-foreground",
+              className,
+            )}
             aria-label={t("changeLanguage")}
           >
             {isPending ? (

@@ -1,0 +1,172 @@
+"use client";
+
+import { ArrowLeft, LayoutDashboard } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+import { Link, usePathname } from "@/i18n/navigation";
+import { routes } from "@/config/routes";
+import {
+  Sheet,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+
+interface SidebarNavProps {
+  collapsed: boolean;
+  onNavigate?: (() => void) | undefined;
+}
+
+function SidebarNav({ collapsed, onNavigate }: SidebarNavProps) {
+  const pathname = usePathname();
+  const tLayout = useTranslations("Admin.layout");
+  const tDashboard = useTranslations("Admin.dashboard");
+
+  const navItems = [
+    {
+      href: routes.admin.dashboard,
+      label: tDashboard("title"),
+      icon: LayoutDashboard,
+    },
+  ];
+
+  return (
+    <nav
+      aria-label={tLayout("navigationLabel")}
+      className="flex flex-1 flex-col gap-1 px-2 py-4"
+    >
+      {navItems.map((item) => {
+        const isActive =
+          pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onNavigate}
+            aria-current={isActive ? "page" : undefined}
+            title={collapsed ? item.label : undefined}
+            className={cn(
+              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              isActive
+                ? "bg-primary/10 text-primary"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              collapsed && "justify-center px-2",
+            )}
+          >
+            <item.icon className="size-4 shrink-0" aria-hidden="true" />
+            <span className={cn("truncate", collapsed && "sr-only")}>
+              {item.label}
+            </span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function BackToSiteLink({
+  collapsed,
+  onNavigate,
+}: {
+  collapsed: boolean;
+  onNavigate?: (() => void) | undefined;
+}) {
+  const t = useTranslations("Auth.account");
+
+  return (
+    <Link
+      href={routes.home}
+      onClick={onNavigate}
+      title={collapsed ? t("backToSite") : undefined}
+      className={cn(
+        "flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground transition-colors",
+        "hover:bg-muted hover:text-foreground",
+        "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        collapsed && "justify-center px-2",
+      )}
+    >
+      <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+      <span className={cn("truncate", collapsed && "sr-only")}>
+        {t("backToSite")}
+      </span>
+    </Link>
+  );
+}
+
+interface AdminSidebarProps {
+  collapsed: boolean;
+  mobileOpen: boolean;
+  onMobileOpenChange: (open: boolean) => void;
+}
+
+export function AdminSidebar({
+  collapsed,
+  mobileOpen,
+  onMobileOpenChange,
+}: AdminSidebarProps) {
+  return (
+    <>
+      {/* Escritorio: colapsable */}
+      <aside
+        className={cn(
+          "hidden shrink-0 flex-col border-r border-border bg-card text-card-foreground transition-[width] duration-200 lg:flex",
+          collapsed ? "w-20" : "w-64",
+        )}
+      >
+        <div
+          className={cn(
+            "flex h-16 shrink-0 items-center border-b border-border px-4",
+            collapsed && "justify-center px-2",
+          )}
+        >
+          <Link
+            href={routes.admin.dashboard}
+            className="flex items-center gap-2 font-extrabold tracking-tight text-foreground"
+          >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
+              CD
+            </span>
+            <span className={cn("text-sm", collapsed && "sr-only")}>
+              CarDealer CMS
+            </span>
+          </Link>
+        </div>
+
+        <SidebarNav collapsed={collapsed} />
+
+        <div className="border-t border-border p-2">
+          <BackToSiteLink collapsed={collapsed} />
+        </div>
+      </aside>
+
+      {/* Móvil: Sheet */}
+      <Sheet open={mobileOpen} onOpenChange={onMobileOpenChange}>
+        <SheetContent
+          side="left"
+          className="w-72 max-w-xs border-r border-border bg-card p-0 text-card-foreground"
+        >
+          <SheetHeader className="h-16 justify-center border-b border-border">
+            <SheetTitle className="font-heading text-sm font-extrabold tracking-tight text-foreground">
+              CarDealer CMS
+            </SheetTitle>
+          </SheetHeader>
+
+          <SidebarNav
+            collapsed={false}
+            onNavigate={() => onMobileOpenChange(false)}
+          />
+
+          <SheetFooter className="border-t border-border p-2">
+            <BackToSiteLink
+              collapsed={false}
+              onNavigate={() => onMobileOpenChange(false)}
+            />
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}

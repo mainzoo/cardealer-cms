@@ -89,6 +89,15 @@
     "dashboard": {
       "title": "Dashboard",
       "subtitle": "Welcome to the CarDealer CMS admin workspace. Inventory and reservation tools will live here."
+    },
+    "layout": {
+      "sectionTitle": "Administration",
+      "navigationLabel": "Admin navigation",
+      "openMenu": "Open navigation menu",
+      "collapseSidebar": "Collapse sidebar",
+      "expandSidebar": "Expand sidebar",
+      "toggleTheme": "Toggle theme",
+      "signedInAs": "Signed in as {email}"
     }
   },
   "Hero": {
