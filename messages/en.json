@@ -109,7 +109,8 @@
       "collapseSidebar": "Collapse sidebar",
       "expandSidebar": "Expand sidebar",
       "toggleTheme": "Toggle theme",
-      "signedInAs": "Signed in as {email}"
+      "signedInAs": "Signed in as {email}",
+      "profileLabel": "Account"
     }
   },
   "Hero": {

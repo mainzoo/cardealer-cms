@@ -1,28 +1,32 @@
 "use client";
 
-import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import {
+  ArrowLeft,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { SignOutForm } from "@/components/auth/sign-out-form";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { usePathname } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { routes } from "@/config/routes";
 
 interface AdminTopbarProps {
-  userEmail?: string | undefined;
   collapsed: boolean;
   onToggleCollapse: () => void;
   onOpenMobile: () => void;
 }
 
 export function AdminTopbar({
-  userEmail,
   collapsed,
   onToggleCollapse,
   onOpenMobile,
 }: AdminTopbarProps) {
   const t = useTranslations("Admin.layout");
+  const tAccount = useTranslations("Auth.account");
   const tDashboard = useTranslations("Admin.dashboard");
   const tClassifieds = useTranslations("Admin.classifieds");
   const tCustomers = useTranslations("Admin.customers");
@@ -83,14 +87,19 @@ export function AdminTopbar({
         <span className="truncate text-sm font-semibold text-foreground">
           {sectionTitle}
         </span>
-        {userEmail && (
-          <span className="truncate text-xs text-muted-foreground">
-            {t("signedInAs", { email: userEmail })}
-          </span>
-        )}
       </div>
 
       <div className="flex items-center gap-1.5">
+        <Link
+          href={routes.home}
+          aria-label={tAccount("backToSite")}
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+          <span className="hidden whitespace-nowrap sm:inline">
+            {tAccount("backToSite")}
+          </span>
+        </Link>
         <LocaleSwitcher className="border-border text-foreground hover:bg-muted" />
         <ThemeToggle
           className="border-border text-foreground hover:bg-muted"

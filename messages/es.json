@@ -109,7 +109,8 @@
       "collapseSidebar": "Contraer barra lateral",
       "expandSidebar": "Expandir barra lateral",
       "toggleTheme": "Cambiar tema",
-      "signedInAs": "Sesión iniciada como {email}"
+      "signedInAs": "Sesión iniciada como {email}",
+      "profileLabel": "Cuenta"
     }
   },
   "Hero": {
