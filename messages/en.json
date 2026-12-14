@@ -90,6 +90,18 @@
       "title": "Dashboard",
       "subtitle": "Welcome to the CarDealer CMS admin workspace. Inventory and reservation tools will live here."
     },
+    "classifieds": {
+      "title": "Classifieds",
+      "subtitle": "Manage vehicle listings, availability and publishing status."
+    },
+    "customers": {
+      "title": "Customers",
+      "subtitle": "Review customer enquiries, reservations and lifecycle status."
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Configure dealership locations, notifications and workspace preferences."
+    },
     "layout": {
       "sectionTitle": "Administration",
       "navigationLabel": "Admin navigation",
@@ -97,7 +109,8 @@
       "collapseSidebar": "Collapse sidebar",
       "expandSidebar": "Expand sidebar",
       "toggleTheme": "Toggle theme",
-      "signedInAs": "Signed in as {email}"
+      "signedInAs": "Signed in as {email}",
+      "profileLabel": "Account"
     }
   },
   "Hero": {

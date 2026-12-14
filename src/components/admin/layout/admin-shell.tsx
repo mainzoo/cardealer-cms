@@ -23,11 +23,11 @@ export function AdminShell({ children, userEmail }: AdminShellProps) {
         collapsed={collapsed}
         mobileOpen={mobileOpen}
         onMobileOpenChange={setMobileOpen}
+        userEmail={userEmail}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <AdminTopbar
-          userEmail={userEmail}
           collapsed={collapsed}
           onToggleCollapse={() => setCollapsed((value) => !value)}
           onOpenMobile={() => setMobileOpen(true)}

@@ -90,6 +90,18 @@
       "title": "Panel",
       "subtitle": "Bienvenido al espacio de administración de CarDealer CMS. Aquí vivirán las herramientas de inventario y reservas."
     },
+    "classifieds": {
+      "title": "Anuncios",
+      "subtitle": "Gestiona los vehículos publicados, su disponibilidad y estado de publicación."
+    },
+    "customers": {
+      "title": "Clientes",
+      "subtitle": "Revisa consultas, reservas y el estado del ciclo de vida de los clientes."
+    },
+    "settings": {
+      "title": "Configuración",
+      "subtitle": "Configura sedes, notificaciones y preferencias del espacio de trabajo."
+    },
     "layout": {
       "sectionTitle": "Administración",
       "navigationLabel": "Navegación de administración",
@@ -97,7 +109,8 @@
       "collapseSidebar": "Contraer barra lateral",
       "expandSidebar": "Expandir barra lateral",
       "toggleTheme": "Cambiar tema",
-      "signedInAs": "Sesión iniciada como {email}"
+      "signedInAs": "Sesión iniciada como {email}",
+      "profileLabel": "Cuenta"
     }
   },
   "Hero": {

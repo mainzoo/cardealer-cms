@@ -1,6 +1,12 @@
 "use client";
 
-import { ArrowLeft, LayoutDashboard } from "lucide-react";
+import {
+  Car,
+  LayoutDashboard,
+  Settings,
+  UserRound,
+  Users,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -22,12 +28,30 @@ function SidebarNav({ collapsed, onNavigate }: SidebarNavProps) {
   const pathname = usePathname();
   const tLayout = useTranslations("Admin.layout");
   const tDashboard = useTranslations("Admin.dashboard");
+  const tClassifieds = useTranslations("Admin.classifieds");
+  const tCustomers = useTranslations("Admin.customers");
+  const tSettings = useTranslations("Admin.settings");
 
   const navItems = [
     {
       href: routes.admin.dashboard,
       label: tDashboard("title"),
       icon: LayoutDashboard,
+    },
+    {
+      href: routes.admin.classifieds,
+      label: tClassifieds("title"),
+      icon: Car,
+    },
+    {
+      href: routes.admin.customers,
+      label: tCustomers("title"),
+      icon: Users,
+    },
+    {
+      href: routes.admin.settings,
+      label: tSettings("title"),
+      icon: Settings,
     },
   ];
 
@@ -67,32 +91,52 @@ function SidebarNav({ collapsed, onNavigate }: SidebarNavProps) {
   );
 }
 
-function BackToSiteLink({
+function ProfileBlock({
   collapsed,
-  onNavigate,
+  userEmail,
 }: {
   collapsed: boolean;
-  onNavigate?: (() => void) | undefined;
+  userEmail?: string | undefined;
 }) {
-  const t = useTranslations("Auth.account");
+  const t = useTranslations("Admin.layout");
+  const label = userEmail
+    ? t("signedInAs", { email: userEmail })
+    : t("profileLabel");
+  const initials = userEmail ? userEmail.slice(0, 2).toUpperCase() : null;
+
+  const avatar = (
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
+      {initials ?? <UserRound className="size-4" aria-hidden="true" />}
+    </span>
+  );
+
+  if (collapsed) {
+    return (
+      <div
+        className="flex items-center justify-center"
+        title={label}
+        aria-label={label}
+        role="img"
+      >
+        {avatar}
+      </div>
+    );
+  }
 
   return (
-    <Link
-      href={routes.home}
-      onClick={onNavigate}
-      title={collapsed ? t("backToSite") : undefined}
-      className={cn(
-        "flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground transition-colors",
-        "hover:bg-muted hover:text-foreground",
-        "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-        collapsed && "justify-center px-2",
-      )}
-    >
-      <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-      <span className={cn("truncate", collapsed && "sr-only")}>
-        {t("backToSite")}
-      </span>
-    </Link>
+    <div className="flex items-center gap-2 rounded-lg border border-border bg-background/60 px-2 py-2">
+      {avatar}
+      <div className="min-w-0">
+        {userEmail && (
+          <p className="truncate text-xs font-semibold text-foreground">
+            {userEmail}
+          </p>
+        )}
+        <p className="truncate text-[11px] text-muted-foreground">
+          {t("profileLabel")}
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -100,12 +144,14 @@ interface AdminSidebarProps {
   collapsed: boolean;
   mobileOpen: boolean;
   onMobileOpenChange: (open: boolean) => void;
+  userEmail?: string | undefined;
 }
 
 export function AdminSidebar({
   collapsed,
   mobileOpen,
   onMobileOpenChange,
+  userEmail,
 }: AdminSidebarProps) {
   return (
     <>
@@ -138,7 +184,7 @@ export function AdminSidebar({
         <SidebarNav collapsed={collapsed} />
 
         <div className="border-t border-border p-2">
-          <BackToSiteLink collapsed={collapsed} />
+          <ProfileBlock collapsed={collapsed} userEmail={userEmail} />
         </div>
       </aside>
 
@@ -160,10 +206,7 @@ export function AdminSidebar({
           />
 
           <SheetFooter className="border-t border-border p-2">
-            <BackToSiteLink
-              collapsed={false}
-              onNavigate={() => onMobileOpenChange(false)}
-            />
+            <ProfileBlock collapsed={false} userEmail={userEmail} />
           </SheetFooter>
         </SheetContent>
       </Sheet>
