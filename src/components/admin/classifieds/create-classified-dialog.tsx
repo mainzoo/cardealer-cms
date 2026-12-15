@@ -165,6 +165,7 @@ export function CreateClassifiedDialog({
     register,
     reset,
     setValue,
+    clearErrors,
     formState: { errors },
   } = useForm<ClassifiedFormValues>({
     resolver: zodResolver(classifiedFormSchema),
@@ -188,7 +189,8 @@ export function CreateClassifiedDialog({
   );
 
   // Sugerencia de slug (year-make-model-trim-sufijo) mientras el usuario no
-  // escriba uno propio.
+  // escriba uno propio. Se limpia cualquier error previo para evitar mensajes
+  // espurios cuando el slug generado ya es válido.
   useEffect(() => {
     if (slugTouched) return;
 
@@ -202,16 +204,18 @@ export function CreateClassifiedDialog({
 
     if (!makeName || !modelName) return;
 
+    const yearPart = Number.isFinite(year) ? String(year) : "";
     const base = slugify(
-      [String(year), makeName, modelName, variantName].filter(Boolean).join(" "),
+      [yearPart, makeName, modelName, variantName].filter(Boolean).join(" "),
     );
 
-    if (!base) return;
+    if (base.length < 1) return;
 
     const suffix = crypto.randomUUID().slice(0, 4);
-    setValue("slug", `${base}-${suffix}`.slice(0, 120), {
-      shouldValidate: false,
-    });
+    const suggestion = `${base}-${suffix}`.slice(0, 120);
+
+    setValue("slug", suggestion, { shouldValidate: false });
+    clearErrors("slug");
   }, [
     makeId,
     modelId,
@@ -222,6 +226,7 @@ export function CreateClassifiedDialog({
     models,
     variants,
     setValue,
+    clearErrors,
   ]);
 
   const isSubmitting = isActionPending || isTransitionPending;
@@ -238,11 +243,13 @@ export function CreateClassifiedDialog({
   }, [state.success, reset, router]);
 
   const handleOpenChange = (next: boolean) => {
-    setOpen(next);
-
     if (next) {
       didHandleSuccess.current = false;
+      setSlugTouched(false);
+      clearErrors();
     }
+
+    setOpen(next);
   };
 
   const fieldError = (code: string | null | undefined) => {
@@ -387,7 +394,7 @@ export function CreateClassifiedDialog({
       <Sheet open={open} onOpenChange={handleOpenChange}>
         <SheetContent
           side="right"
-          className="w-full overflow-y-auto bg-card text-card-foreground sm:max-w-xl"
+          className="w-full overflow-y-auto bg-card text-card-foreground sm:max-w-xl lg:max-w-[43.2rem]"
         >
           <SheetHeader>
             <SheetTitle>{t("form.title")}</SheetTitle>
@@ -418,12 +425,28 @@ export function CreateClassifiedDialog({
                 htmlFor="classified-slug"
                 error={fieldError(errors.slug?.message ?? state.errors?.slug)}
               >
-                <Input
-                  id="classified-slug"
-                  placeholder="2019-honda-civic-lx"
-                  {...register("slug", {
-                    onChange: () => setSlugTouched(true),
-                  })}
+                <Controller
+                  control={control}
+                  name="slug"
+                  render={({ field }) => (
+                    <Input
+                      id="classified-slug"
+                      placeholder="2024-chevrolet-aveo-ls-ab12"
+                      name={field.name}
+                      value={field.value}
+                      onBlur={field.onBlur}
+                      onChange={(event) => {
+                        const next = event.target.value.toLowerCase();
+                        field.onChange(next);
+                        const isEmpty = next.trim().length === 0;
+                        setSlugTouched(!isEmpty);
+
+                        if (isEmpty) {
+                          clearErrors("slug");
+                        }
+                      }}
+                    />
+                  )}
                 />
                 <p className="text-[11px] text-muted-foreground">
                   {t("form.slugHint")}

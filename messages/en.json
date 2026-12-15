@@ -156,7 +156,8 @@
       "actions": {
         "create": "New classified",
         "delete": "Delete",
-        "confirmDelete": "Delete this classified? This action cannot be undone."
+        "confirmDelete": "Delete this classified? This action cannot be undone.",
+        "soldDeleteBlocked": "Sold classifieds cannot be deleted."
       },
       "filters": {
         "label": "Filter by status",

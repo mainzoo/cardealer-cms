@@ -25,6 +25,7 @@ type ClassifiedActionMessageCode =
   | "VIN_TAKEN"
   | "DUPLICATE"
   | "NOT_FOUND"
+  | "SOLD_NOT_DELETABLE"
   | "ERROR";
 
 export interface ClassifiedActionState {
@@ -306,6 +307,20 @@ export async function deleteClassifiedAction(
   }
 
   try {
+    const existing = await prisma.classified.findUnique({
+      where: { id: parsed.data.id },
+      select: { status: true, slug: true },
+    });
+
+    if (!existing) {
+      return fail("NOT_FOUND");
+    }
+
+    // Los clasificados vendidos se conservan como historial: no se borran.
+    if (existing.status === "SOLD") {
+      return fail("SOLD_NOT_DELETABLE");
+    }
+
     const deleted = await prisma.classified.delete({
       where: { id: parsed.data.id },
       select: { slug: true },

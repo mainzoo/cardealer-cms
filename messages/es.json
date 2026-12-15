@@ -156,7 +156,8 @@
       "actions": {
         "create": "Nuevo anuncio",
         "delete": "Eliminar",
-        "confirmDelete": "¿Eliminar este anuncio? Esta acción no se puede deshacer."
+        "confirmDelete": "¿Eliminar este anuncio? Esta acción no se puede deshacer.",
+        "soldDeleteBlocked": "Los anuncios vendidos no se pueden eliminar."
       },
       "filters": {
         "label": "Filtrar por estado",

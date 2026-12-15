@@ -26,7 +26,10 @@ export function ClassifiedRowActions({
   const t = useTranslations("Admin.classifieds");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [hasError, setHasError] = useState(false);
+  const [errorCode, setErrorCode] = useState<
+    "" | "SOLD_NOT_DELETABLE" | "ERROR"
+  >("");
+  const isSold = status === "SOLD";
 
   const statusLabel = (value: ClassifiedStatus) => {
     switch (value) {
@@ -42,7 +45,7 @@ export function ClassifiedRowActions({
   const changeStatus = (next: ClassifiedStatus) => {
     if (next === status) return;
 
-    setHasError(false);
+    setErrorCode("");
     const formData = new FormData();
     formData.append("id", String(id));
     formData.append("status", next);
@@ -51,7 +54,7 @@ export function ClassifiedRowActions({
       const result = await updateClassifiedStatusAction(formData);
 
       if (!result.success) {
-        setHasError(true);
+        setErrorCode("ERROR");
         return;
       }
 
@@ -60,9 +63,10 @@ export function ClassifiedRowActions({
   };
 
   const remove = () => {
+    if (isSold) return;
     if (!window.confirm(t("actions.confirmDelete"))) return;
 
-    setHasError(false);
+    setErrorCode("");
     const formData = new FormData();
     formData.append("id", String(id));
 
@@ -70,7 +74,11 @@ export function ClassifiedRowActions({
       const result = await deleteClassifiedAction(formData);
 
       if (!result.success) {
-        setHasError(true);
+        setErrorCode(
+          result.message === "SOLD_NOT_DELETABLE"
+            ? "SOLD_NOT_DELETABLE"
+            : "ERROR",
+        );
         return;
       }
 
@@ -105,9 +113,12 @@ export function ClassifiedRowActions({
           type="button"
           size="icon-xs"
           variant="destructive"
-          disabled={isPending}
+          disabled={isPending || isSold}
           onClick={remove}
-          aria-label={t("actions.delete")}
+          title={isSold ? t("actions.soldDeleteBlocked") : undefined}
+          aria-label={
+            isSold ? t("actions.soldDeleteBlocked") : t("actions.delete")
+          }
         >
           {isPending ? (
             <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
@@ -117,9 +128,11 @@ export function ClassifiedRowActions({
         </Button>
       </div>
 
-      {hasError && (
+      {errorCode && (
         <p role="alert" className="text-xs text-destructive">
-          {t("table.actionError")}
+          {errorCode === "SOLD_NOT_DELETABLE"
+            ? t("actions.soldDeleteBlocked")
+            : t("table.actionError")}
         </p>
       )}
     </div>
