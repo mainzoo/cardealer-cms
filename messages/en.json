@@ -88,7 +88,67 @@
   "Admin": {
     "dashboard": {
       "title": "Dashboard",
-      "subtitle": "Welcome to the CarDealer CMS admin workspace. Inventory and reservation tools will live here."
+      "subtitle": "Welcome to the CarDealer CMS admin workspace. Inventory and reservation tools will live here.",
+      "metrics": {
+        "comparison": "vs. previous month",
+        "new": "New",
+        "sales": {
+          "title": "Total sales"
+        },
+        "conversionRate": {
+          "title": "Conversion rate"
+        },
+        "sold": {
+          "title": "Vehicles sold"
+        },
+        "newCustomers": {
+          "title": "New customers"
+        },
+        "purchasedCustomers": {
+          "title": "Customers who purchased"
+        },
+        "activeListings": {
+          "title": "Active inventory",
+          "comparison": "Active listings right now"
+        }
+      },
+      "chart": {
+        "title": "Monthly sales",
+        "description": "Revenue from vehicles sold over the last 12 months.",
+        "empty": "No sales recorded in the last 12 months.",
+        "series": "Revenue",
+        "count": "Vehicles sold"
+      },
+      "inventoryBreakdown": {
+        "title": "Inventory breakdown",
+        "description": "Current distribution of vehicles by status.",
+        "total": "{total, number} vehicles in the catalog",
+        "statuses": {
+          "LIVE": "Live",
+          "DRAFT": "Draft",
+          "SOLD": "Sold"
+        }
+      },
+      "recentCustomers": {
+        "title": "Recent customers",
+        "description": "Latest enquiries and reservations.",
+        "viewAll": "View all customers",
+        "viewClassifieds": "View classifieds",
+        "empty": "No customer records yet.",
+        "unassignedVehicle": "No vehicle assigned",
+        "headers": {
+          "customer": "Customer",
+          "vehicle": "Vehicle",
+          "status": "Status",
+          "date": "Date"
+        },
+        "statuses": {
+          "INTERESTED": "Interested",
+          "CONTACTED": "Contacted",
+          "PURCHASED": "Purchased",
+          "COLD": "Cold"
+        }
+      }
     },
     "classifieds": {
       "title": "Classifieds",

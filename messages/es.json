@@ -88,7 +88,67 @@
   "Admin": {
     "dashboard": {
       "title": "Panel",
-      "subtitle": "Bienvenido al espacio de administración de CarDealer CMS. Aquí vivirán las herramientas de inventario y reservas."
+      "subtitle": "Bienvenido al espacio de administración de CarDealer CMS. Aquí vivirán las herramientas de inventario y reservas.",
+      "metrics": {
+        "comparison": "vs. mes anterior",
+        "new": "Nuevo",
+        "sales": {
+          "title": "Ventas totales"
+        },
+        "conversionRate": {
+          "title": "Tasa de conversión"
+        },
+        "sold": {
+          "title": "Vehículos vendidos"
+        },
+        "newCustomers": {
+          "title": "Nuevos clientes"
+        },
+        "purchasedCustomers": {
+          "title": "Clientes que compraron"
+        },
+        "activeListings": {
+          "title": "Inventario activo",
+          "comparison": "Vehículos publicados ahora"
+        }
+      },
+      "chart": {
+        "title": "Ventas mensuales",
+        "description": "Ingresos por vehículos vendidos en los últimos 12 meses.",
+        "empty": "No hay ventas registradas en los últimos 12 meses.",
+        "series": "Ingresos",
+        "count": "Vehículos vendidos"
+      },
+      "inventoryBreakdown": {
+        "title": "Desglose del inventario",
+        "description": "Distribución actual de vehículos por estado.",
+        "total": "{total, number} vehículos en el catálogo",
+        "statuses": {
+          "LIVE": "Publicado",
+          "DRAFT": "Borrador",
+          "SOLD": "Vendido"
+        }
+      },
+      "recentCustomers": {
+        "title": "Clientes recientes",
+        "description": "Últimas consultas y reservas.",
+        "viewAll": "Ver todos los clientes",
+        "viewClassifieds": "Ver anuncios",
+        "empty": "Todavía no hay clientes registrados.",
+        "unassignedVehicle": "Sin vehículo asignado",
+        "headers": {
+          "customer": "Cliente",
+          "vehicle": "Vehículo",
+          "status": "Estado",
+          "date": "Fecha"
+        },
+        "statuses": {
+          "INTERESTED": "Interesado",
+          "CONTACTED": "Contactado",
+          "PURCHASED": "Comprado",
+          "COLD": "Frío"
+        }
+      }
     },
     "classifieds": {
       "title": "Anuncios",
