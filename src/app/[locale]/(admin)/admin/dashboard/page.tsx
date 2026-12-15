@@ -13,6 +13,19 @@ import {
   UserPlus,
 } from "lucide-react";
 import { AdminKpiCard } from "@/components/admin/admin-kpi-card";
+import {
+  InventoryStatusCard,
+  type InventoryBreakdownItem,
+  type InventoryTone,
+} from "@/components/admin/dashboard/inventory-status-card";
+import {
+  RecentCustomersCard,
+  type RecentCustomerRow,
+} from "@/components/admin/dashboard/recent-customers-card";
+import {
+  SalesAreaChart,
+  type MonthlySalesPoint,
+} from "@/components/admin/dashboard/sales-area-chart";
 import { prisma } from "@/lib/prisma";
 import { calculatePercentageChange } from "@/lib/utils";
 
@@ -138,6 +151,83 @@ async function getDashboardData() {
   };
 }
 
+function getMonthKey(date: Date): string {
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+/**
+ * Serie de los últimos 12 meses (incluido el actual) con ventas e ingresos.
+ */
+async function getMonthlySalesChartData(
+  locale: string,
+): Promise<MonthlySalesPoint[]> {
+  await connection();
+
+  const now = new Date();
+  const ranges = Array.from({ length: 12 }, (_, index) =>
+    getMonthRange(index - 11, now),
+  );
+
+  const monthFormatter = new Intl.DateTimeFormat(locale, {
+    month: "short",
+    timeZone: "UTC",
+  });
+
+  const aggregates = await Promise.all(
+    ranges.map((range) =>
+      prisma.classified.aggregate({
+        _sum: { price: true },
+        _count: { _all: true },
+        where: {
+          status: ClassifiedStatus.SOLD,
+          updatedAt: { gte: range.start, lt: range.end },
+        },
+      }),
+    ),
+  );
+
+  return ranges.map((range, index) => {
+    const aggregate = aggregates[index];
+
+    return {
+      monthKey: getMonthKey(range.start),
+      label: monthFormatter.format(range.start),
+      sales: aggregate?._sum.price ?? 0,
+      count: aggregate?._count._all ?? 0,
+    };
+  });
+}
+
+/**
+ * Distribución actual del inventario y últimas solicitudes de clientes.
+ */
+async function getDashboardOperationsData() {
+  await connection();
+
+  const [statusGroups, recentCustomers] = await Promise.all([
+    prisma.classified.groupBy({
+      by: ["status"],
+      _count: { _all: true },
+    }),
+    prisma.customer.findMany({
+      take: 5,
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        firstname: true,
+        lastname: true,
+        email: true,
+        status: true,
+        bookingDate: true,
+        createdAt: true,
+        classified: { select: { title: true } },
+      },
+    }),
+  ]);
+
+  return { statusGroups, recentCustomers };
+}
+
 function DashboardKpiSkeleton() {
   return (
     <div
@@ -261,6 +351,144 @@ async function DashboardKpis({ locale }: { locale: string }) {
   );
 }
 
+function DashboardOperationsSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="grid animate-pulse grid-cols-1 gap-6 xl:grid-cols-3"
+    >
+      <div className="h-80 rounded-xl border border-border bg-card xl:col-span-2" />
+      <div className="h-80 rounded-xl border border-border bg-card" />
+      <div className="h-64 rounded-xl border border-border bg-card xl:col-span-3" />
+    </div>
+  );
+}
+
+/**
+ * Bloques complementarios: tendencia de ventas, inventario y últimas
+ * solicitudes. Se resuelven en paralelo detrás de su propio `<Suspense>`.
+ */
+async function DashboardOperations({ locale }: { locale: string }) {
+  const t = await getTranslations("Admin.dashboard");
+  const [chartData, operations] = await Promise.all([
+    getMonthlySalesChartData(locale),
+    getDashboardOperationsData(),
+  ]);
+
+  const countsByStatus = new Map(
+    operations.statusGroups.map(
+      (group) => [group.status, group._count._all] as const,
+    ),
+  );
+  const totalListings = operations.statusGroups.reduce(
+    (total, group) => total + group._count._all,
+    0,
+  );
+
+  const inventorySource: {
+    status: ClassifiedStatus;
+    key: string;
+    label: string;
+    tone: InventoryTone;
+  }[] = [
+    {
+      status: ClassifiedStatus.LIVE,
+      key: "live",
+      label: t("inventoryBreakdown.statuses.LIVE"),
+      tone: "live",
+    },
+    {
+      status: ClassifiedStatus.DRAFT,
+      key: "draft",
+      label: t("inventoryBreakdown.statuses.DRAFT"),
+      tone: "draft",
+    },
+    {
+      status: ClassifiedStatus.SOLD,
+      key: "sold",
+      label: t("inventoryBreakdown.statuses.SOLD"),
+      tone: "sold",
+    },
+  ];
+
+  const inventoryItems: InventoryBreakdownItem[] = inventorySource.map(
+    (item) => {
+      const count = countsByStatus.get(item.status) ?? 0;
+
+      return {
+        key: item.key,
+        label: item.label,
+        count,
+        tone: item.tone,
+        percentage: totalListings > 0 ? (count / totalListings) * 100 : 0,
+      };
+    },
+  );
+
+  const customerStatusLabels: Record<CustomerStatus, string> = {
+    INTERESTED: t("recentCustomers.statuses.INTERESTED"),
+    CONTACTED: t("recentCustomers.statuses.CONTACTED"),
+    PURCHASED: t("recentCustomers.statuses.PURCHASED"),
+    COLD: t("recentCustomers.statuses.COLD"),
+  };
+
+  const dateFormatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+  });
+
+  const recentRows: RecentCustomerRow[] = operations.recentCustomers.map(
+    (customer) => ({
+      id: customer.id,
+      name: `${customer.firstname} ${customer.lastname}`.trim(),
+      email: customer.email,
+      vehicleTitle: customer.classified?.title ?? null,
+      status: customer.status,
+      statusLabel: customerStatusLabels[customer.status],
+      dateLabel: dateFormatter.format(customer.bookingDate ?? customer.createdAt),
+    }),
+  );
+
+  return (
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+      <SalesAreaChart
+        className="xl:col-span-2"
+        data={chartData}
+        locale={locale}
+        title={t("chart.title")}
+        description={t("chart.description")}
+        emptyLabel={t("chart.empty")}
+        seriesLabel={t("chart.series")}
+        countLabel={t("chart.count")}
+      />
+
+      <InventoryStatusCard
+        title={t("inventoryBreakdown.title")}
+        description={t("inventoryBreakdown.description")}
+        totalLabel={t("inventoryBreakdown.total", { total: totalListings })}
+        locale={locale}
+        items={inventoryItems}
+      />
+
+      <RecentCustomersCard
+        className="xl:col-span-3"
+        title={t("recentCustomers.title")}
+        description={t("recentCustomers.description")}
+        viewAllLabel={t("recentCustomers.viewAll")}
+        viewClassifiedsLabel={t("recentCustomers.viewClassifieds")}
+        emptyLabel={t("recentCustomers.empty")}
+        unassignedVehicleLabel={t("recentCustomers.unassignedVehicle")}
+        headers={{
+          customer: t("recentCustomers.headers.customer"),
+          vehicle: t("recentCustomers.headers.vehicle"),
+          status: t("recentCustomers.headers.status"),
+          date: t("recentCustomers.headers.date"),
+        }}
+        rows={recentRows}
+      />
+    </div>
+  );
+}
+
 export default async function AdminDashboardPage({
   params,
 }: DashboardPageProps) {
@@ -282,6 +510,10 @@ export default async function AdminDashboardPage({
 
       <Suspense fallback={<DashboardKpiSkeleton />}>
         <DashboardKpis locale={locale} />
+      </Suspense>
+
+      <Suspense fallback={<DashboardOperationsSkeleton />}>
+        <DashboardOperations locale={locale} />
       </Suspense>
     </section>
   );
