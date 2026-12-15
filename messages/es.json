@@ -92,6 +92,12 @@
       "metrics": {
         "comparison": "vs. mes anterior",
         "new": "Nuevo",
+        "sales": {
+          "title": "Ventas totales"
+        },
+        "conversionRate": {
+          "title": "Tasa de conversión"
+        },
         "sold": {
           "title": "Vehículos vendidos"
         },

@@ -92,6 +92,12 @@
       "metrics": {
         "comparison": "vs. previous month",
         "new": "New",
+        "sales": {
+          "title": "Total sales"
+        },
+        "conversionRate": {
+          "title": "Conversion rate"
+        },
         "sold": {
           "title": "Vehicles sold"
         },

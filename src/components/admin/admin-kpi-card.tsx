@@ -8,6 +8,8 @@ interface AdminKpiCardProps {
   locale: string;
   /** Texto comparativo, p. ej. "vs. previous month". */
   comparison: string;
+  /** Formato del valor principal; por defecto, número entero localizado. */
+  valueFormat?: "number" | "currency" | "percentage" | undefined;
   /** Variación porcentual ya redondeada; `undefined` si no hay comparación. */
   change?: number | undefined;
   /** El periodo previo no tenía datos y el actual sí. */
@@ -22,12 +24,30 @@ export function AdminKpiCard({
   value,
   locale,
   comparison,
+  valueFormat = "number",
   change,
   isNew = false,
   newLabel,
   icon: Icon,
 }: AdminKpiCardProps) {
-  const formattedValue = new Intl.NumberFormat(locale).format(value);
+  const formattedValue = (() => {
+    switch (valueFormat) {
+      case "currency":
+        return new Intl.NumberFormat(locale, {
+          style: "currency",
+          currency: "USD",
+          maximumFractionDigits: 0,
+        }).format(value);
+      case "percentage":
+        // `Intl` con `style: "percent"` multiplica por 100: se recibe la tasa.
+        return new Intl.NumberFormat(locale, {
+          style: "percent",
+          maximumFractionDigits: 1,
+        }).format(value / 100);
+      default:
+        return new Intl.NumberFormat(locale).format(value);
+    }
+  })();
 
   const hasChange = change !== undefined;
   const isNeutral = !hasChange || change === 0;

@@ -4,7 +4,14 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ClassifiedStatus, CustomerStatus } from "@prisma/client";
-import { Car, Package, ShoppingCart, UserPlus } from "lucide-react";
+import {
+  Car,
+  DollarSign,
+  Package,
+  Percent,
+  ShoppingCart,
+  UserPlus,
+} from "lucide-react";
 import { AdminKpiCard } from "@/components/admin/admin-kpi-card";
 import { prisma } from "@/lib/prisma";
 import { calculatePercentageChange } from "@/lib/utils";
@@ -47,6 +54,8 @@ async function getDashboardData() {
     purchasedThisMonth,
     purchasedLastMonth,
     activeListings,
+    soldRevenueThisMonth,
+    soldRevenueLastMonth,
   ] = await Promise.all([
     prisma.classified.count({
       where: {
@@ -85,7 +94,34 @@ async function getDashboardData() {
     prisma.classified.count({
       where: { status: ClassifiedStatus.LIVE },
     }),
+    prisma.classified.aggregate({
+      _sum: { price: true },
+      where: {
+        status: ClassifiedStatus.SOLD,
+        updatedAt: { gte: currentMonth.start, lt: currentMonth.end },
+      },
+    }),
+    prisma.classified.aggregate({
+      _sum: { price: true },
+      where: {
+        status: ClassifiedStatus.SOLD,
+        updatedAt: { gte: previousMonth.start, lt: previousMonth.end },
+      },
+    }),
   ]);
+
+  const totalSalesThisMonth = soldRevenueThisMonth._sum.price ?? 0;
+  const totalSalesLastMonth = soldRevenueLastMonth._sum.price ?? 0;
+
+  // Tasa de conversión: compradores del mes sobre clientes nuevos del mes.
+  const conversionRate =
+    newCustomersThisMonth > 0
+      ? (purchasedThisMonth / newCustomersThisMonth) * 100
+      : 0;
+  const previousConversionRate =
+    newCustomersLastMonth > 0
+      ? (purchasedLastMonth / newCustomersLastMonth) * 100
+      : 0;
 
   return {
     soldThisMonth,
@@ -95,6 +131,10 @@ async function getDashboardData() {
     purchasedThisMonth,
     purchasedLastMonth,
     activeListings,
+    totalSalesThisMonth,
+    totalSalesLastMonth,
+    conversionRate,
+    previousConversionRate,
   };
 }
 
@@ -102,9 +142,9 @@ function DashboardKpiSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="grid animate-pulse grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      className="grid animate-pulse grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
     >
-      {Array.from({ length: 4 }, (_, index) => (
+      {Array.from({ length: 6 }, (_, index) => (
         <div
           key={index}
           className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5"
@@ -139,6 +179,10 @@ async function DashboardKpis({ locale }: { locale: string }) {
   });
 
   const sold = buildChange(data.soldThisMonth, data.soldLastMonth);
+  const sales = buildChange(
+    data.totalSalesThisMonth,
+    data.totalSalesLastMonth,
+  );
   const newCustomers = buildChange(
     data.newCustomersThisMonth,
     data.newCustomersLastMonth,
@@ -147,9 +191,24 @@ async function DashboardKpis({ locale }: { locale: string }) {
     data.purchasedThisMonth,
     data.purchasedLastMonth,
   );
+  const conversion = buildChange(
+    data.conversionRate,
+    data.previousConversionRate,
+  );
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <AdminKpiCard
+        title={t("metrics.sales.title")}
+        value={data.totalSalesThisMonth}
+        locale={locale}
+        valueFormat="currency"
+        comparison={monthComparison}
+        change={sales.change}
+        isNew={sales.isNew}
+        newLabel={newLabel}
+        icon={DollarSign}
+      />
       <AdminKpiCard
         title={t("metrics.sold.title")}
         value={data.soldThisMonth}
@@ -179,6 +238,17 @@ async function DashboardKpis({ locale }: { locale: string }) {
         isNew={purchased.isNew}
         newLabel={newLabel}
         icon={ShoppingCart}
+      />
+      <AdminKpiCard
+        title={t("metrics.conversionRate.title")}
+        value={data.conversionRate}
+        locale={locale}
+        valueFormat="percentage"
+        comparison={monthComparison}
+        change={conversion.change}
+        isNew={conversion.isNew}
+        newLabel={newLabel}
+        icon={Percent}
       />
       <AdminKpiCard
         title={t("metrics.activeListings.title")}
