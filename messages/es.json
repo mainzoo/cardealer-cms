@@ -173,7 +173,17 @@
         "views": "Visitas",
         "actions": "Acciones",
         "empty": "Ningún anuncio coincide con este filtro.",
-        "actionError": "No se pudo completar la acción. Inténtalo de nuevo."
+        "actionError": "No se pudo completar la acción. Inténtalo de nuevo.",
+        "selectAll": "Seleccionar todos los anuncios elegibles",
+        "selectRow": "Seleccionar {title}",
+        "soldNotSelectable": "Los anuncios vendidos no se pueden eliminar en lote."
+      },
+      "bulk": {
+        "selected": "{count} seleccionados",
+        "onlyDraftOrLive": "Solo se pueden eliminar en lote anuncios en borrador o publicados.",
+        "delete": "Eliminar seleccionados",
+        "confirmDelete": "¿Eliminar {count} anuncios? Esta acción no se puede deshacer.",
+        "error": "No se pudieron eliminar los anuncios seleccionados."
       },
       "pagination": {
         "label": "Paginación de anuncios",
@@ -191,6 +201,8 @@
         "none": "Ninguno",
         "imageSrc": "URL de la imagen",
         "imageAlt": "Texto alternativo",
+        "imageHint": "Usa una URL https:// o una ruta local que empiece por /.",
+        "slugHint": "Se sugiere automáticamente con año, marca, modelo y versión; edítalo si necesitas otro slug.",
         "addImage": "Añadir imagen",
         "removeImage": "Quitar imagen",
         "sections": {

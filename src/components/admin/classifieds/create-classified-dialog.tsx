@@ -35,7 +35,6 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from "@/components/ui/select";
 import {
   Sheet,
@@ -80,6 +79,16 @@ const initialState: ClassifiedActionState = {
 };
 
 const CURRENT_YEAR = new Date().getFullYear();
+
+function slugify(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
 const INITIAL_VALUES: ClassifiedFormValues = {
   slug: "",
@@ -165,6 +174,9 @@ export function CreateClassifiedDialog({
 
   const makeId = useWatch({ control, name: "makeId" });
   const modelId = useWatch({ control, name: "modelId" });
+  const modelVariantId = useWatch({ control, name: "modelVariantId" });
+  const year = useWatch({ control, name: "year" });
+  const [slugTouched, setSlugTouched] = useState(false);
 
   const modelsForMake = useMemo(
     () => models.filter((model) => model.makeId === makeId),
@@ -175,6 +187,43 @@ export function CreateClassifiedDialog({
     [modelId, variants],
   );
 
+  // Sugerencia de slug (year-make-model-trim-sufijo) mientras el usuario no
+  // escriba uno propio.
+  useEffect(() => {
+    if (slugTouched) return;
+
+    const makeName = makes.find((make) => make.id === makeId)?.name ?? "";
+    const modelName = models.find((model) => model.id === modelId)?.name ?? "";
+    const variantName =
+      modelVariantId === null
+        ? ""
+        : (variants.find((variant) => variant.id === modelVariantId)?.name ??
+          "");
+
+    if (!makeName || !modelName) return;
+
+    const base = slugify(
+      [String(year), makeName, modelName, variantName].filter(Boolean).join(" "),
+    );
+
+    if (!base) return;
+
+    const suffix = crypto.randomUUID().slice(0, 4);
+    setValue("slug", `${base}-${suffix}`.slice(0, 120), {
+      shouldValidate: false,
+    });
+  }, [
+    makeId,
+    modelId,
+    modelVariantId,
+    year,
+    slugTouched,
+    makes,
+    models,
+    variants,
+    setValue,
+  ]);
+
   const isSubmitting = isActionPending || isTransitionPending;
 
   useEffect(() => {
@@ -183,6 +232,7 @@ export function CreateClassifiedDialog({
     didHandleSuccess.current = true;
     setOpen(false);
     reset(INITIAL_VALUES);
+    setSlugTouched(false);
     setImages([{ key: crypto.randomUUID(), src: "", alt: "" }]);
     router.refresh();
   }, [state.success, reset, router]);
@@ -371,8 +421,13 @@ export function CreateClassifiedDialog({
                 <Input
                   id="classified-slug"
                   placeholder="2019-honda-civic-lx"
-                  {...register("slug")}
+                  {...register("slug", {
+                    onChange: () => setSlugTouched(true),
+                  })}
                 />
+                <p className="text-[11px] text-muted-foreground">
+                  {t("form.slugHint")}
+                </p>
               </Field>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -679,6 +734,10 @@ export function CreateClassifiedDialog({
                 </p>
               )}
 
+              <p className="text-[11px] text-muted-foreground">
+                {t("form.imageHint")}
+              </p>
+
               <div className="flex flex-col gap-2">
                 {images.map((image, index) => (
                   <div
@@ -776,7 +835,11 @@ function OptionSelect({
         onValueChange={(next) => onChange(String(next))}
       >
         <SelectTrigger className="w-full border-input bg-background">
-          <SelectValue />
+          <span className="truncate text-left">
+            {options.find((option) => option.value === value)?.label ??
+              options[0]?.label ??
+              ""}
+          </span>
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (

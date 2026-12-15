@@ -86,10 +86,15 @@ export function ClassifiedRowActions({
             key={value}
             type="button"
             size="xs"
-            variant={value === status ? "secondary" : "ghost"}
-            disabled={isPending || value === status}
+            variant={value === status ? "default" : "outline"}
+            disabled={isPending}
+            aria-current={value === status ? "true" : undefined}
             aria-pressed={value === status}
-            className={cn(value !== status && "text-muted-foreground")}
+            className={cn(
+              value === status
+                ? "font-semibold shadow-sm ring-2 ring-ring/40"
+                : "border-border text-muted-foreground hover:text-foreground",
+            )}
             onClick={() => changeStatus(value)}
           >
             {statusLabel(value)}

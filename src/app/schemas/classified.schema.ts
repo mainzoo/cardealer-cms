@@ -75,7 +75,7 @@ const classifiedImageSchema = z.object({
     .string()
     .trim()
     .max(2048)
-    .refine((value) => /^https?:\/\//i.test(value), {
+    .refine((value) => /^https?:\/\//i.test(value) || /^\/[^\s]*$/.test(value), {
       message: "INVALID_IMAGE_URL",
     }),
   alt: z
@@ -162,6 +162,15 @@ export const classifiedIdSchema = z.object({
   id: z.number().int().positive(),
 });
 
+export const deleteClassifiedsBatchSchema = z.object({
+  ids: z
+    .array(z.number().int().positive())
+    .min(1, { message: "SELECTION_REQUIRED" })
+    .max(100, { message: "INVALID_INPUT" }),
+});
+
+export const batchDeleteStatusValues = ["DRAFT", "LIVE"] as const;
+
 export type CreateClassifiedInput = z.infer<typeof createClassifiedSchema>;
 export type ClassifiedFormValues = z.infer<typeof classifiedFormSchema>;
 export type ClassifiedValidationCode =
@@ -172,4 +181,5 @@ export type ClassifiedValidationCode =
   | "IMAGE_ALT_REQUIRED"
   | "IMAGE_REQUIRED"
   | "IMAGE_LIMIT"
+  | "SELECTION_REQUIRED"
   | "INVALID_INPUT";

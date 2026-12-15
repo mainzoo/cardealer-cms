@@ -6,10 +6,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ClassifiedStatus } from "@prisma/client";
 import { ClassifiedsFilter } from "@/components/admin/classifieds/classifieds-filter";
 import { ClassifiedsPagination } from "@/components/admin/classifieds/classifieds-pagination";
-import { ClassifiedRowActions } from "@/components/admin/classifieds/classified-row-actions";
+import {
+  ClassifiedsTable,
+  type ClassifiedTableRow,
+} from "@/components/admin/classifieds/classifieds-table";
 import { CreateClassifiedDialog } from "@/components/admin/classifieds/create-classified-dialog";
-import { ClassifiedImage } from "@/components/shared/classified-image";
-import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/prisma";
 
 interface ClassifiedsPageProps {
@@ -55,8 +56,6 @@ async function ClassifiedsContent({
   locale: string;
   searchParams: ClassifiedsPageProps["searchParams"];
 }) {
-  const t = await getTranslations("Admin.classifieds");
-
   await connection();
 
   const resolved = await searchParams;
@@ -111,27 +110,31 @@ async function ClassifiedsContent({
     },
   });
 
-  const statusLabels: Record<ClassifiedStatus, string> = {
-    LIVE: t("filters.live"),
-    DRAFT: t("filters.draft"),
-    SOLD: t("filters.sold"),
-  };
-
-  const statusVariant: Record<
-    ClassifiedStatus,
-    "default" | "secondary" | "outline"
-  > = {
-    LIVE: "default",
-    DRAFT: "secondary",
-    SOLD: "outline",
-  };
-
   const priceFormatter = new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
   });
   const numberFormatter = new Intl.NumberFormat(locale);
+
+  const rows: ClassifiedTableRow[] = classifieds.map((classified) => {
+    const image = classified.images[0];
+    const title =
+      classified.title ||
+      `${classified.year} ${classified.make.name} ${classified.model.name}`;
+
+    return {
+      id: classified.id,
+      title,
+      subtitle: `${classified.make.name} · ${classified.model.name} · ${classified.year}`,
+      slug: classified.slug,
+      imageSrc: image?.src ?? null,
+      imageAlt: image?.alt ?? title,
+      status: classified.status,
+      priceLabel: priceFormatter.format(classified.price),
+      viewsLabel: numberFormatter.format(classified.views),
+    };
+  });
 
   return (
     <div className="flex flex-col gap-4">
@@ -145,108 +148,7 @@ async function ClassifiedsContent({
         />
       </div>
 
-      {classifieds.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border bg-muted/40 px-4 py-10 text-center text-sm text-muted-foreground">
-          {t("table.empty")}
-        </p>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full caption-bottom text-sm">
-            <caption className="sr-only">{t("table.caption")}</caption>
-            <thead>
-              <tr className="border-b border-border">
-                <th
-                  scope="col"
-                  className="h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground"
-                >
-                  {t("table.vehicle")}
-                </th>
-                <th
-                  scope="col"
-                  className="h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground"
-                >
-                  {t("table.status")}
-                </th>
-                <th
-                  scope="col"
-                  className="h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground"
-                >
-                  {t("table.price")}
-                </th>
-                <th
-                  scope="col"
-                  className="h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground"
-                >
-                  {t("table.views")}
-                </th>
-                <th
-                  scope="col"
-                  className="h-9 px-3 text-right align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground"
-                >
-                  {t("table.actions")}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {classifieds.map((classified) => {
-                const image = classified.images[0];
-                const title =
-                  classified.title ||
-                  `${classified.year} ${classified.make.name} ${classified.model.name}`;
-
-                return (
-                  <tr
-                    key={classified.id}
-                    className="border-b border-border transition-colors last:border-0 hover:bg-muted/50"
-                  >
-                    <td className="px-3 py-3 align-middle">
-                      <div className="flex items-center gap-3">
-                        <ClassifiedImage
-                          src={image?.src ?? null}
-                          alt={image?.alt ?? title}
-                          width={96}
-                          height={72}
-                          sizes="96px"
-                          className="h-12 w-16 shrink-0 rounded-md object-cover"
-                        />
-                        <div className="flex min-w-0 flex-col gap-0.5">
-                          <span className="truncate font-medium text-foreground">
-                            {title}
-                          </span>
-                          <span className="truncate text-xs text-muted-foreground">
-                            {classified.make.name} · {classified.model.name} ·{" "}
-                            {classified.year}
-                          </span>
-                          <span className="truncate font-mono text-[11px] text-muted-foreground">
-                            {classified.slug}
-                          </span>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-3 py-3 align-middle">
-                      <Badge variant={statusVariant[classified.status]}>
-                        {statusLabels[classified.status]}
-                      </Badge>
-                    </td>
-                    <td className="px-3 py-3 align-middle font-medium tabular-nums text-foreground">
-                      {priceFormatter.format(classified.price)}
-                    </td>
-                    <td className="px-3 py-3 align-middle tabular-nums text-muted-foreground">
-                      {numberFormatter.format(classified.views)}
-                    </td>
-                    <td className="px-3 py-3 align-middle">
-                      <ClassifiedRowActions
-                        id={classified.id}
-                        status={classified.status}
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <ClassifiedsTable rows={rows} />
 
       <ClassifiedsPagination totalPages={totalPages} />
     </div>

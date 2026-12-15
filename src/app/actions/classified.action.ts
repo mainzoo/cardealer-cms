@@ -5,8 +5,10 @@ import { Prisma } from "@prisma/client";
 import { rgbaToThumbHash } from "thumbhash";
 import { auth } from "@/auth";
 import {
+  batchDeleteStatusValues,
   classifiedIdSchema,
   createClassifiedSchema,
+  deleteClassifiedsBatchSchema,
   updateClassifiedStatusSchema,
   type ClassifiedValidationCode,
 } from "@/app/schemas/classified.schema";
@@ -30,6 +32,8 @@ export interface ClassifiedActionState {
   message: ClassifiedActionMessageCode | "";
   /** Errores por campo: nombre del campo → código localizable. */
   errors?: Record<string, string>;
+  /** Solo para borrado en lote: filas realmente eliminadas. */
+  deletedCount?: number;
 }
 
 const THUMBHASH_FALLBACK = Buffer.from(
@@ -318,4 +322,51 @@ export async function deleteClassifiedAction(
   }
 
   return { success: true, message: "SUCCESS" };
+}
+
+/** Borrado en lote restringido a los estados DRAFT y LIVE. */
+export async function deleteClassifiedsBatchAction(
+  formData: FormData,
+): Promise<ClassifiedActionState> {
+  if (!(await isAuthorized())) {
+    return fail("UNAUTHORIZED");
+  }
+
+  let ids: unknown = [];
+
+  try {
+    ids = JSON.parse(readText(formData.get("ids")) || "[]");
+  } catch {
+    return fail("INVALID_INPUT");
+  }
+
+  const parsed = deleteClassifiedsBatchSchema.safeParse({ ids });
+
+  if (!parsed.success) {
+    return fail("INVALID_INPUT");
+  }
+
+  try {
+    const result = await prisma.classified.deleteMany({
+      where: {
+        id: { in: parsed.data.ids },
+        status: { in: [...batchDeleteStatusValues] },
+      },
+    });
+
+    if (result.count === 0) {
+      return fail("INVALID_INPUT");
+    }
+
+    revalidateClassifiedPaths();
+
+    return { success: true, message: "SUCCESS", deletedCount: result.count };
+  } catch (error) {
+    const known = knownMutationError(error);
+
+    if (known) return known;
+
+    console.error("[classifieds] deleteClassifiedsBatchAction failed", error);
+    return fail("ERROR");
+  }
 }
