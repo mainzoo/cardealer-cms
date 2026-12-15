@@ -1,0 +1,175 @@
+import { z } from "zod";
+import type {
+  BodyType,
+  ClassifiedStatus,
+  Color,
+  Drivetrain,
+  FuelType,
+  OdoUnit,
+  Transmission,
+} from "@prisma/client";
+
+export const classifiedStatusValues = [
+  "LIVE",
+  "DRAFT",
+  "SOLD",
+] as const satisfies readonly ClassifiedStatus[];
+
+export const odoUnitValues = [
+  "MILES",
+  "KILOMETERS",
+] as const satisfies readonly OdoUnit[];
+
+export const bodyTypeValues = [
+  "SEDAN",
+  "SUV",
+  "TRUCK",
+  "COUPE",
+  "CONVERTIBLE",
+  "HATCHBACK",
+  "WAGON",
+  "VAN",
+  "MINIVAN",
+] as const satisfies readonly BodyType[];
+
+export const fuelTypeValues = [
+  "GASOLINE",
+  "DIESEL",
+  "ELECTRIC",
+  "HYBRID",
+  "PLUG_IN_HYBRID",
+] as const satisfies readonly FuelType[];
+
+export const transmissionValues = [
+  "AUTOMATIC",
+  "MANUAL",
+] as const satisfies readonly Transmission[];
+
+export const drivetrainValues = [
+  "FWD",
+  "RWD",
+  "AWD",
+  "FOUR_WD",
+] as const satisfies readonly Drivetrain[];
+
+export const colorValues = [
+  "BLACK",
+  "WHITE",
+  "SILVER",
+  "GRAY",
+  "RED",
+  "BLUE",
+  "BROWN",
+  "GREEN",
+  "BEIGE",
+  "GOLD",
+  "YELLOW",
+  "ORANGE",
+  "PURPLE",
+] as const satisfies readonly Color[];
+
+const currentYear = new Date().getFullYear();
+
+const classifiedImageSchema = z.object({
+  src: z
+    .string()
+    .trim()
+    .max(2048)
+    .refine((value) => /^https?:\/\//i.test(value), {
+      message: "INVALID_IMAGE_URL",
+    }),
+  alt: z
+    .string()
+    .trim()
+    .min(1, { message: "IMAGE_ALT_REQUIRED" })
+    .max(160, { message: "INVALID_INPUT" }),
+  isMain: z.boolean(),
+});
+
+/** Campos compartidos entre el alta (servidor) y el formulario (cliente). */
+const classifiedScalarShape = {
+  slug: z
+    .string()
+    .trim()
+    .min(3, { message: "SLUG_REQUIRED" })
+    .max(120, { message: "INVALID_SLUG" })
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, { message: "INVALID_SLUG" }),
+  title: z.string().trim().max(160, { message: "INVALID_INPUT" }),
+  description: z.string().trim().max(5000, { message: "INVALID_INPUT" }),
+  vin: z.string().trim().max(32, { message: "INVALID_INPUT" }),
+  year: z
+    .number()
+    .int()
+    .min(1900, { message: "INVALID_NUMBER" })
+    .max(currentYear + 1, { message: "INVALID_NUMBER" }),
+  odoReading: z
+    .number()
+    .int()
+    .min(0, { message: "INVALID_NUMBER" })
+    .max(2_000_000, { message: "INVALID_NUMBER" }),
+  doors: z
+    .number()
+    .int()
+    .min(1, { message: "INVALID_NUMBER" })
+    .max(6, { message: "INVALID_NUMBER" }),
+  seats: z
+    .number()
+    .int()
+    .min(1, { message: "INVALID_NUMBER" })
+    .max(9, { message: "INVALID_NUMBER" }),
+  price: z
+    .number()
+    .int()
+    .min(0, { message: "INVALID_NUMBER" })
+    .max(100_000_000, { message: "INVALID_NUMBER" }),
+  makeId: z.number().int().positive(),
+  modelId: z.number().int().positive(),
+  modelVariantId: z.number().int().positive().nullable(),
+  locationId: z.number().int().positive().nullable(),
+  status: z.enum(classifiedStatusValues),
+  odoUnit: z.enum(odoUnitValues),
+  bodyType: z.enum(bodyTypeValues),
+  fuelType: z.enum(fuelTypeValues),
+  transmission: z.enum(transmissionValues),
+  drivetrain: z.enum(drivetrainValues),
+  color: z.enum(colorValues),
+} as const;
+
+/** Contrato que valida el Server Action antes de escribir en Prisma. */
+export const createClassifiedSchema = z.object({
+  ...classifiedScalarShape,
+  features: z
+    .array(z.string().trim().min(1).max(80))
+    .max(40, { message: "INVALID_INPUT" }),
+  images: z
+    .array(classifiedImageSchema)
+    .min(1, { message: "IMAGE_REQUIRED" })
+    .max(5, { message: "IMAGE_LIMIT" }),
+});
+
+/** Contrato del formulario: las features llegan como texto separado por comas. */
+export const classifiedFormSchema = z.object({
+  ...classifiedScalarShape,
+  featuresText: z.string().trim().max(600, { message: "INVALID_INPUT" }),
+});
+
+export const updateClassifiedStatusSchema = z.object({
+  id: z.number().int().positive(),
+  status: z.enum(classifiedStatusValues),
+});
+
+export const classifiedIdSchema = z.object({
+  id: z.number().int().positive(),
+});
+
+export type CreateClassifiedInput = z.infer<typeof createClassifiedSchema>;
+export type ClassifiedFormValues = z.infer<typeof classifiedFormSchema>;
+export type ClassifiedValidationCode =
+  | "SLUG_REQUIRED"
+  | "INVALID_SLUG"
+  | "INVALID_NUMBER"
+  | "INVALID_IMAGE_URL"
+  | "IMAGE_ALT_REQUIRED"
+  | "IMAGE_REQUIRED"
+  | "IMAGE_LIMIT"
+  | "INVALID_INPUT";

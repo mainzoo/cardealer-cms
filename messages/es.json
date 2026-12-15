@@ -152,7 +152,93 @@
     },
     "classifieds": {
       "title": "Anuncios",
-      "subtitle": "Gestiona los vehículos publicados, su disponibilidad y estado de publicación."
+      "subtitle": "Gestiona los vehículos publicados, su disponibilidad y estado de publicación.",
+      "actions": {
+        "create": "Nuevo anuncio",
+        "delete": "Eliminar",
+        "confirmDelete": "¿Eliminar este anuncio? Esta acción no se puede deshacer."
+      },
+      "filters": {
+        "label": "Filtrar por estado",
+        "all": "Todos",
+        "live": "Publicado",
+        "draft": "Borrador",
+        "sold": "Vendido"
+      },
+      "table": {
+        "caption": "Lista de anuncios",
+        "vehicle": "Vehículo",
+        "status": "Estado",
+        "price": "Precio",
+        "views": "Visitas",
+        "actions": "Acciones",
+        "empty": "Ningún anuncio coincide con este filtro.",
+        "actionError": "No se pudo completar la acción. Inténtalo de nuevo."
+      },
+      "pagination": {
+        "label": "Paginación de anuncios",
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "pageNumber": "Ir a la página {page}"
+      },
+      "form": {
+        "title": "Crear anuncio",
+        "description": "Añade un vehículo manualmente.",
+        "submit": "Crear anuncio",
+        "submitting": "Creando...",
+        "cancel": "Cancelar",
+        "selectPlaceholder": "Selecciona una opción",
+        "none": "Ninguno",
+        "imageSrc": "URL de la imagen",
+        "imageAlt": "Texto alternativo",
+        "addImage": "Añadir imagen",
+        "removeImage": "Quitar imagen",
+        "sections": {
+          "basic": "Datos básicos",
+          "taxonomy": "Marca y modelo",
+          "specs": "Especificaciones",
+          "images": "Imágenes"
+        },
+        "fields": {
+          "slug": "Slug",
+          "title": "Título",
+          "description": "Descripción",
+          "vin": "VIN",
+          "year": "Año",
+          "odoReading": "Kilometraje",
+          "price": "Precio (USD)",
+          "doors": "Puertas",
+          "seats": "Asientos",
+          "status": "Estado",
+          "odoUnit": "Unidad del odómetro",
+          "bodyType": "Tipo de carrocería",
+          "fuelType": "Combustible",
+          "transmission": "Transmisión",
+          "drivetrain": "Tracción",
+          "color": "Color",
+          "features": "Características",
+          "featuresPlaceholder": "Lista separada por comas",
+          "make": "Marca",
+          "model": "Modelo",
+          "modelVariant": "Versión",
+          "location": "Sucursal"
+        },
+        "errors": {
+          "SLUG_REQUIRED": "Introduce un slug de al menos 3 caracteres.",
+          "INVALID_SLUG": "Usa solo minúsculas, números y guiones.",
+          "INVALID_NUMBER": "Introduce un número válido.",
+          "INVALID_IMAGE_URL": "Introduce una URL de imagen http(s) válida.",
+          "IMAGE_ALT_REQUIRED": "Añade el texto alternativo de la imagen.",
+          "IMAGE_REQUIRED": "Añade al menos una imagen.",
+          "IMAGE_LIMIT": "Puedes añadir hasta 5 imágenes.",
+          "SLUG_TAKEN": "Ese slug ya está en uso.",
+          "VIN_TAKEN": "Ese VIN ya está registrado.",
+          "DUPLICATE": "Ya existe un anuncio con esos valores únicos.",
+          "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+          "INVALID_INPUT": "Revisa los campos marcados e inténtalo de nuevo.",
+          "ERROR": "No pudimos crear el anuncio. Inténtalo de nuevo."
+        }
+      }
     },
     "customers": {
       "title": "Clientes",

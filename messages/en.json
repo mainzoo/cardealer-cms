@@ -152,7 +152,93 @@
     },
     "classifieds": {
       "title": "Classifieds",
-      "subtitle": "Manage vehicle listings, availability and publishing status."
+      "subtitle": "Manage vehicle listings, availability and publishing status.",
+      "actions": {
+        "create": "New classified",
+        "delete": "Delete",
+        "confirmDelete": "Delete this classified? This action cannot be undone."
+      },
+      "filters": {
+        "label": "Filter by status",
+        "all": "All",
+        "live": "Live",
+        "draft": "Draft",
+        "sold": "Sold"
+      },
+      "table": {
+        "caption": "Classifieds list",
+        "vehicle": "Vehicle",
+        "status": "Status",
+        "price": "Price",
+        "views": "Views",
+        "actions": "Actions",
+        "empty": "No classifieds match this filter.",
+        "actionError": "The action could not be completed. Please try again."
+      },
+      "pagination": {
+        "label": "Classifieds pagination",
+        "previous": "Previous",
+        "next": "Next",
+        "pageNumber": "Go to page {page}"
+      },
+      "form": {
+        "title": "Create classified",
+        "description": "Add a vehicle listing manually.",
+        "submit": "Create classified",
+        "submitting": "Creating...",
+        "cancel": "Cancel",
+        "selectPlaceholder": "Select an option",
+        "none": "None",
+        "imageSrc": "Image URL",
+        "imageAlt": "Alt text",
+        "addImage": "Add image",
+        "removeImage": "Remove image",
+        "sections": {
+          "basic": "Basic details",
+          "taxonomy": "Make and model",
+          "specs": "Specifications",
+          "images": "Images"
+        },
+        "fields": {
+          "slug": "Slug",
+          "title": "Title",
+          "description": "Description",
+          "vin": "VIN",
+          "year": "Year",
+          "odoReading": "Odometer",
+          "price": "Price (USD)",
+          "doors": "Doors",
+          "seats": "Seats",
+          "status": "Status",
+          "odoUnit": "Odometer unit",
+          "bodyType": "Body type",
+          "fuelType": "Fuel type",
+          "transmission": "Transmission",
+          "drivetrain": "Drivetrain",
+          "color": "Color",
+          "features": "Features",
+          "featuresPlaceholder": "Comma-separated list of features",
+          "make": "Make",
+          "model": "Model",
+          "modelVariant": "Trim level",
+          "location": "Location"
+        },
+        "errors": {
+          "SLUG_REQUIRED": "Enter a slug of at least 3 characters.",
+          "INVALID_SLUG": "Use lowercase letters, numbers and hyphens only.",
+          "INVALID_NUMBER": "Enter a valid number.",
+          "INVALID_IMAGE_URL": "Enter a valid http(s) image URL.",
+          "IMAGE_ALT_REQUIRED": "Add alt text for the image.",
+          "IMAGE_REQUIRED": "Add at least one image.",
+          "IMAGE_LIMIT": "You can add up to 5 images.",
+          "SLUG_TAKEN": "That slug is already in use.",
+          "VIN_TAKEN": "That VIN is already registered.",
+          "DUPLICATE": "A classified with those unique values already exists.",
+          "UNAUTHORIZED": "Your session is not authorized for this action.",
+          "INVALID_INPUT": "Check the highlighted fields and try again.",
+          "ERROR": "We could not create the classified. Please try again."
+        }
+      }
     },
     "customers": {
       "title": "Customers",
