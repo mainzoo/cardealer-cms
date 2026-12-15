@@ -88,7 +88,24 @@
   "Admin": {
     "dashboard": {
       "title": "Dashboard",
-      "subtitle": "Welcome to the CarDealer CMS admin workspace. Inventory and reservation tools will live here."
+      "subtitle": "Welcome to the CarDealer CMS admin workspace. Inventory and reservation tools will live here.",
+      "metrics": {
+        "comparison": "vs. previous month",
+        "new": "New",
+        "sold": {
+          "title": "Vehicles sold"
+        },
+        "newCustomers": {
+          "title": "New customers"
+        },
+        "purchasedCustomers": {
+          "title": "Customers who purchased"
+        },
+        "activeListings": {
+          "title": "Active inventory",
+          "comparison": "Active listings right now"
+        }
+      }
     },
     "classifieds": {
       "title": "Classifieds",
