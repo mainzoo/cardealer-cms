@@ -152,7 +152,170 @@
     },
     "classifieds": {
       "title": "Classifieds",
-      "subtitle": "Manage vehicle listings, availability and publishing status."
+      "subtitle": "Manage vehicle listings, availability and publishing status.",
+      "actions": {
+        "create": "New classified",
+        "delete": "Delete",
+        "confirmDelete": "Delete this classified? This action cannot be undone.",
+        "soldDeleteBlocked": "Sold classifieds cannot be deleted.",
+        "soldEditBlocked": "Sold classifieds cannot be edited.",
+        "edit": "Edit"
+      },
+      "filters": {
+        "label": "Filter by status",
+        "all": "All",
+        "live": "Live",
+        "draft": "Draft",
+        "sold": "Sold"
+      },
+      "table": {
+        "caption": "Classifieds list",
+        "vehicle": "Vehicle",
+        "status": "Status",
+        "price": "Price",
+        "views": "Views",
+        "actions": "Actions",
+        "empty": "No classifieds match this filter.",
+        "actionError": "The action could not be completed. Please try again.",
+        "selectAll": "Select all eligible classifieds",
+        "selectRow": "Select {title}",
+        "soldNotSelectable": "Sold classifieds cannot be deleted in bulk."
+      },
+      "bulk": {
+        "selected": "{count} selected",
+        "onlyDraftOrLive": "Only draft or live classifieds can be deleted in bulk.",
+        "delete": "Delete selected",
+        "confirmDelete": "Delete {count} classifieds? This action cannot be undone.",
+        "error": "The selected classifieds could not be deleted."
+      },
+      "pagination": {
+        "label": "Classifieds pagination",
+        "previous": "Previous",
+        "next": "Next",
+        "pageNumber": "Go to page {page}"
+      },
+      "form": {
+        "title": "Create classified",
+        "description": "Add a vehicle listing manually.",
+        "submit": "Create classified",
+        "submitting": "Creating...",
+        "save": "Save changes",
+        "saving": "Saving...",
+        "cancel": "Cancel",
+        "selectPlaceholder": "Select an option",
+        "none": "None",
+        "imageSrc": "Image URL",
+        "imageAlt": "Alt text",
+        "imagePreviewEmpty": "Add a URL to preview this image.",
+        "imagePreviewInvalid": "The image could not be loaded.",
+        "mainImage": "Main image",
+        "imageHint": "Use an https:// URL or a local path starting with /.",
+        "slugHint": "Suggested automatically from year, make, model and trim; edit it if you need a different slug.",
+        "addImage": "Add image",
+        "removeImage": "Remove image",
+        "sections": {
+          "basic": "Basic details",
+          "taxonomy": "Make and model",
+          "specs": "Specifications",
+          "images": "Images"
+        },
+        "fields": {
+          "slug": "Slug",
+          "title": "Title",
+          "description": "Description",
+          "vin": "VIN",
+          "vinPlaceholder": "17-character VIN",
+          "year": "Year",
+          "odoReading": "Odometer",
+          "price": "Price (USD)",
+          "doors": "Doors",
+          "seats": "Seats",
+          "status": "Status",
+          "odoUnit": "Odometer unit",
+          "bodyType": "Body type",
+          "fuelType": "Fuel type",
+          "transmission": "Transmission",
+          "drivetrain": "Drivetrain",
+          "color": "Color",
+          "features": "Features",
+          "featuresPlaceholder": "Comma-separated list of features",
+          "make": "Make",
+          "model": "Model",
+          "modelVariant": "Trim level",
+          "location": "Location"
+        },
+        "errors": {
+          "SLUG_REQUIRED": "Enter a slug of at least 3 characters.",
+          "INVALID_SLUG": "Use lowercase letters, numbers and hyphens only.",
+          "INVALID_NUMBER": "Enter a valid number.",
+          "INVALID_IMAGE_URL": "Enter a valid http(s) image URL.",
+          "IMAGE_ALT_REQUIRED": "Add alt text for the image.",
+          "IMAGE_REQUIRED": "Add at least one image.",
+          "IMAGE_LIMIT": "You can add up to 5 images.",
+          "SLUG_TAKEN": "That slug is already in use.",
+          "VIN_TAKEN": "That VIN is already registered.",
+          "DUPLICATE": "A classified with those unique values already exists.",
+          "UNAUTHORIZED": "Your session is not authorized for this action.",
+          "INVALID_INPUT": "Check the highlighted fields and try again.",
+          "NOT_FOUND": "This classified no longer exists.",
+          "SOLD_NOT_EDITABLE": "Sold classifieds cannot be edited. Change the status back to live or draft first.",
+          "ERROR": "We could not create the classified. Please try again."
+        },
+        "vin": {
+          "decode": "Decode VIN",
+          "decoding": "Decoding...",
+          "applied": "Applied {count} decoded values.",
+          "empty": "NHTSA did not return usable data for this VIN.",
+          "conflicts": "Some decoded values differ from the form:",
+          "conflictItem": "{field}: {current} → {decoded}",
+          "apply": "Apply decoded values",
+          "dismiss": "Dismiss",
+          "badge": "VIN",
+          "autofilled": "Autocompleted from VIN",
+          "unknownField": "Field",
+          "warnings": {
+            "INCOMPLETE_DATA": "NHTSA reports incomplete data for this VIN."
+          },
+          "errors": {
+            "INVALID_VIN": "Enter a valid 17-character VIN (letters I, O and Q are not allowed).",
+            "DECODE_FAILED": "The VIN service is unavailable right now. Try again or continue manually."
+          },
+          "fields": {
+            "year": "Year",
+            "make": "Make",
+            "model": "Model",
+            "trim": "Trim level",
+            "bodyType": "Body type",
+            "doors": "Doors",
+            "seats": "Seats",
+            "fuelType": "Fuel type",
+            "transmission": "Transmission",
+            "drivetrain": "Drivetrain",
+            "title": "Title"
+          },
+          "suggest": {
+            "doors": "{count} doors",
+            "cylinders": "{count} cylinders",
+            "displacement": "{liters} L",
+            "horsepower": "{hp} hp",
+            "plant": "Built in {city}, {country}",
+            "safety": {
+              "ABS": "ABS",
+              "ESC": "Electronic stability control",
+              "AIRBAGS": "Airbags",
+              "SEAT_BELTS": "Seat belts"
+            }
+          }
+        }
+      },
+      "edit": {
+        "title": "Edit classified",
+        "subtitle": "Update the listing details, status and image gallery.",
+        "description": "Changes are published according to the selected status.",
+        "backToList": "Back to classifieds",
+        "soldTitle": "This classified is sold",
+        "soldDescription": "Sold classifieds are kept as history and cannot be edited. Change its status back to live or draft from the list to edit it again."
+      }
     },
     "customers": {
       "title": "Customers",

@@ -1,0 +1,620 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { Prisma } from "@prisma/client";
+import { rgbaToThumbHash } from "thumbhash";
+import { auth } from "@/auth";
+import {
+  batchDeleteStatusValues,
+  classifiedIdSchema,
+  createClassifiedSchema,
+  deleteClassifiedsBatchSchema,
+  updateClassifiedSchema,
+  updateClassifiedStatusSchema,
+  type ClassifiedValidationCode,
+} from "@/app/schemas/classified.schema";
+import { routes } from "@/config/routes";
+import { getPathname } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
+import { prisma } from "@/lib/prisma";
+import { decodeVin, type VinDecodedData } from "@/lib/vin-decoder";
+
+type ClassifiedActionMessageCode =
+  | "SUCCESS"
+  | "UNAUTHORIZED"
+  | "INVALID_INPUT"
+  | "SLUG_TAKEN"
+  | "VIN_TAKEN"
+  | "DUPLICATE"
+  | "NOT_FOUND"
+  | "SOLD_NOT_DELETABLE"
+  | "SOLD_NOT_EDITABLE"
+  | "ERROR";
+
+export interface ClassifiedActionState {
+  success: boolean;
+  message: ClassifiedActionMessageCode | "";
+  /** Errores por campo: nombre del campo → código localizable. */
+  errors?: Record<string, string>;
+  /** Solo para borrado en lote: filas realmente eliminadas. */
+  deletedCount?: number;
+}
+
+const THUMBHASH_FALLBACK = Buffer.from(
+  rgbaToThumbHash(1, 1, new Uint8Array([128, 128, 128, 255])),
+).toString("base64");
+
+const FALLBACK_MESSAGE_CODES = [
+  "SLUG_REQUIRED",
+  "INVALID_SLUG",
+  "INVALID_NUMBER",
+  "INVALID_IMAGE_URL",
+  "IMAGE_ALT_REQUIRED",
+  "IMAGE_REQUIRED",
+  "IMAGE_LIMIT",
+  "INVALID_INPUT",
+] as const satisfies readonly ClassifiedValidationCode[];
+
+async function isAuthorized(): Promise<boolean> {
+  const session = await auth();
+
+  return (
+    typeof session?.user?.id === "string" &&
+    session.user.require2fa === false
+  );
+}
+
+function fail(
+  message: ClassifiedActionMessageCode,
+  errors?: Record<string, string>,
+): ClassifiedActionState {
+  return errors
+    ? { success: false, message, errors }
+    : { success: false, message };
+}
+
+function readText(value: FormDataEntryValue | null): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function readNumber(value: FormDataEntryValue | null): number {
+  if (typeof value !== "string" || value.trim() === "") {
+    return Number.NaN;
+  }
+
+  return Number(value);
+}
+
+function readNullableNumber(value: FormDataEntryValue | null): number | null {
+  if (typeof value !== "string" || value.trim() === "" || value === "none") {
+    return null;
+  }
+
+  return Number(value);
+}
+
+function revalidateClassifiedPaths(slug?: string): void {
+  for (const locale of routing.locales) {
+    revalidatePath(getPathname({ href: routes.admin.classifieds, locale }));
+    revalidatePath(getPathname({ href: routes.inventory, locale }));
+    revalidatePath(getPathname({ href: routes.home, locale }));
+
+    if (slug) {
+      revalidatePath(
+        getPathname({ href: routes.singleClassified(slug), locale }),
+      );
+    }
+  }
+}
+
+function knownMutationError(error: unknown): ClassifiedActionState | null {
+  if (!(error instanceof Prisma.PrismaClientKnownRequestError)) {
+    return null;
+  }
+
+  if (error.code === "P2002") {
+    const target = String(
+      Array.isArray(error.meta?.target)
+        ? error.meta.target.join(",")
+        : (error.meta?.target ?? ""),
+    );
+
+    if (target.includes("vin")) return fail("VIN_TAKEN");
+    if (target.includes("slug")) return fail("SLUG_TAKEN");
+
+    return fail("DUPLICATE");
+  }
+
+  if (error.code === "P2025") {
+    return fail("NOT_FOUND");
+  }
+
+  if (error.code === "P2003") {
+    return fail("INVALID_INPUT");
+  }
+
+  return null;
+}
+
+/** Crea un clasificado con sus imágenes en una sola transacción. */
+export async function createClassifiedAction(
+  _prevState: ClassifiedActionState,
+  formData: FormData,
+): Promise<ClassifiedActionState> {
+  if (!(await isAuthorized())) {
+    return fail("UNAUTHORIZED");
+  }
+
+  let images: unknown = [];
+
+  try {
+    images = JSON.parse(readText(formData.get("images")) || "[]");
+  } catch {
+    return fail("INVALID_INPUT");
+  }
+
+  const raw = {
+    slug: formData.get("slug"),
+    title: formData.get("title"),
+    description: formData.get("description"),
+    vin: formData.get("vin"),
+    year: readNumber(formData.get("year")),
+    odoReading: readNumber(formData.get("odoReading")),
+    doors: readNumber(formData.get("doors")),
+    seats: readNumber(formData.get("seats")),
+    price: readNumber(formData.get("price")),
+    makeId: readNumber(formData.get("makeId")),
+    modelId: readNumber(formData.get("modelId")),
+    modelVariantId: readNullableNumber(formData.get("modelVariantId")),
+    locationId: readNullableNumber(formData.get("locationId")),
+    status: formData.get("status"),
+    odoUnit: formData.get("odoUnit"),
+    bodyType: formData.get("bodyType"),
+    fuelType: formData.get("fuelType"),
+    transmission: formData.get("transmission"),
+    drivetrain: formData.get("drivetrain"),
+    color: formData.get("color"),
+    features: readText(formData.get("features"))
+      .split(/[,\n]/)
+      .map((feature) => feature.trim())
+      .filter(Boolean)
+      .slice(0, 40),
+    images,
+  };
+
+  const parsed = createClassifiedSchema.safeParse(raw);
+
+  if (!parsed.success) {
+    const errors: Record<string, string> = {};
+
+    for (const issue of parsed.error.issues) {
+      const field = issue.path[0];
+
+      if (typeof field === "string" && !(field in errors)) {
+        errors[field] =
+          FALLBACK_MESSAGE_CODES.find((code) => code === issue.message) ??
+          "INVALID_INPUT";
+      }
+    }
+
+    return fail("INVALID_INPUT", errors);
+  }
+
+  const data = parsed.data;
+  const mainIndex = Math.max(
+    data.images.findIndex((image) => image.isMain),
+    0,
+  );
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.classified.create({
+        data: {
+          slug: data.slug,
+          title: data.title || null,
+          description: data.description || null,
+          vin: data.vin || null,
+          year: data.year,
+          odoReading: data.odoReading,
+          doors: data.doors,
+          seats: data.seats,
+          price: data.price,
+          makeId: data.makeId,
+          modelId: data.modelId,
+          modelVariantId: data.modelVariantId,
+          locationId: data.locationId,
+          status: data.status,
+          odoUnit: data.odoUnit,
+          bodyType: data.bodyType,
+          fuelType: data.fuelType,
+          transmission: data.transmission,
+          drivetrain: data.drivetrain,
+          color: data.color,
+          features: data.features,
+          images: {
+            create: data.images.map((image, index) => ({
+              src: image.src,
+              alt: image.alt,
+              thumbhash: THUMBHASH_FALLBACK,
+              isMain: index === mainIndex,
+            })),
+          },
+        },
+      });
+    });
+  } catch (error) {
+    const known = knownMutationError(error);
+
+    if (known) return known;
+
+    console.error("[classifieds] createClassifiedAction failed", error);
+    return fail("ERROR");
+  }
+
+  revalidateClassifiedPaths(data.slug);
+
+  return { success: true, message: "SUCCESS" };
+}
+
+/** Actualiza un clasificado existente y sincroniza su galería. */
+export async function updateClassifiedAction(
+  _prevState: ClassifiedActionState,
+  formData: FormData,
+): Promise<ClassifiedActionState> {
+  if (!(await isAuthorized())) {
+    return fail("UNAUTHORIZED");
+  }
+
+  let images: unknown = [];
+
+  try {
+    images = JSON.parse(readText(formData.get("images")) || "[]");
+  } catch {
+    return fail("INVALID_INPUT");
+  }
+
+  const raw = {
+    id: readNumber(formData.get("id")),
+    slug: formData.get("slug"),
+    title: formData.get("title"),
+    description: formData.get("description"),
+    vin: formData.get("vin"),
+    year: readNumber(formData.get("year")),
+    odoReading: readNumber(formData.get("odoReading")),
+    doors: readNumber(formData.get("doors")),
+    seats: readNumber(formData.get("seats")),
+    price: readNumber(formData.get("price")),
+    makeId: readNumber(formData.get("makeId")),
+    modelId: readNumber(formData.get("modelId")),
+    modelVariantId: readNullableNumber(formData.get("modelVariantId")),
+    locationId: readNullableNumber(formData.get("locationId")),
+    status: formData.get("status"),
+    odoUnit: formData.get("odoUnit"),
+    bodyType: formData.get("bodyType"),
+    fuelType: formData.get("fuelType"),
+    transmission: formData.get("transmission"),
+    drivetrain: formData.get("drivetrain"),
+    color: formData.get("color"),
+    features: readText(formData.get("features"))
+      .split(/[,\n]/)
+      .map((feature) => feature.trim())
+      .filter(Boolean)
+      .slice(0, 40),
+    images,
+  };
+
+  const parsed = updateClassifiedSchema.safeParse(raw);
+
+  if (!parsed.success) {
+    const errors: Record<string, string> = {};
+
+    for (const issue of parsed.error.issues) {
+      const field = issue.path[0];
+
+      if (typeof field === "string" && !(field in errors)) {
+        errors[field] =
+          FALLBACK_MESSAGE_CODES.find((code) => code === issue.message) ??
+          "INVALID_INPUT";
+      }
+    }
+
+    return fail("INVALID_INPUT", errors);
+  }
+
+  const data = parsed.data;
+
+  const existing = await prisma.classified.findUnique({
+    where: { id: data.id },
+    select: { slug: true, status: true, images: { select: { id: true } } },
+  });
+
+  if (!existing) {
+    return fail("NOT_FOUND");
+  }
+
+  // Los vendidos se conservan como historial y no se editan.
+  if (existing.status === "SOLD") {
+    return fail("SOLD_NOT_EDITABLE");
+  }
+
+  const existingImageIds = new Set(existing.images.map((image) => image.id));
+  const providedImageIds = data.images
+    .map((image) => image.id)
+    .filter((id): id is number => id !== null);
+
+  // Cada imagen con ID debe pertenecer al clasificado editado.
+  if (providedImageIds.some((id) => !existingImageIds.has(id))) {
+    return fail("INVALID_INPUT");
+  }
+
+  const mainIndex = Math.max(
+    data.images.findIndex((image) => image.isMain),
+    0,
+  );
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.classified.update({
+        where: { id: data.id },
+        data: {
+          slug: data.slug,
+          title: data.title || null,
+          description: data.description || null,
+          vin: data.vin || null,
+          year: data.year,
+          odoReading: data.odoReading,
+          doors: data.doors,
+          seats: data.seats,
+          price: data.price,
+          makeId: data.makeId,
+          modelId: data.modelId,
+          modelVariantId: data.modelVariantId,
+          locationId: data.locationId,
+          status: data.status,
+          odoUnit: data.odoUnit,
+          bodyType: data.bodyType,
+          fuelType: data.fuelType,
+          transmission: data.transmission,
+          drivetrain: data.drivetrain,
+          color: data.color,
+          features: data.features,
+        },
+      });
+
+      const keptIds = new Set(providedImageIds);
+      const removedIds = existing.images
+        .map((image) => image.id)
+        .filter((id) => !keptIds.has(id));
+
+      if (removedIds.length > 0) {
+        await tx.image.deleteMany({
+          where: { id: { in: removedIds }, classifiedId: data.id },
+        });
+      }
+
+      for (const [index, image] of data.images.entries()) {
+        const payload = {
+          src: image.src,
+          alt: image.alt,
+          isMain: index === mainIndex,
+        };
+
+        if (image.id === null) {
+          await tx.image.create({
+            data: {
+              ...payload,
+              classifiedId: data.id,
+              thumbhash: THUMBHASH_FALLBACK,
+            },
+          });
+        } else {
+          await tx.image.update({
+            where: { id: image.id },
+            data: payload,
+          });
+        }
+      }
+    });
+  } catch (error) {
+    const known = knownMutationError(error);
+
+    if (known) return known;
+
+    console.error("[classifieds] updateClassifiedAction failed", error);
+    return fail("ERROR");
+  }
+
+  revalidateClassifiedPaths(data.slug);
+
+  if (existing.slug !== data.slug) {
+    revalidateClassifiedPaths(existing.slug);
+  }
+
+  return { success: true, message: "SUCCESS" };
+}
+
+/** Cambio rápido de estado desde el listado. */
+export async function updateClassifiedStatusAction(
+  formData: FormData,
+): Promise<ClassifiedActionState> {
+  if (!(await isAuthorized())) {
+    return fail("UNAUTHORIZED");
+  }
+
+  const parsed = updateClassifiedStatusSchema.safeParse({
+    id: readNumber(formData.get("id")),
+    status: formData.get("status"),
+  });
+
+  if (!parsed.success) {
+    return fail("INVALID_INPUT");
+  }
+
+  try {
+    const updated = await prisma.classified.update({
+      where: { id: parsed.data.id },
+      data: { status: parsed.data.status },
+      select: { slug: true },
+    });
+
+    revalidateClassifiedPaths(updated.slug);
+  } catch (error) {
+    const known = knownMutationError(error);
+
+    if (known) return known;
+
+    console.error("[classifieds] updateClassifiedStatusAction failed", error);
+    return fail("ERROR");
+  }
+
+  return { success: true, message: "SUCCESS" };
+}
+
+/** Elimina un clasificado; las imágenes caen por `onDelete: Cascade`. */
+export async function deleteClassifiedAction(
+  formData: FormData,
+): Promise<ClassifiedActionState> {
+  if (!(await isAuthorized())) {
+    return fail("UNAUTHORIZED");
+  }
+
+  const parsed = classifiedIdSchema.safeParse({
+    id: readNumber(formData.get("id")),
+  });
+
+  if (!parsed.success) {
+    return fail("INVALID_INPUT");
+  }
+
+  try {
+    const existing = await prisma.classified.findUnique({
+      where: { id: parsed.data.id },
+      select: { status: true, slug: true },
+    });
+
+    if (!existing) {
+      return fail("NOT_FOUND");
+    }
+
+    // Los clasificados vendidos se conservan como historial: no se borran.
+    if (existing.status === "SOLD") {
+      return fail("SOLD_NOT_DELETABLE");
+    }
+
+    const deleted = await prisma.classified.delete({
+      where: { id: parsed.data.id },
+      select: { slug: true },
+    });
+
+    revalidateClassifiedPaths(deleted.slug);
+  } catch (error) {
+    const known = knownMutationError(error);
+
+    if (known) return known;
+
+    console.error("[classifieds] deleteClassifiedAction failed", error);
+    return fail("ERROR");
+  }
+
+  return { success: true, message: "SUCCESS" };
+}
+
+/** Borrado en lote restringido a los estados DRAFT y LIVE. */
+export async function deleteClassifiedsBatchAction(
+  formData: FormData,
+): Promise<ClassifiedActionState> {
+  if (!(await isAuthorized())) {
+    return fail("UNAUTHORIZED");
+  }
+
+  let ids: unknown = [];
+
+  try {
+    ids = JSON.parse(readText(formData.get("ids")) || "[]");
+  } catch {
+    return fail("INVALID_INPUT");
+  }
+
+  const parsed = deleteClassifiedsBatchSchema.safeParse({ ids });
+
+  if (!parsed.success) {
+    return fail("INVALID_INPUT");
+  }
+
+  try {
+    const result = await prisma.classified.deleteMany({
+      where: {
+        id: { in: parsed.data.ids },
+        status: { in: [...batchDeleteStatusValues] },
+      },
+    });
+
+    if (result.count === 0) {
+      return fail("INVALID_INPUT");
+    }
+
+    revalidateClassifiedPaths();
+
+    return { success: true, message: "SUCCESS", deletedCount: result.count };
+  } catch (error) {
+    const known = knownMutationError(error);
+
+    if (known) return known;
+
+    console.error("[classifieds] deleteClassifiedsBatchAction failed", error);
+    return fail("ERROR");
+  }
+}
+
+export type VinDecodeMessageCode =
+  | "INVALID_VIN"
+  | "DECODE_FAILED"
+  | "UNAUTHORIZED";
+
+export interface VinDecodeActionState {
+  success: boolean;
+  message: VinDecodeMessageCode | "";
+  /** VIN normalizado que se consultó (mayúsculas, sin espacios). */
+  vin: string;
+  data: VinDecodedData | null;
+  warnings: string[];
+}
+
+/**
+ * Decodifica un VIN con NHTSA vPIC como asistencia. No lanza excepciones y no
+ * modifica datos: devuelve valores normalizados o un código localizable.
+ */
+export async function decodeVinAction(
+  vin: string,
+): Promise<VinDecodeActionState> {
+  if (!(await isAuthorized())) {
+    return {
+      success: false,
+      message: "UNAUTHORIZED",
+      vin: vin.trim().toUpperCase(),
+      data: null,
+      warnings: [],
+    };
+  }
+
+  const result = await decodeVin(vin);
+
+  if (!result.success) {
+    return {
+      success: false,
+      message:
+        result.error === "INVALID_VIN" ? "INVALID_VIN" : "DECODE_FAILED",
+      vin: result.vin,
+      data: null,
+      warnings: result.warnings,
+    };
+  }
+
+  return {
+    success: true,
+    message: "",
+    vin: result.vin,
+    data: result.data,
+    warnings: result.warnings,
+  };
+}

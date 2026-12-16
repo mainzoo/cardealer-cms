@@ -10,6 +10,7 @@ export const routes = {
   admin: {
     dashboard: "/admin/dashboard",
     classifieds: "/admin/classifieds",
+    editClassified: (id: number | string) => `/admin/classifieds/edit/${id}`,
     customers: "/admin/customers",
     settings: "/admin/settings",
   },

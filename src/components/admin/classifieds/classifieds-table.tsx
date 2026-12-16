@@ -1,0 +1,272 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import type { ClassifiedStatus } from "@prisma/client";
+import { LoaderCircle, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { deleteClassifiedsBatchAction } from "@/app/actions/classified.action";
+import { ClassifiedRowActions } from "@/components/admin/classifieds/classified-row-actions";
+import { ClassifiedImage } from "@/components/shared/classified-image";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useRouter } from "@/i18n/navigation";
+
+export interface ClassifiedTableRow {
+  id: number;
+  title: string;
+  subtitle: string;
+  slug: string;
+  imageSrc: string | null;
+  imageAlt: string;
+  status: ClassifiedStatus;
+  priceLabel: string;
+  viewsLabel: string;
+}
+
+interface ClassifiedsTableProps {
+  rows: ClassifiedTableRow[];
+}
+
+const DELETABLE_STATUSES: readonly ClassifiedStatus[] = ["DRAFT", "LIVE"];
+
+const statusVariant: Record<
+  ClassifiedStatus,
+  "default" | "secondary" | "outline"
+> = {
+  LIVE: "default",
+  DRAFT: "secondary",
+  SOLD: "outline",
+};
+
+function isExternalSrc(src: string | null): boolean {
+  return typeof src === "string" && /^https?:\/\//i.test(src);
+}
+
+export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
+  const t = useTranslations("Admin.classifieds");
+  const router = useRouter();
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [hasError, setHasError] = useState(false);
+  const [isPending, startTransition] = useTransition();
+
+  const eligibleRows = rows.filter((row) =>
+    DELETABLE_STATUSES.includes(row.status),
+  );
+  const allEligibleSelected =
+    eligibleRows.length > 0 &&
+    eligibleRows.every((row) => selectedIds.includes(row.id));
+
+  const statusLabels: Record<ClassifiedStatus, string> = {
+    LIVE: t("filters.live"),
+    DRAFT: t("filters.draft"),
+    SOLD: t("filters.sold"),
+  };
+
+  const toggleRow = (id: number) => {
+    setHasError(false);
+    setSelectedIds((current) =>
+      current.includes(id)
+        ? current.filter((value) => value !== id)
+        : [...current, id],
+    );
+  };
+
+  const toggleAll = () => {
+    setHasError(false);
+    setSelectedIds(
+      allEligibleSelected ? [] : eligibleRows.map((row) => row.id),
+    );
+  };
+
+  const removeSelected = () => {
+    if (selectedIds.length === 0) return;
+    if (!window.confirm(t("bulk.confirmDelete", { count: selectedIds.length })))
+      return;
+
+    setHasError(false);
+    const formData = new FormData();
+    formData.append("ids", JSON.stringify(selectedIds));
+
+    startTransition(async () => {
+      const result = await deleteClassifiedsBatchAction(formData);
+
+      if (!result.success) {
+        setHasError(true);
+        return;
+      }
+
+      setSelectedIds([]);
+      router.refresh();
+    });
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      {selectedIds.length > 0 && (
+        <div className="flex flex-col gap-2 rounded-xl border border-border bg-muted/50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-foreground">
+              {t("bulk.selected", { count: selectedIds.length })}
+            </span>
+            <span className="text-[11px] text-muted-foreground">
+              {t("bulk.onlyDraftOrLive")}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {hasError && (
+              <p role="alert" className="text-xs text-destructive">
+                {t("bulk.error")}
+              </p>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              variant="destructive"
+              disabled={isPending}
+              onClick={removeSelected}
+              className="gap-1.5"
+            >
+              {isPending ? (
+                <LoaderCircle
+                  className="size-4 animate-spin"
+                  aria-hidden="true"
+                />
+              ) : (
+                <Trash2 className="size-4" aria-hidden="true" />
+              )}
+              {t("bulk.delete")}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <table className="w-full caption-bottom text-sm">
+          <caption className="sr-only">{t("table.caption")}</caption>
+          <thead>
+            <tr className="border-b border-border">
+              <th scope="col" className="h-9 w-10 px-3 text-left align-middle">
+                <input
+                  type="checkbox"
+                  checked={allEligibleSelected}
+                  onChange={toggleAll}
+                  disabled={eligibleRows.length === 0 || isPending}
+                  aria-label={t("table.selectAll")}
+                  className="size-4 rounded border-border accent-primary disabled:opacity-40"
+                />
+              </th>
+              <th
+                scope="col"
+                className="h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground"
+              >
+                {t("table.vehicle")}
+              </th>
+              <th
+                scope="col"
+                className="h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground"
+              >
+                {t("table.status")}
+              </th>
+              <th
+                scope="col"
+                className="h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground"
+              >
+                {t("table.price")}
+              </th>
+              <th
+                scope="col"
+                className="h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground"
+              >
+                {t("table.views")}
+              </th>
+              <th
+                scope="col"
+                className="h-9 px-3 text-right align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground"
+              >
+                {t("table.actions")}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={6}
+                  className="px-3 py-10 text-center text-sm text-muted-foreground"
+                >
+                  {t("table.empty")}
+                </td>
+              </tr>
+            ) : (
+              rows.map((row) => {
+                const canDelete = DELETABLE_STATUSES.includes(row.status);
+                const isSelected = selectedIds.includes(row.id);
+
+                return (
+                  <tr
+                    key={row.id}
+                    className={`border-b border-border transition-colors last:border-0 hover:bg-muted/50 ${
+                      isSelected ? "bg-muted/40" : ""
+                    }`}
+                  >
+                    <td className="px-3 py-3 align-middle">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        disabled={!canDelete || isPending}
+                        onChange={() => toggleRow(row.id)}
+                        aria-label={t("table.selectRow", { title: row.title })}
+                        title={
+                          canDelete ? undefined : t("table.soldNotSelectable")
+                        }
+                        className="size-4 rounded border-border accent-primary disabled:opacity-40"
+                      />
+                    </td>
+                    <td className="px-3 py-3 align-middle">
+                      <div className="flex items-center gap-3">
+                        <ClassifiedImage
+                          src={row.imageSrc}
+                          alt={row.imageAlt}
+                          width={96}
+                          height={72}
+                          sizes="96px"
+                          unoptimized={isExternalSrc(row.imageSrc)}
+                          className="h-12 w-16 shrink-0 rounded-md object-cover"
+                        />
+                        <div className="flex min-w-0 flex-col gap-0.5">
+                          <span className="truncate font-medium text-foreground">
+                            {row.title}
+                          </span>
+                          <span className="truncate text-xs text-muted-foreground">
+                            {row.subtitle}
+                          </span>
+                          <span className="truncate font-mono text-[11px] text-muted-foreground">
+                            {row.slug}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-3 py-3 align-middle">
+                      <Badge variant={statusVariant[row.status]}>
+                        {statusLabels[row.status]}
+                      </Badge>
+                    </td>
+                    <td className="px-3 py-3 align-middle font-medium tabular-nums text-foreground">
+                      {row.priceLabel}
+                    </td>
+                    <td className="px-3 py-3 align-middle tabular-nums text-muted-foreground">
+                      {row.viewsLabel}
+                    </td>
+                    <td className="px-3 py-3 align-middle">
+                      <ClassifiedRowActions id={row.id} status={row.status} />
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
