@@ -85,7 +85,7 @@ export function CreateClassifiedDialog({
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side="right"
-          className="w-full overflow-y-auto bg-card text-card-foreground sm:max-w-xl lg:max-w-[43.2rem]"
+          className="w-full overflow-y-auto bg-card text-card-foreground sm:max-w-xl md:max-w-2xl"
         >
           <SheetHeader>
             <SheetTitle>{t("form.title")}</SheetTitle>

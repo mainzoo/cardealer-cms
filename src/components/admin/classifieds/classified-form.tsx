@@ -808,7 +808,7 @@ export function ClassifiedForm({
                 />
               </div>
 
-              <div className="flex flex-1 flex-col gap-2">
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <Input
                   value={image.src}
                   onChange={(event) =>
