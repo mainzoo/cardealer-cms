@@ -158,6 +158,7 @@
         "delete": "Eliminar",
         "confirmDelete": "¿Eliminar este anuncio? Esta acción no se puede deshacer.",
         "soldDeleteBlocked": "Los anuncios vendidos no se pueden eliminar.",
+        "soldEditBlocked": "Los anuncios vendidos no se pueden editar.",
         "edit": "Editar"
       },
       "filters": {
@@ -253,6 +254,7 @@
           "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
           "INVALID_INPUT": "Revisa los campos marcados e inténtalo de nuevo.",
           "NOT_FOUND": "Este anuncio ya no existe.",
+          "SOLD_NOT_EDITABLE": "Los anuncios vendidos no se pueden editar. Cambia el estado a publicado o borrador primero.",
           "ERROR": "No pudimos crear el anuncio. Inténtalo de nuevo."
         }
       },
@@ -260,7 +262,9 @@
         "title": "Editar anuncio",
         "subtitle": "Actualiza los datos del vehículo, el estado y la galería de imágenes.",
         "description": "Los cambios se publican según el estado seleccionado.",
-        "backToList": "Volver a los anuncios"
+        "backToList": "Volver a los anuncios",
+        "soldTitle": "Este anuncio está vendido",
+        "soldDescription": "Los anuncios vendidos se conservan como historial y no se pueden editar. Cambia su estado a publicado o borrador desde la lista para editarlo de nuevo."
       }
     },
     "customers": {

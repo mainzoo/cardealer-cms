@@ -107,6 +107,25 @@ async function EditClassifiedContent({ id: rawId }: { id: string }) {
     notFound();
   }
 
+  if (classified.status === "SOLD") {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("edit.soldTitle")}</CardTitle>
+          <CardDescription>{t("edit.soldDescription")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link
+            href={routes.admin.classifieds}
+            className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            {t("edit.backToList")}
+          </Link>
+        </CardContent>
+      </Card>
+    );
+  }
+
   const initialValues: ClassifiedFormValues = {
     slug: classified.slug,
     title: classified.title ?? "",

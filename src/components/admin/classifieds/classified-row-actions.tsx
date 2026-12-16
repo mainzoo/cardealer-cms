@@ -110,18 +110,32 @@ export function ClassifiedRowActions({
           </Button>
         ))}
 
-        <Button
-          type="button"
-          size="icon-xs"
-          variant="ghost"
-          className="text-muted-foreground hover:text-foreground"
-          aria-label={t("actions.edit")}
-          title={t("actions.edit")}
-          nativeButton={false}
-          render={<Link href={routes.admin.editClassified(id)} />}
-        >
-          <Pencil className="size-3.5" aria-hidden="true" />
-        </Button>
+        {isSold ? (
+          <Button
+            type="button"
+            size="icon-xs"
+            variant="ghost"
+            disabled
+            className="text-muted-foreground"
+            aria-label={t("actions.soldEditBlocked")}
+            title={t("actions.soldEditBlocked")}
+          >
+            <Pencil className="size-3.5" aria-hidden="true" />
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            size="icon-xs"
+            variant="ghost"
+            className="text-muted-foreground hover:text-foreground"
+            aria-label={t("actions.edit")}
+            title={t("actions.edit")}
+            nativeButton={false}
+            render={<Link href={routes.admin.editClassified(id)} />}
+          >
+            <Pencil className="size-3.5" aria-hidden="true" />
+          </Button>
+        )}
 
         <Button
           type="button"

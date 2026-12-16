@@ -158,6 +158,7 @@
         "delete": "Delete",
         "confirmDelete": "Delete this classified? This action cannot be undone.",
         "soldDeleteBlocked": "Sold classifieds cannot be deleted.",
+        "soldEditBlocked": "Sold classifieds cannot be edited.",
         "edit": "Edit"
       },
       "filters": {
@@ -253,6 +254,7 @@
           "UNAUTHORIZED": "Your session is not authorized for this action.",
           "INVALID_INPUT": "Check the highlighted fields and try again.",
           "NOT_FOUND": "This classified no longer exists.",
+          "SOLD_NOT_EDITABLE": "Sold classifieds cannot be edited. Change the status back to live or draft first.",
           "ERROR": "We could not create the classified. Please try again."
         }
       },
@@ -260,7 +262,9 @@
         "title": "Edit classified",
         "subtitle": "Update the listing details, status and image gallery.",
         "description": "Changes are published according to the selected status.",
-        "backToList": "Back to classifieds"
+        "backToList": "Back to classifieds",
+        "soldTitle": "This classified is sold",
+        "soldDescription": "Sold classifieds are kept as history and cannot be edited. Change its status back to live or draft from the list to edit it again."
       }
     },
     "customers": {

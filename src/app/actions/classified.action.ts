@@ -27,6 +27,7 @@ type ClassifiedActionMessageCode =
   | "DUPLICATE"
   | "NOT_FOUND"
   | "SOLD_NOT_DELETABLE"
+  | "SOLD_NOT_EDITABLE"
   | "ERROR";
 
 export interface ClassifiedActionState {
@@ -323,11 +324,16 @@ export async function updateClassifiedAction(
 
   const existing = await prisma.classified.findUnique({
     where: { id: data.id },
-    select: { slug: true, images: { select: { id: true } } },
+    select: { slug: true, status: true, images: { select: { id: true } } },
   });
 
   if (!existing) {
     return fail("NOT_FOUND");
+  }
+
+  // Los vendidos se conservan como historial y no se editan.
+  if (existing.status === "SOLD") {
+    return fail("SOLD_NOT_EDITABLE");
   }
 
   const existingImageIds = new Set(existing.images.map((image) => image.id));
