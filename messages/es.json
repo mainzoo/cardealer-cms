@@ -157,7 +157,8 @@
         "create": "Nuevo anuncio",
         "delete": "Eliminar",
         "confirmDelete": "¿Eliminar este anuncio? Esta acción no se puede deshacer.",
-        "soldDeleteBlocked": "Los anuncios vendidos no se pueden eliminar."
+        "soldDeleteBlocked": "Los anuncios vendidos no se pueden eliminar.",
+        "edit": "Editar"
       },
       "filters": {
         "label": "Filtrar por estado",
@@ -197,6 +198,8 @@
         "description": "Añade un vehículo manualmente.",
         "submit": "Crear anuncio",
         "submitting": "Creando...",
+        "save": "Guardar cambios",
+        "saving": "Guardando...",
         "cancel": "Cancelar",
         "selectPlaceholder": "Selecciona una opción",
         "none": "Ninguno",
@@ -249,8 +252,15 @@
           "DUPLICATE": "Ya existe un anuncio con esos valores únicos.",
           "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
           "INVALID_INPUT": "Revisa los campos marcados e inténtalo de nuevo.",
+          "NOT_FOUND": "Este anuncio ya no existe.",
           "ERROR": "No pudimos crear el anuncio. Inténtalo de nuevo."
         }
+      },
+      "edit": {
+        "title": "Editar anuncio",
+        "subtitle": "Actualiza los datos del vehículo, el estado y la galería de imágenes.",
+        "description": "Los cambios se publican según el estado seleccionado.",
+        "backToList": "Volver a los anuncios"
       }
     },
     "customers": {

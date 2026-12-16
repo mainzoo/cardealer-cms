@@ -157,7 +157,8 @@
         "create": "New classified",
         "delete": "Delete",
         "confirmDelete": "Delete this classified? This action cannot be undone.",
-        "soldDeleteBlocked": "Sold classifieds cannot be deleted."
+        "soldDeleteBlocked": "Sold classifieds cannot be deleted.",
+        "edit": "Edit"
       },
       "filters": {
         "label": "Filter by status",
@@ -197,6 +198,8 @@
         "description": "Add a vehicle listing manually.",
         "submit": "Create classified",
         "submitting": "Creating...",
+        "save": "Save changes",
+        "saving": "Saving...",
         "cancel": "Cancel",
         "selectPlaceholder": "Select an option",
         "none": "None",
@@ -249,8 +252,15 @@
           "DUPLICATE": "A classified with those unique values already exists.",
           "UNAUTHORIZED": "Your session is not authorized for this action.",
           "INVALID_INPUT": "Check the highlighted fields and try again.",
+          "NOT_FOUND": "This classified no longer exists.",
           "ERROR": "We could not create the classified. Please try again."
         }
+      },
+      "edit": {
+        "title": "Edit classified",
+        "subtitle": "Update the listing details, status and image gallery.",
+        "description": "Changes are published according to the selected status.",
+        "backToList": "Back to classifieds"
       }
     },
     "customers": {

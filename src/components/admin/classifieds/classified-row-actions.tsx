@@ -2,14 +2,15 @@
 
 import { useState, useTransition } from "react";
 import type { ClassifiedStatus } from "@prisma/client";
-import { LoaderCircle, Trash2 } from "lucide-react";
+import { LoaderCircle, Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   deleteClassifiedAction,
   updateClassifiedStatusAction,
 } from "@/app/actions/classified.action";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "@/i18n/navigation";
+import { routes } from "@/config/routes";
+import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 const STATUS_OPTIONS = ["LIVE", "DRAFT", "SOLD"] as const;
@@ -108,6 +109,19 @@ export function ClassifiedRowActions({
             {statusLabel(value)}
           </Button>
         ))}
+
+        <Button
+          type="button"
+          size="icon-xs"
+          variant="ghost"
+          className="text-muted-foreground hover:text-foreground"
+          aria-label={t("actions.edit")}
+          title={t("actions.edit")}
+          nativeButton={false}
+          render={<Link href={routes.admin.editClassified(id)} />}
+        >
+          <Pencil className="size-3.5" aria-hidden="true" />
+        </Button>
 
         <Button
           type="button"

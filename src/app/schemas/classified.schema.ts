@@ -171,6 +171,39 @@ export const deleteClassifiedsBatchSchema = z.object({
 
 export const batchDeleteStatusValues = ["DRAFT", "LIVE"] as const;
 
+/** Imagen enviada al actualizar: `id` null indica imagen nueva. */
+export const classifiedImageUpdateSchema = z.object({
+  id: z.number().int().positive().nullable(),
+  src: z
+    .string()
+    .trim()
+    .max(2048)
+    .refine((value) => /^https?:\/\//i.test(value) || /^\/[^\s]*$/.test(value), {
+      message: "INVALID_IMAGE_URL",
+    }),
+  alt: z
+    .string()
+    .trim()
+    .min(1, { message: "IMAGE_ALT_REQUIRED" })
+    .max(160, { message: "INVALID_INPUT" }),
+  isMain: z.boolean(),
+});
+
+/** Contrato del Server Action de edición. */
+export const updateClassifiedSchema = z.object({
+  id: z.number().int().positive(),
+  ...classifiedScalarShape,
+  features: z
+    .array(z.string().trim().min(1).max(80))
+    .max(40, { message: "INVALID_INPUT" }),
+  images: z
+    .array(classifiedImageUpdateSchema)
+    .min(1, { message: "IMAGE_REQUIRED" })
+    .max(5, { message: "IMAGE_LIMIT" }),
+});
+
+export type UpdateClassifiedInput = z.infer<typeof updateClassifiedSchema>;
+
 export type CreateClassifiedInput = z.infer<typeof createClassifiedSchema>;
 export type ClassifiedFormValues = z.infer<typeof classifiedFormSchema>;
 export type ClassifiedValidationCode =
