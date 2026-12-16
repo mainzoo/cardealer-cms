@@ -9,10 +9,17 @@ import {
   useTransition,
   type ReactNode,
 } from "react";
+import Image from "next/image";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale, useTranslations } from "next-intl";
-import { LoaderCircle, Plus, Save, Trash2 } from "lucide-react";
+import {
+  Image as ImageIcon,
+  LoaderCircle,
+  Plus,
+  Save,
+  Trash2,
+} from "lucide-react";
 import type { ClassifiedActionState } from "@/app/actions/classified.action";
 import {
   bodyTypeValues,
@@ -60,6 +67,7 @@ interface ImageRow {
   id: number | null;
   src: string;
   alt: string;
+  isMain: boolean;
 }
 
 interface ClassifiedFormProps {
@@ -156,13 +164,14 @@ export function ClassifiedForm({
   const router = useRouter();
   const [images, setImages] = useState<ImageRow[]>(() =>
     initialImages.length > 0
-      ? initialImages.map((image) => ({
+      ? initialImages.map((image, index) => ({
           key: crypto.randomUUID(),
           id: image.id,
           src: image.src,
           alt: image.alt,
+          isMain: index === 0,
         }))
-      : [{ key: "initial", id: null, src: "", alt: "" }],
+      : [{ key: "initial", id: null, src: "", alt: "", isMain: true }],
   );
   const didHandleSuccess = useRef(false);
   const [isTransitionPending, startTransition] = useTransition();
@@ -316,7 +325,13 @@ export function ClassifiedForm({
         ? current
         : [
             ...current,
-            { key: crypto.randomUUID(), id: null, src: "", alt: "" },
+            {
+              key: crypto.randomUUID(),
+              id: null,
+              src: "",
+              alt: "",
+              isMain: current.length === 0,
+            },
           ],
     );
   };
@@ -332,12 +347,28 @@ export function ClassifiedForm({
     );
   };
 
-  const removeImage = (index: number) => {
+  const setMainImage = (index: number) => {
     setImages((current) =>
-      current.length <= 1
-        ? current
-        : current.filter((_, position) => position !== index),
+      current.map((image, position) => ({
+        ...image,
+        isMain: position === index,
+      })),
     );
+  };
+
+  const removeImage = (index: number) => {
+    setImages((current) => {
+      if (current.length <= 1) return current;
+
+      const next = current.filter((_, position) => position !== index);
+
+      // Garantiza exactamente una imagen principal tras el borrado.
+      if (!next.some((image) => image.isMain) && next[0]) {
+        next[0] = { ...next[0], isMain: true };
+      }
+
+      return next;
+    });
   };
 
   const onSubmit = (values: ClassifiedFormValues) => {
@@ -374,19 +405,23 @@ export function ClassifiedForm({
     formData.append("drivetrain", values.drivetrain);
     formData.append("color", values.color);
     formData.append("features", values.featuresText);
+    const filledImages = images.filter(
+      (image) => image.src.trim() !== "" || image.alt.trim() !== "",
+    );
+    const mainIndex = Math.max(
+      filledImages.findIndex((image) => image.isMain),
+      0,
+    );
+
     formData.append(
       "images",
       JSON.stringify(
-        images
-          .filter(
-            (image) => image.src.trim() !== "" || image.alt.trim() !== "",
-          )
-          .map((image, index) => ({
-            id: image.id,
-            src: image.src.trim(),
-            alt: image.alt.trim(),
-            isMain: index === 0,
-          })),
+        filledImages.map((image, index) => ({
+          id: image.id,
+          src: image.src.trim(),
+          alt: image.alt.trim(),
+          isMain: index === mainIndex,
+        })),
       ),
     );
 
@@ -762,34 +797,61 @@ export function ClassifiedForm({
           {images.map((image, index) => (
             <div
               key={image.key}
-              className="grid grid-cols-1 gap-2 rounded-lg border border-border bg-background/60 p-3 sm:grid-cols-[1fr_1fr_auto]"
+              className="flex flex-col gap-3 rounded-lg border border-border bg-background/60 p-3 sm:flex-row"
             >
-              <Input
-                value={image.src}
-                onChange={(event) =>
-                  updateImage(index, { src: event.target.value })
-                }
-                placeholder={t("form.imageSrc")}
-                aria-label={`${t("form.imageSrc")} ${index + 1}`}
-              />
-              <Input
-                value={image.alt}
-                onChange={(event) =>
-                  updateImage(index, { alt: event.target.value })
-                }
-                placeholder={t("form.imageAlt")}
-                aria-label={`${t("form.imageAlt")} ${index + 1}`}
-              />
-              <Button
-                type="button"
-                size="icon-sm"
-                variant="ghost"
-                disabled={images.length <= 1}
-                onClick={() => removeImage(index)}
-                aria-label={t("form.removeImage")}
-              >
-                <Trash2 className="size-4" aria-hidden="true" />
-              </Button>
+              <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-md border border-border bg-muted/40 sm:w-40">
+                <ImagePreview
+                  src={image.src}
+                  alt={image.alt.trim()}
+                  emptyLabel={t("form.imagePreviewEmpty")}
+                  invalidLabel={t("form.imagePreviewInvalid")}
+                />
+              </div>
+
+              <div className="flex flex-1 flex-col gap-2">
+                <Input
+                  value={image.src}
+                  onChange={(event) =>
+                    updateImage(index, { src: event.target.value })
+                  }
+                  placeholder={t("form.imageSrc")}
+                  aria-label={`${t("form.imageSrc")} ${index + 1}`}
+                />
+                <Input
+                  value={image.alt}
+                  onChange={(event) =>
+                    updateImage(index, { alt: event.target.value })
+                  }
+                  placeholder={t("form.imageAlt")}
+                  aria-label={`${t("form.imageAlt")} ${index + 1}`}
+                />
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
+                    <input
+                      type="radio"
+                      name="classified-main-image"
+                      checked={image.isMain}
+                      onChange={() => setMainImage(index)}
+                      aria-label={`${t("form.mainImage")} ${index + 1}`}
+                      className="size-4 accent-primary"
+                    />
+                    {t("form.mainImage")}
+                  </label>
+
+                  <Button
+                    type="button"
+                    size="icon-sm"
+                    variant="ghost"
+                    disabled={images.length <= 1}
+                    onClick={() => removeImage(index)}
+                    aria-label={t("form.removeImage")}
+                    title={t("form.removeImage")}
+                  >
+                    <Trash2 className="size-4" aria-hidden="true" />
+                  </Button>
+                </div>
+              </div>
             </div>
           ))}
         </div>
@@ -871,3 +933,44 @@ function OptionSelect({
     </div>
   );
 }
+
+function ImagePreview({
+  src,
+  alt,
+  emptyLabel,
+  invalidLabel,
+}: {
+  src: string;
+  alt: string;
+  emptyLabel: string;
+  invalidLabel: string;
+}) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const value = src.trim();
+  const isSupported = /^https?:\/\//i.test(value) || /^\/[^\s]*$/.test(value);
+  const showFallback = !isSupported || failedSrc === value;
+
+  if (showFallback) {
+    return (
+      <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-2 text-center text-muted-foreground">
+        <ImageIcon className="size-6" aria-hidden="true" />
+        <span className="text-[10px] leading-tight">
+          {isSupported ? invalidLabel : emptyLabel}
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={value}
+      alt={alt}
+      fill
+      sizes="160px"
+      unoptimized={/^https?:\/\//i.test(value)}
+      className="object-cover"
+      onError={() => setFailedSrc(value)}
+    />
+  );
+}
+
