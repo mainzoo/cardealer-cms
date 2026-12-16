@@ -30,9 +30,20 @@ export interface VinDecodedData {
   trimName: string | null;
   bodyType: BodyType | null;
   doors: number | null;
+  seats: number | null;
   fuelType: FuelType | null;
   transmission: Transmission | null;
   drivetrain: Drivetrain | null;
+  engineCylinders: number | null;
+  displacementLiters: number | null;
+  engineHorsepower: number | null;
+  engineModel: string | null;
+  manufacturer: string | null;
+  vehicleType: string | null;
+  plantCity: string | null;
+  plantCountry: string | null;
+  /** Códigos de seguridad detectados por vPIC. */
+  safety: string[];
 }
 
 export interface VinDecodeResult {
@@ -52,9 +63,19 @@ const EMPTY_DATA: VinDecodedData = {
   trimName: null,
   bodyType: null,
   doors: null,
+  seats: null,
   fuelType: null,
   transmission: null,
   drivetrain: null,
+  engineCylinders: null,
+  displacementLiters: null,
+  engineHorsepower: null,
+  engineModel: null,
+  manufacturer: null,
+  vehicleType: null,
+  plantCity: null,
+  plantCountry: null,
+  safety: [],
 };
 
 function text(value: unknown): string | null {
@@ -209,6 +230,64 @@ function parseDoors(value: unknown): number | null {
   return Number.isInteger(parsed) && parsed >= 1 && parsed <= 6 ? parsed : null;
 }
 
+function parseIntInRange(
+  value: unknown,
+  min: number,
+  max: number,
+): number | null {
+  if (typeof value !== "string" || value.trim() === "") return null;
+
+  const parsed = Number(value);
+
+  return Number.isInteger(parsed) && parsed >= min && parsed <= max
+    ? parsed
+    : null;
+}
+
+function parseFloatInRange(
+  value: unknown,
+  min: number,
+  max: number,
+): number | null {
+  if (typeof value !== "string" || value.trim() === "") return null;
+
+  const parsed = Number(value);
+
+  if (!Number.isFinite(parsed) || parsed < min || parsed > max) {
+    return null;
+  }
+
+  return Math.round(parsed * 100) / 100;
+}
+
+function parseHorsepower(value: unknown): number | null {
+  const parsed = parseFloatInRange(value, 1, 2000);
+
+  return parsed === null ? null : Math.round(parsed);
+}
+
+function hasFeature(value: unknown): boolean {
+  const normalized = text(value)?.toLowerCase();
+
+  if (!normalized) return false;
+
+  return (
+    !normalized.startsWith("not applicable") &&
+    !normalized.startsWith("not available")
+  );
+}
+
+function mapSafety(row: Record<string, unknown>): string[] {
+  const safety: string[] = [];
+
+  if (hasFeature(row.ABS)) safety.push("ABS");
+  if (hasFeature(row.ESC)) safety.push("ESC");
+  if (hasFeature(row.AirBagLocFront)) safety.push("AIRBAGS");
+  if (hasFeature(row.SeatBeltsAll)) safety.push("SEAT_BELTS");
+
+  return safety;
+}
+
 function failure(
   vin: string,
   error: VinDecodeResult["error"],
@@ -270,9 +349,19 @@ export async function decodeVin(rawVin: string): Promise<VinDecodeResult> {
       trimName: text(row.Trim),
       bodyType: mapBodyType(bodyClass),
       doors: parseDoors(row.Doors),
+      seats: parseIntInRange(row.Seats, 1, 9),
       fuelType: mapFuelType(text(row.FuelTypePrimary)),
       transmission: mapTransmission(text(row.TransmissionStyle)),
       drivetrain: mapDrivetrain(text(row.DriveType)),
+      engineCylinders: parseIntInRange(row.EngineCylinders, 1, 16),
+      displacementLiters: parseFloatInRange(row.DisplacementL, 0.1, 12),
+      engineHorsepower: parseHorsepower(row.EngineHP),
+      engineModel: text(row.EngineModel),
+      manufacturer: text(row.Manufacturer),
+      vehicleType: text(row.VehicleType),
+      plantCity: text(row.PlantCity),
+      plantCountry: text(row.PlantCountry),
+      safety: mapSafety(row),
     };
 
     return { success: true, vin, data, warnings, error: null };

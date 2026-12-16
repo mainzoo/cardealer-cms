@@ -78,6 +78,7 @@ interface ImageRow {
 type VinFieldKey =
   | "year"
   | "doors"
+  | "seats"
   | "make"
   | "model"
   | "trim"
@@ -86,6 +87,9 @@ type VinFieldKey =
   | "transmission"
   | "drivetrain"
   | "title";
+
+/** Campos que pueden quedar marcados como autocompletados desde el VIN. */
+type VinAppliedField = VinFieldKey | "description" | "features";
 
 interface VinDiscrepancy {
   field: VinFieldKey;
@@ -153,25 +157,48 @@ function stripLocalePrefix(path: string, locale: string): string {
   return result;
 }
 
+function vinRingClass(applied: boolean | undefined): string {
+  return applied ? "ring-1 ring-primary/40" : "";
+}
+
+function VinBadge() {
+  const t = useTranslations("Admin.classifieds");
+
+  return (
+    <span
+      title={t("form.vin.autofilled")}
+      aria-label={t("form.vin.autofilled")}
+      className="inline-flex items-center rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-primary uppercase"
+    >
+      {t("form.vin.badge")}
+    </span>
+  );
+}
+
 function Field({
   label,
   htmlFor,
   error,
+  vinApplied = false,
   children,
 }: {
   label: string;
   htmlFor?: string | undefined;
   error?: string | null | undefined;
+  vinApplied?: boolean | undefined;
   children: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label
-        htmlFor={htmlFor}
-        className="text-xs font-medium text-muted-foreground"
-      >
-        {label}
-      </label>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <label
+          htmlFor={htmlFor}
+          className="text-xs font-medium text-muted-foreground"
+        >
+          {label}
+        </label>
+        {vinApplied && <VinBadge />}
+      </div>
       {children}
       {error && <p className="text-xs text-destructive">{error}</p>}
     </div>
@@ -286,6 +313,20 @@ export function ClassifiedForm({
   const isSubmitting = isActionPending || isTransitionPending;
   const [vinFeedback, setVinFeedback] = useState<VinFeedback | null>(null);
   const [isDecodingVin, startVinTransition] = useTransition();
+  const [vinAppliedFields, setVinAppliedFields] = useState<VinAppliedField[]>(
+    [],
+  );
+
+  const isVinApplied = (field: VinAppliedField) =>
+    vinAppliedFields.includes(field);
+
+  const clearVinApplied = (...fields: VinAppliedField[]) => {
+    setVinAppliedFields((current) =>
+      current.some((field) => fields.includes(field))
+        ? current.filter((field) => !fields.includes(field))
+        : current,
+    );
+  };
   const vinValue = useWatch({ control, name: "vin" });
   const vinReady = /^[A-HJ-NPR-Z0-9]{17}$/.test(
     vinValue.trim().toUpperCase().replace(/\s+/g, ""),
@@ -318,8 +359,87 @@ export function ClassifiedForm({
     return { makeId, modelId, variantId };
   };
 
+  const buildEngineSummary = (data: VinDecodedData): string[] => {
+    const parts: string[] = [];
+
+    if (data.engineCylinders !== null) {
+      parts.push(
+        t("form.vin.suggest.cylinders", { count: data.engineCylinders }),
+      );
+    }
+
+    if (data.displacementLiters !== null) {
+      parts.push(
+        t("form.vin.suggest.displacement", {
+          liters: data.displacementLiters.toFixed(1),
+        }),
+      );
+    }
+
+    if (data.engineHorsepower !== null) {
+      parts.push(
+        t("form.vin.suggest.horsepower", { hp: data.engineHorsepower }),
+      );
+    }
+
+    return parts;
+  };
+
+  const buildVinDescription = (data: VinDecodedData): string => {
+    const header = [data.year, data.makeName, data.modelName, data.trimName]
+      .filter((part) => part !== null && part !== "")
+      .join(" ")
+      .trim();
+
+    const details = [
+      data.bodyType ? translateVehicleValue(data.bodyType, tValues) : null,
+      data.doors !== null
+        ? t("form.vin.suggest.doors", { count: data.doors })
+        : null,
+      data.fuelType ? translateVehicleValue(data.fuelType, tValues) : null,
+      data.transmission
+        ? translateVehicleValue(data.transmission, tValues)
+        : null,
+      data.drivetrain
+        ? translateVehicleValue(data.drivetrain, tValues)
+        : null,
+    ].filter((part): part is string => part !== null && part !== "");
+
+    const engine = buildEngineSummary(data).join(" · ");
+    const plant =
+      data.plantCity && data.plantCountry
+        ? t("form.vin.suggest.plant", {
+            city: data.plantCity,
+            country: data.plantCountry,
+          })
+        : null;
+
+    return [header, details.join(", "), engine, plant]
+      .filter(
+        (part): part is string =>
+          typeof part === "string" && part.trim() !== "",
+      )
+      .join(". ")
+      .trim();
+  };
+
+  const buildVinFeatures = (data: VinDecodedData): string => {
+    const safetyLabels: Record<string, string> = {
+      ABS: t("form.vin.suggest.safety.ABS"),
+      ESC: t("form.vin.suggest.safety.ESC"),
+      AIRBAGS: t("form.vin.suggest.safety.AIRBAGS"),
+      SEAT_BELTS: t("form.vin.suggest.safety.SEAT_BELTS"),
+    };
+
+    const safety = data.safety
+      .map((code) => safetyLabels[code])
+      .filter((label): label is string => typeof label === "string");
+
+    return [...safety, ...buildEngineSummary(data)].join(", ");
+  };
+
   const applyDecodedVin = (data: VinDecodedData, overwrite: boolean) => {
-    const applied: string[] = [];
+    const applied: VinAppliedField[] = [];
     const conflicts: VinDiscrepancy[] = [];
     const { makeId, modelId, variantId } = resolveVinTaxonomy(data);
 
@@ -391,7 +511,7 @@ export function ClassifiedForm({
     }
 
     const applyNumber = (
-      key: "year" | "doors",
+      key: "year" | "doors" | "seats",
       decodedValue: number | null,
       field: VinFieldKey,
     ) => {
@@ -402,8 +522,9 @@ export function ClassifiedForm({
       if (current === decodedValue) return;
 
       const empty = !Number.isFinite(current) || current <= 0;
+      const untouched = mode === "create" && !dirtyFields[key];
 
-      if (overwrite || empty) {
+      if (overwrite || empty || untouched) {
         setValue(key, decodedValue, { shouldValidate: false });
         applied.push(field);
       } else {
@@ -417,6 +538,7 @@ export function ClassifiedForm({
 
     applyNumber("year", data.year, "year");
     applyNumber("doors", data.doors, "doors");
+    applyNumber("seats", data.seats, "seats");
 
     const applyEnum = (
       key: "bodyType" | "fuelType" | "transmission" | "drivetrain",
@@ -473,20 +595,41 @@ export function ClassifiedForm({
     applyEnum("transmission", data.transmission, "transmission");
     applyEnum("drivetrain", data.drivetrain, "drivetrain");
 
-    if (
-      mode === "create" &&
-      !dirtyFields.title &&
-      getValues("title").trim() === ""
-    ) {
-      const suggestion = [data.year, data.makeName, data.modelName]
-        .filter((part) => part !== null)
-        .join(" ")
-        .trim();
+    const title = [data.year, data.makeName, data.modelName, data.trimName]
+      .filter((part) => part !== null && part !== "")
+      .join(" ")
+      .trim();
 
-      if (suggestion !== "") {
-        setValue("title", suggestion, { shouldValidate: false });
-        applied.push("title");
-      }
+    if (
+      title !== "" &&
+      (overwrite ||
+        (getValues("title").trim() === "" && !dirtyFields.title))
+    ) {
+      setValue("title", title, { shouldValidate: false });
+      applied.push("title");
+    }
+
+    const description = buildVinDescription(data);
+
+    if (
+      description !== "" &&
+      (overwrite ||
+        (getValues("description").trim() === "" && !dirtyFields.description))
+    ) {
+      setValue("description", description, { shouldValidate: false });
+      applied.push("description");
+    }
+
+    const features = buildVinFeatures(data);
+
+    if (
+      features !== "" &&
+      (overwrite ||
+        (getValues("featuresText").trim() === "" &&
+          !dirtyFields.featuresText))
+    ) {
+      setValue("featuresText", features, { shouldValidate: false });
+      applied.push("features");
     }
 
     return { applied, conflicts };
@@ -496,6 +639,7 @@ export function ClassifiedForm({
     if (!vinReady) return;
 
     setVinFeedback(null);
+    setVinAppliedFields([]);
 
     startVinTransition(async () => {
       const result = await decodeVinAction(vinValue);
@@ -510,8 +654,8 @@ export function ClassifiedForm({
         return;
       }
 
-      const hasData = Object.values(result.data).some(
-        (value) => value !== null,
+      const hasData = Object.values(result.data).some((value) =>
+        Array.isArray(value) ? value.length > 0 : value !== null,
       );
 
       if (!hasData) {
@@ -520,6 +664,8 @@ export function ClassifiedForm({
       }
 
       const { applied, conflicts } = applyDecodedVin(result.data, false);
+
+      setVinAppliedFields(applied);
 
       if (conflicts.length > 0) {
         setVinFeedback({
@@ -542,6 +688,7 @@ export function ClassifiedForm({
   const applyVinConflicts = (data: VinDecodedData, warnings: string[]) => {
     const { applied } = applyDecodedVin(data, true);
 
+    setVinAppliedFields(applied);
     setVinFeedback({
       kind: "decoded",
       applied: applied.length,
@@ -735,6 +882,7 @@ export function ClassifiedForm({
   const vinFieldLabels: Record<VinFieldKey, string> = {
     year: t("form.vin.fields.year"),
     doors: t("form.vin.fields.doors"),
+    seats: t("form.vin.fields.seats"),
     make: t("form.vin.fields.make"),
     model: t("form.vin.fields.model"),
     trim: t("form.vin.fields.trim"),
@@ -813,8 +961,15 @@ export function ClassifiedForm({
             label={t("form.fields.title")}
             htmlFor="classified-title"
             error={fieldError(errors.title?.message ?? state.errors?.title)}
+            vinApplied={isVinApplied("title")}
           >
-            <Input id="classified-title" {...register("title")} />
+            <Input
+              id="classified-title"
+              className={vinRingClass(isVinApplied("title"))}
+              {...register("title", {
+                onChange: () => clearVinApplied("title"),
+              })}
+            />
           </Field>
           <Field
             label={t("form.fields.vin")}
@@ -939,12 +1094,15 @@ export function ClassifiedForm({
           error={fieldError(
             errors.description?.message ?? state.errors?.description,
           )}
+          vinApplied={isVinApplied("description")}
         >
           <textarea
             id="classified-description"
             rows={3}
-            className="min-h-20 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-            {...register("description")}
+            className={`min-h-20 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ${vinRingClass(isVinApplied("description"))}`}
+            {...register("description", {
+              onChange: () => clearVinApplied("description"),
+            })}
           />
         </Field>
       </fieldset>
@@ -962,10 +1120,12 @@ export function ClassifiedForm({
               <OptionSelect
                 label={t("form.fields.make")}
                 value={String(field.value)}
+                vinApplied={isVinApplied("make")}
                 onChange={(value) => {
                   field.onChange(Number(value));
                   setValue("modelId", 0);
                   setValue("modelVariantId", null);
+                  clearVinApplied("make", "model", "trim");
                 }}
                 options={[
                   { value: "0", label: t("form.selectPlaceholder") },
@@ -984,9 +1144,11 @@ export function ClassifiedForm({
               <OptionSelect
                 label={t("form.fields.model")}
                 value={String(field.value)}
+                vinApplied={isVinApplied("model")}
                 onChange={(value) => {
                   field.onChange(Number(value));
                   setValue("modelVariantId", null);
+                  clearVinApplied("model", "trim");
                 }}
                 options={[
                   { value: "0", label: t("form.selectPlaceholder") },
@@ -1005,9 +1167,11 @@ export function ClassifiedForm({
               <OptionSelect
                 label={t("form.fields.modelVariant")}
                 value={field.value === null ? "none" : String(field.value)}
-                onChange={(value) =>
-                  field.onChange(value === "none" ? null : Number(value))
-                }
+                vinApplied={isVinApplied("trim")}
+                onChange={(value) => {
+                  field.onChange(value === "none" ? null : Number(value));
+                  clearVinApplied("trim");
+                }}
                 options={[
                   { value: "none", label: t("form.none") },
                   ...variantsForModel.map((variant) => ({
@@ -1051,11 +1215,16 @@ export function ClassifiedForm({
             label={t("form.fields.year")}
             htmlFor="classified-year"
             error={fieldError(errors.year?.message ?? state.errors?.year)}
+            vinApplied={isVinApplied("year")}
           >
             <Input
               id="classified-year"
               type="number"
-              {...register("year", { valueAsNumber: true })}
+              className={vinRingClass(isVinApplied("year"))}
+              {...register("year", {
+                valueAsNumber: true,
+                onChange: () => clearVinApplied("year"),
+              })}
             />
           </Field>
           <Field
@@ -1088,26 +1257,36 @@ export function ClassifiedForm({
             label={t("form.fields.doors")}
             htmlFor="classified-doors"
             error={fieldError(errors.doors?.message ?? state.errors?.doors)}
+            vinApplied={isVinApplied("doors")}
           >
             <Input
               id="classified-doors"
               type="number"
               min={1}
               max={6}
-              {...register("doors", { valueAsNumber: true })}
+              className={vinRingClass(isVinApplied("doors"))}
+              {...register("doors", {
+                valueAsNumber: true,
+                onChange: () => clearVinApplied("doors"),
+              })}
             />
           </Field>
           <Field
             label={t("form.fields.seats")}
             htmlFor="classified-seats"
             error={fieldError(errors.seats?.message ?? state.errors?.seats)}
+            vinApplied={isVinApplied("seats")}
           >
             <Input
               id="classified-seats"
               type="number"
               min={1}
               max={9}
-              {...register("seats", { valueAsNumber: true })}
+              className={vinRingClass(isVinApplied("seats"))}
+              {...register("seats", {
+                valueAsNumber: true,
+                onChange: () => clearVinApplied("seats"),
+              })}
             />
           </Field>
           <Field
@@ -1140,58 +1319,72 @@ export function ClassifiedForm({
               name: "odoUnit" as const,
               label: t("form.fields.odoUnit"),
               values: odoUnitValues,
+              vinField: null,
             },
             {
               id: "classified-body-type",
               name: "bodyType" as const,
               label: t("form.fields.bodyType"),
               values: bodyTypeValues,
+              vinField: "bodyType" as const,
             },
             {
               id: "classified-fuel-type",
               name: "fuelType" as const,
               label: t("form.fields.fuelType"),
               values: fuelTypeValues,
+              vinField: "fuelType" as const,
             },
             {
               id: "classified-transmission",
               name: "transmission" as const,
               label: t("form.fields.transmission"),
               values: transmissionValues,
+              vinField: "transmission" as const,
             },
             {
               id: "classified-drivetrain",
               name: "drivetrain" as const,
               label: t("form.fields.drivetrain"),
               values: drivetrainValues,
+              vinField: "drivetrain" as const,
             },
             {
               id: "classified-color",
               name: "color" as const,
               label: t("form.fields.color"),
               values: colorValues,
+              vinField: null,
             },
-          ].map((item) => (
-            <div key={item.name} className="flex flex-col gap-1.5">
-              <label
+          ].map((item) => {
+            const vinField = item.vinField;
+            const vinApplied = vinField !== null && isVinApplied(vinField);
+
+            return (
+              <Field
+                key={item.name}
+                label={item.label}
                 htmlFor={item.id}
-                className="text-xs font-medium text-muted-foreground"
+                vinApplied={vinApplied}
               >
-                {item.label}
-              </label>
-              <select
-                id={item.id}
-                className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                {...register(item.name)}
-              >
-                {enumOptions(item.values).map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ))}
+                <select
+                  id={item.id}
+                  className={`h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ${vinRingClass(vinApplied)}`}
+                  {...register(item.name, {
+                    onChange: () => {
+                      if (vinField !== null) clearVinApplied(vinField);
+                    },
+                  })}
+                >
+                  {enumOptions(item.values).map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            );
+          })}
         </div>
 
         <Field
@@ -1200,13 +1393,16 @@ export function ClassifiedForm({
           error={fieldError(
             errors.featuresText?.message ?? state.errors?.features,
           )}
+          vinApplied={isVinApplied("features")}
         >
           <textarea
             id="classified-features"
             rows={2}
             placeholder={t("form.fields.featuresPlaceholder")}
-            className="min-h-16 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-            {...register("featuresText")}
+            className={`min-h-16 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ${vinRingClass(isVinApplied("features"))}`}
+            {...register("featuresText", {
+              onChange: () => clearVinApplied("features"),
+            })}
           />
         </Field>
       </fieldset>
@@ -1338,17 +1534,26 @@ function OptionSelect({
   value,
   onChange,
   options,
+  vinApplied = false,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   options: { value: string; label: string }[];
+  vinApplied?: boolean | undefined;
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-xs font-medium text-muted-foreground">
+          {label}
+        </span>
+        {vinApplied && <VinBadge />}
+      </div>
       <Select value={value} onValueChange={(next) => onChange(String(next))}>
-        <SelectTrigger className="w-full border-input bg-background">
+        <SelectTrigger
+          className={`w-full border-input bg-background ${vinRingClass(vinApplied)}`}
+        >
           <span className="truncate text-left">
             {options.find((option) => option.value === value)?.label ??
               options[0]?.label ??

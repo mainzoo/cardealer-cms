@@ -574,6 +574,8 @@ export type VinDecodeMessageCode =
 export interface VinDecodeActionState {
   success: boolean;
   message: VinDecodeMessageCode | "";
+  /** VIN normalizado que se consultó (mayúsculas, sin espacios). */
+  vin: string;
   data: VinDecodedData | null;
   warnings: string[];
 }
@@ -586,7 +588,13 @@ export async function decodeVinAction(
   vin: string,
 ): Promise<VinDecodeActionState> {
   if (!(await isAuthorized())) {
-    return { success: false, message: "UNAUTHORIZED", data: null, warnings: [] };
+    return {
+      success: false,
+      message: "UNAUTHORIZED",
+      vin: vin.trim().toUpperCase(),
+      data: null,
+      warnings: [],
+    };
   }
 
   const result = await decodeVin(vin);
@@ -594,7 +602,9 @@ export async function decodeVinAction(
   if (!result.success) {
     return {
       success: false,
-      message: result.error === "INVALID_VIN" ? "INVALID_VIN" : "DECODE_FAILED",
+      message:
+        result.error === "INVALID_VIN" ? "INVALID_VIN" : "DECODE_FAILED",
+      vin: result.vin,
       data: null,
       warnings: result.warnings,
     };
@@ -603,6 +613,7 @@ export async function decodeVinAction(
   return {
     success: true,
     message: "",
+    vin: result.vin,
     data: result.data,
     warnings: result.warnings,
   };

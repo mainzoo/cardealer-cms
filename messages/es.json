@@ -270,6 +270,8 @@
           "conflictItem": "{field}: {current} → {decoded}",
           "apply": "Aplicar valores decodificados",
           "dismiss": "Descartar",
+          "badge": "VIN",
+          "autofilled": "Autocompletado desde VIN",
           "unknownField": "Campo",
           "warnings": {
             "INCOMPLETE_DATA": "NHTSA informa datos incompletos para este VIN."
@@ -285,10 +287,24 @@
             "trim": "Versión",
             "bodyType": "Tipo de carrocería",
             "doors": "Puertas",
+            "seats": "Asientos",
             "fuelType": "Combustible",
             "transmission": "Transmisión",
             "drivetrain": "Tracción",
             "title": "Título"
+          },
+          "suggest": {
+            "doors": "{count} puertas",
+            "cylinders": "{count} cilindros",
+            "displacement": "{liters} L",
+            "horsepower": "{hp} CV",
+            "plant": "Fabricado en {city}, {country}",
+            "safety": {
+              "ABS": "ABS",
+              "ESC": "Control de estabilidad",
+              "AIRBAGS": "Airbags",
+              "SEAT_BELTS": "Cinturones de seguridad"
+            }
           }
         }
       },
