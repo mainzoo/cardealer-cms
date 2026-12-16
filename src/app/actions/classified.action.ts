@@ -17,6 +17,7 @@ import { routes } from "@/config/routes";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { prisma } from "@/lib/prisma";
+import { decodeVin, type VinDecodedData } from "@/lib/vin-decoder";
 
 type ClassifiedActionMessageCode =
   | "SUCCESS"
@@ -563,4 +564,46 @@ export async function deleteClassifiedsBatchAction(
     console.error("[classifieds] deleteClassifiedsBatchAction failed", error);
     return fail("ERROR");
   }
+}
+
+export type VinDecodeMessageCode =
+  | "INVALID_VIN"
+  | "DECODE_FAILED"
+  | "UNAUTHORIZED";
+
+export interface VinDecodeActionState {
+  success: boolean;
+  message: VinDecodeMessageCode | "";
+  data: VinDecodedData | null;
+  warnings: string[];
+}
+
+/**
+ * Decodifica un VIN con NHTSA vPIC como asistencia. No lanza excepciones y no
+ * modifica datos: devuelve valores normalizados o un código localizable.
+ */
+export async function decodeVinAction(
+  vin: string,
+): Promise<VinDecodeActionState> {
+  if (!(await isAuthorized())) {
+    return { success: false, message: "UNAUTHORIZED", data: null, warnings: [] };
+  }
+
+  const result = await decodeVin(vin);
+
+  if (!result.success) {
+    return {
+      success: false,
+      message: result.error === "INVALID_VIN" ? "INVALID_VIN" : "DECODE_FAILED",
+      data: null,
+      warnings: result.warnings,
+    };
+  }
+
+  return {
+    success: true,
+    message: "",
+    data: result.data,
+    warnings: result.warnings,
+  };
 }

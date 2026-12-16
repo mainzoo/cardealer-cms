@@ -224,6 +224,7 @@
           "title": "Título",
           "description": "Descripción",
           "vin": "VIN",
+          "vinPlaceholder": "VIN de 17 caracteres",
           "year": "Año",
           "odoReading": "Kilometraje",
           "price": "Precio (USD)",
@@ -259,6 +260,36 @@
           "NOT_FOUND": "Este anuncio ya no existe.",
           "SOLD_NOT_EDITABLE": "Los anuncios vendidos no se pueden editar. Cambia el estado a publicado o borrador primero.",
           "ERROR": "No pudimos crear el anuncio. Inténtalo de nuevo."
+        },
+        "vin": {
+          "decode": "Decodificar VIN",
+          "decoding": "Decodificando...",
+          "applied": "Se aplicaron {count} valores decodificados.",
+          "empty": "NHTSA no devolvió datos utilizables para este VIN.",
+          "conflicts": "Algunos valores decodificados difieren del formulario:",
+          "conflictItem": "{field}: {current} → {decoded}",
+          "apply": "Aplicar valores decodificados",
+          "dismiss": "Descartar",
+          "unknownField": "Campo",
+          "warnings": {
+            "INCOMPLETE_DATA": "NHTSA informa datos incompletos para este VIN."
+          },
+          "errors": {
+            "INVALID_VIN": "Introduce un VIN válido de 17 caracteres (no se permiten las letras I, O ni Q).",
+            "DECODE_FAILED": "El servicio de VIN no está disponible ahora. Inténtalo de nuevo o continúa manualmente."
+          },
+          "fields": {
+            "year": "Año",
+            "make": "Marca",
+            "model": "Modelo",
+            "trim": "Versión",
+            "bodyType": "Tipo de carrocería",
+            "doors": "Puertas",
+            "fuelType": "Combustible",
+            "transmission": "Transmisión",
+            "drivetrain": "Tracción",
+            "title": "Título"
+          }
         }
       },
       "edit": {

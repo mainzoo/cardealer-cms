@@ -224,6 +224,7 @@
           "title": "Title",
           "description": "Description",
           "vin": "VIN",
+          "vinPlaceholder": "17-character VIN",
           "year": "Year",
           "odoReading": "Odometer",
           "price": "Price (USD)",
@@ -259,6 +260,36 @@
           "NOT_FOUND": "This classified no longer exists.",
           "SOLD_NOT_EDITABLE": "Sold classifieds cannot be edited. Change the status back to live or draft first.",
           "ERROR": "We could not create the classified. Please try again."
+        },
+        "vin": {
+          "decode": "Decode VIN",
+          "decoding": "Decoding...",
+          "applied": "Applied {count} decoded values.",
+          "empty": "NHTSA did not return usable data for this VIN.",
+          "conflicts": "Some decoded values differ from the form:",
+          "conflictItem": "{field}: {current} → {decoded}",
+          "apply": "Apply decoded values",
+          "dismiss": "Dismiss",
+          "unknownField": "Field",
+          "warnings": {
+            "INCOMPLETE_DATA": "NHTSA reports incomplete data for this VIN."
+          },
+          "errors": {
+            "INVALID_VIN": "Enter a valid 17-character VIN (letters I, O and Q are not allowed).",
+            "DECODE_FAILED": "The VIN service is unavailable right now. Try again or continue manually."
+          },
+          "fields": {
+            "year": "Year",
+            "make": "Make",
+            "model": "Model",
+            "trim": "Trim level",
+            "bodyType": "Body type",
+            "doors": "Doors",
+            "fuelType": "Fuel type",
+            "transmission": "Transmission",
+            "drivetrain": "Drivetrain",
+            "title": "Title"
+          }
         }
       },
       "edit": {
