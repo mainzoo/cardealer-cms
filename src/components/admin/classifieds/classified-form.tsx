@@ -903,6 +903,15 @@ export function ClassifiedForm({
       : label;
   };
 
+  const mainImageIndex = Math.max(
+    0,
+    images.findIndex((image) => image.isMain),
+  );
+  const mainImage = images[mainImageIndex];
+  const secondaryImages = images
+    .map((image, index) => ({ image, index }))
+    .filter(({ index }) => index !== mainImageIndex);
+
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
@@ -918,585 +927,644 @@ export function ClassifiedForm({
         </p>
       )}
 
-      <fieldset className="flex flex-col gap-4">
-        <legend className="mb-1 text-sm font-semibold text-foreground">
-          {t("form.sections.basic")}
-        </legend>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start xl:gap-8">
+        <div className="flex min-w-0 flex-col gap-5">
+          <fieldset className="flex flex-col gap-4">
+            <legend className="mb-1 text-sm font-semibold text-foreground">
+              {t("form.sections.basic")}
+            </legend>
 
-        <Field
-          label={t("form.fields.slug")}
-          htmlFor="classified-slug"
-          error={fieldError(errors.slug?.message ?? state.errors?.slug)}
-        >
-          <Controller
-            control={control}
-            name="slug"
-            render={({ field }) => (
-              <Input
-                id="classified-slug"
-                placeholder="2024-chevrolet-aveo-ls-ab12"
-                name={field.name}
-                value={field.value}
-                onBlur={field.onBlur}
-                onChange={(event) => {
-                  const next = event.target.value.toLowerCase();
-                  field.onChange(next);
-                  const isEmpty = next.trim().length === 0;
-                  setSlugTouched(!isEmpty);
-
-                  if (isEmpty) {
-                    clearErrors("slug");
-                  }
-                }}
-              />
-            )}
-          />
-          <p className="text-[11px] text-muted-foreground">
-            {t("form.slugHint")}
-          </p>
-        </Field>
-
-        <div className="flex flex-col gap-4">
-          <Field
-            label={t("form.fields.title")}
-            htmlFor="classified-title"
-            error={fieldError(errors.title?.message ?? state.errors?.title)}
-            vinApplied={isVinApplied("title")}
-          >
-            <Input
-              id="classified-title"
-              className={vinRingClass(isVinApplied("title"))}
-              {...register("title", {
-                onChange: () => clearVinApplied("title"),
-              })}
-            />
-          </Field>
-          <Field
-            label={t("form.fields.vin")}
-            htmlFor="classified-vin"
-            error={fieldError(errors.vin?.message ?? state.errors?.vin)}
-          >
-            <Controller
-              control={control}
-              name="vin"
-              render={({ field }) => (
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Field
+              label={t("form.fields.slug")}
+              htmlFor="classified-slug"
+              error={fieldError(errors.slug?.message ?? state.errors?.slug)}
+            >
+              <Controller
+                control={control}
+                name="slug"
+                render={({ field }) => (
                   <Input
-                    id="classified-vin"
-                    maxLength={17}
+                    id="classified-slug"
+                    placeholder="2024-chevrolet-aveo-ls-ab12"
                     name={field.name}
                     value={field.value}
                     onBlur={field.onBlur}
-                    placeholder={t("form.fields.vinPlaceholder")}
-                    className="uppercase sm:flex-1"
                     onChange={(event) => {
-                      field.onChange(
-                        event.target.value.toUpperCase().replace(/\s+/g, ""),
-                      );
-                      setVinFeedback(null);
+                      const next = event.target.value.toLowerCase();
+                      field.onChange(next);
+                      const isEmpty = next.trim().length === 0;
+                      setSlugTouched(!isEmpty);
+
+                      if (isEmpty) {
+                        clearErrors("slug");
+                      }
                     }}
                   />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="shrink-0 whitespace-nowrap border-border"
-                    disabled={!vinReady || isDecodingVin}
-                    onClick={handleDecodeVin}
-                  >
-                    {isDecodingVin ? (
-                      <LoaderCircle
-                        className="size-4 animate-spin"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <ScanSearch className="size-4" aria-hidden="true" />
-                    )}
-                    {isDecodingVin ? t("form.vin.decoding") : t("form.vin.decode")}
-                  </Button>
-                </div>
-              )}
-            />
-          </Field>
-
-          {vinFeedback && (
-            <div
-              role={vinFeedback.kind === "decoded" ? "status" : "alert"}
-              className={
-                vinFeedback.kind === "decoded"
-                  ? "rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
-                  : "rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive"
-              }
-            >
-              {vinFeedback.kind === "error" &&
-                (vinFeedback.code === "INVALID_VIN"
-                  ? t("form.vin.errors.INVALID_VIN")
-                  : vinFeedback.code === "UNAUTHORIZED"
-                    ? t("form.errors.UNAUTHORIZED")
-                    : t("form.vin.errors.DECODE_FAILED"))}
-
-              {vinFeedback.kind === "empty" && t("form.vin.empty")}
-
-              {vinFeedback.kind === "decoded" &&
-                t("form.vin.applied", { count: vinFeedback.applied })}
-
-              {pendingVinConflicts && (
-                <div className="flex flex-col gap-2">
-                  <span className="font-semibold">{t("form.vin.conflicts")}</span>
-                  <ul className="list-disc space-y-0.5 pl-4">
-                    {pendingVinConflicts.conflicts.map((conflict) => (
-                      <li key={conflict.field}>
-                        {t("form.vin.conflictItem", {
-                          field: vinFieldLabel(conflict.field),
-                          current: conflict.current,
-                          decoded: conflict.decoded,
-                        })}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="outline"
-                      className="border-border"
-                      onClick={() =>
-                        applyVinConflicts(
-                          pendingVinConflicts.data,
-                          pendingVinConflicts.warnings,
-                        )
-                      }
-                    >
-                      {t("form.vin.apply")}
-                    </Button>
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="ghost"
-                      onClick={() => setVinFeedback(null)}
-                    >
-                      {t("form.vin.dismiss")}
-                    </Button>
-                  </div>
-                </div>
-              )}
-
-              {"warnings" in vinFeedback &&
-                vinFeedback.warnings.includes("INCOMPLETE_DATA") && (
-                  <p className="mt-1">{t("form.vin.warnings.INCOMPLETE_DATA")}</p>
                 )}
-            </div>
-          )}
-        </div>
-
-        <Field
-          label={t("form.fields.description")}
-          htmlFor="classified-description"
-          error={fieldError(
-            errors.description?.message ?? state.errors?.description,
-          )}
-          vinApplied={isVinApplied("description")}
-        >
-          <textarea
-            id="classified-description"
-            rows={3}
-            className={`min-h-20 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ${vinRingClass(isVinApplied("description"))}`}
-            {...register("description", {
-              onChange: () => clearVinApplied("description"),
-            })}
-          />
-        </Field>
-      </fieldset>
-
-      <fieldset className="flex flex-col gap-4">
-        <legend className="mb-1 text-sm font-semibold text-foreground">
-          {t("form.sections.taxonomy")}
-        </legend>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Controller
-            control={control}
-            name="makeId"
-            render={({ field }) => (
-              <OptionSelect
-                label={t("form.fields.make")}
-                value={String(field.value)}
-                vinApplied={isVinApplied("make")}
-                onChange={(value) => {
-                  field.onChange(Number(value));
-                  setValue("modelId", 0);
-                  setValue("modelVariantId", null);
-                  clearVinApplied("make", "model", "trim");
-                }}
-                options={[
-                  { value: "0", label: t("form.selectPlaceholder") },
-                  ...makes.map((make) => ({
-                    value: String(make.id),
-                    label: make.name,
-                  })),
-                ]}
               />
-            )}
-          />
-          <Controller
-            control={control}
-            name="modelId"
-            render={({ field }) => (
-              <OptionSelect
-                label={t("form.fields.model")}
-                value={String(field.value)}
-                vinApplied={isVinApplied("model")}
-                onChange={(value) => {
-                  field.onChange(Number(value));
-                  setValue("modelVariantId", null);
-                  clearVinApplied("model", "trim");
-                }}
-                options={[
-                  { value: "0", label: t("form.selectPlaceholder") },
-                  ...modelsForMake.map((model) => ({
-                    value: String(model.id),
-                    label: model.name,
-                  })),
-                ]}
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name="modelVariantId"
-            render={({ field }) => (
-              <OptionSelect
-                label={t("form.fields.modelVariant")}
-                value={field.value === null ? "none" : String(field.value)}
-                vinApplied={isVinApplied("trim")}
-                onChange={(value) => {
-                  field.onChange(value === "none" ? null : Number(value));
-                  clearVinApplied("trim");
-                }}
-                options={[
-                  { value: "none", label: t("form.none") },
-                  ...variantsForModel.map((variant) => ({
-                    value: String(variant.id),
-                    label: variant.name,
-                  })),
-                ]}
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name="locationId"
-            render={({ field }) => (
-              <OptionSelect
-                label={t("form.fields.location")}
-                value={field.value === null ? "none" : String(field.value)}
-                onChange={(value) =>
-                  field.onChange(value === "none" ? null : Number(value))
-                }
-                options={[
-                  { value: "none", label: t("form.none") },
-                  ...locations.map((location) => ({
-                    value: String(location.id),
-                    label: location.name,
-                  })),
-                ]}
-              />
-            )}
-          />
-        </div>
-      </fieldset>
+              <p className="text-[11px] text-muted-foreground">
+                {t("form.slugHint")}
+              </p>
+            </Field>
 
-      <fieldset className="flex flex-col gap-4">
-        <legend className="mb-1 text-sm font-semibold text-foreground">
-          {t("form.sections.specs")}
-        </legend>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Field
-            label={t("form.fields.year")}
-            htmlFor="classified-year"
-            error={fieldError(errors.year?.message ?? state.errors?.year)}
-            vinApplied={isVinApplied("year")}
-          >
-            <Input
-              id="classified-year"
-              type="number"
-              className={vinRingClass(isVinApplied("year"))}
-              {...register("year", {
-                valueAsNumber: true,
-                onChange: () => clearVinApplied("year"),
-              })}
-            />
-          </Field>
-          <Field
-            label={t("form.fields.odoReading")}
-            htmlFor="classified-odo"
-            error={fieldError(
-              errors.odoReading?.message ?? state.errors?.odoReading,
-            )}
-          >
-            <Input
-              id="classified-odo"
-              type="number"
-              min={0}
-              {...register("odoReading", { valueAsNumber: true })}
-            />
-          </Field>
-          <Field
-            label={t("form.fields.price")}
-            htmlFor="classified-price"
-            error={fieldError(errors.price?.message ?? state.errors?.price)}
-          >
-            <Input
-              id="classified-price"
-              type="number"
-              min={0}
-              {...register("price", { valueAsNumber: true })}
-            />
-          </Field>
-          <Field
-            label={t("form.fields.doors")}
-            htmlFor="classified-doors"
-            error={fieldError(errors.doors?.message ?? state.errors?.doors)}
-            vinApplied={isVinApplied("doors")}
-          >
-            <Input
-              id="classified-doors"
-              type="number"
-              min={1}
-              max={6}
-              className={vinRingClass(isVinApplied("doors"))}
-              {...register("doors", {
-                valueAsNumber: true,
-                onChange: () => clearVinApplied("doors"),
-              })}
-            />
-          </Field>
-          <Field
-            label={t("form.fields.seats")}
-            htmlFor="classified-seats"
-            error={fieldError(errors.seats?.message ?? state.errors?.seats)}
-            vinApplied={isVinApplied("seats")}
-          >
-            <Input
-              id="classified-seats"
-              type="number"
-              min={1}
-              max={9}
-              className={vinRingClass(isVinApplied("seats"))}
-              {...register("seats", {
-                valueAsNumber: true,
-                onChange: () => clearVinApplied("seats"),
-              })}
-            />
-          </Field>
-          <Field
-            label={t("form.fields.status")}
-            htmlFor="classified-status"
-            error={fieldError(errors.status?.message ?? state.errors?.status)}
-          >
-            <select
-              id="classified-status"
-              className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-              {...register("status")}
-            >
-              {classifiedStatusValues.map((value) => (
-                <option key={value} value={value}>
-                  {value === "LIVE"
-                    ? t("filters.live")
-                    : value === "DRAFT"
-                      ? t("filters.draft")
-                      : t("filters.sold")}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {[
-            {
-              id: "classified-odo-unit",
-              name: "odoUnit" as const,
-              label: t("form.fields.odoUnit"),
-              values: odoUnitValues,
-              vinField: null,
-            },
-            {
-              id: "classified-body-type",
-              name: "bodyType" as const,
-              label: t("form.fields.bodyType"),
-              values: bodyTypeValues,
-              vinField: "bodyType" as const,
-            },
-            {
-              id: "classified-fuel-type",
-              name: "fuelType" as const,
-              label: t("form.fields.fuelType"),
-              values: fuelTypeValues,
-              vinField: "fuelType" as const,
-            },
-            {
-              id: "classified-transmission",
-              name: "transmission" as const,
-              label: t("form.fields.transmission"),
-              values: transmissionValues,
-              vinField: "transmission" as const,
-            },
-            {
-              id: "classified-drivetrain",
-              name: "drivetrain" as const,
-              label: t("form.fields.drivetrain"),
-              values: drivetrainValues,
-              vinField: "drivetrain" as const,
-            },
-            {
-              id: "classified-color",
-              name: "color" as const,
-              label: t("form.fields.color"),
-              values: colorValues,
-              vinField: null,
-            },
-          ].map((item) => {
-            const vinField = item.vinField;
-            const vinApplied = vinField !== null && isVinApplied(vinField);
-
-            return (
+            <div className="flex flex-col gap-4">
               <Field
-                key={item.name}
-                label={item.label}
-                htmlFor={item.id}
-                vinApplied={vinApplied}
+                label={t("form.fields.title")}
+                htmlFor="classified-title"
+                error={fieldError(errors.title?.message ?? state.errors?.title)}
+                vinApplied={isVinApplied("title")}
+              >
+                <Input
+                  id="classified-title"
+                  className={vinRingClass(isVinApplied("title"))}
+                  {...register("title", {
+                    onChange: () => clearVinApplied("title"),
+                  })}
+                />
+              </Field>
+              <Field
+                label={t("form.fields.vin")}
+                htmlFor="classified-vin"
+                error={fieldError(errors.vin?.message ?? state.errors?.vin)}
+              >
+                <Controller
+                  control={control}
+                  name="vin"
+                  render={({ field }) => (
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <Input
+                        id="classified-vin"
+                        maxLength={17}
+                        name={field.name}
+                        value={field.value}
+                        onBlur={field.onBlur}
+                        placeholder={t("form.fields.vinPlaceholder")}
+                        className="uppercase sm:flex-1"
+                        onChange={(event) => {
+                          field.onChange(
+                            event.target.value.toUpperCase().replace(/\s+/g, ""),
+                          );
+                          setVinFeedback(null);
+                        }}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="shrink-0 whitespace-nowrap border-border"
+                        disabled={!vinReady || isDecodingVin}
+                        onClick={handleDecodeVin}
+                      >
+                        {isDecodingVin ? (
+                          <LoaderCircle
+                            className="size-4 animate-spin"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <ScanSearch className="size-4" aria-hidden="true" />
+                        )}
+                        {isDecodingVin ? t("form.vin.decoding") : t("form.vin.decode")}
+                      </Button>
+                    </div>
+                  )}
+                />
+              </Field>
+
+              {vinFeedback && (
+                <div
+                  role={vinFeedback.kind === "decoded" ? "status" : "alert"}
+                  className={
+                    vinFeedback.kind === "decoded"
+                      ? "rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
+                      : "rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                  }
+                >
+                  {vinFeedback.kind === "error" &&
+                    (vinFeedback.code === "INVALID_VIN"
+                      ? t("form.vin.errors.INVALID_VIN")
+                      : vinFeedback.code === "UNAUTHORIZED"
+                        ? t("form.errors.UNAUTHORIZED")
+                        : t("form.vin.errors.DECODE_FAILED"))}
+
+                  {vinFeedback.kind === "empty" && t("form.vin.empty")}
+
+                  {vinFeedback.kind === "decoded" &&
+                    t("form.vin.applied", { count: vinFeedback.applied })}
+
+                  {pendingVinConflicts && (
+                    <div className="flex flex-col gap-2">
+                      <span className="font-semibold">{t("form.vin.conflicts")}</span>
+                      <ul className="list-disc space-y-0.5 pl-4">
+                        {pendingVinConflicts.conflicts.map((conflict) => (
+                          <li key={conflict.field}>
+                            {t("form.vin.conflictItem", {
+                              field: vinFieldLabel(conflict.field),
+                              current: conflict.current,
+                              decoded: conflict.decoded,
+                            })}
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant="outline"
+                          className="border-border"
+                          onClick={() =>
+                            applyVinConflicts(
+                              pendingVinConflicts.data,
+                              pendingVinConflicts.warnings,
+                            )
+                          }
+                        >
+                          {t("form.vin.apply")}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant="ghost"
+                          onClick={() => setVinFeedback(null)}
+                        >
+                          {t("form.vin.dismiss")}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  {"warnings" in vinFeedback &&
+                    vinFeedback.warnings.includes("INCOMPLETE_DATA") && (
+                      <p className="mt-1">{t("form.vin.warnings.INCOMPLETE_DATA")}</p>
+                    )}
+                </div>
+              )}
+            </div>
+
+            <Field
+              label={t("form.fields.description")}
+              htmlFor="classified-description"
+              error={fieldError(
+                errors.description?.message ?? state.errors?.description,
+              )}
+              vinApplied={isVinApplied("description")}
+            >
+              <textarea
+                id="classified-description"
+                rows={3}
+                className={`min-h-20 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ${vinRingClass(isVinApplied("description"))}`}
+                {...register("description", {
+                  onChange: () => clearVinApplied("description"),
+                })}
+              />
+            </Field>
+          </fieldset>
+
+          <fieldset className="flex flex-col gap-4">
+            <legend className="mb-1 text-sm font-semibold text-foreground">
+              {t("form.sections.taxonomy")}
+            </legend>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Controller
+                control={control}
+                name="makeId"
+                render={({ field }) => (
+                  <OptionSelect
+                    label={t("form.fields.make")}
+                    value={String(field.value)}
+                    vinApplied={isVinApplied("make")}
+                    onChange={(value) => {
+                      field.onChange(Number(value));
+                      setValue("modelId", 0);
+                      setValue("modelVariantId", null);
+                      clearVinApplied("make", "model", "trim");
+                    }}
+                    options={[
+                      { value: "0", label: t("form.selectPlaceholder") },
+                      ...makes.map((make) => ({
+                        value: String(make.id),
+                        label: make.name,
+                      })),
+                    ]}
+                  />
+                )}
+              />
+              <Controller
+                control={control}
+                name="modelId"
+                render={({ field }) => (
+                  <OptionSelect
+                    label={t("form.fields.model")}
+                    value={String(field.value)}
+                    vinApplied={isVinApplied("model")}
+                    onChange={(value) => {
+                      field.onChange(Number(value));
+                      setValue("modelVariantId", null);
+                      clearVinApplied("model", "trim");
+                    }}
+                    options={[
+                      { value: "0", label: t("form.selectPlaceholder") },
+                      ...modelsForMake.map((model) => ({
+                        value: String(model.id),
+                        label: model.name,
+                      })),
+                    ]}
+                  />
+                )}
+              />
+              <Controller
+                control={control}
+                name="modelVariantId"
+                render={({ field }) => (
+                  <OptionSelect
+                    label={t("form.fields.modelVariant")}
+                    value={field.value === null ? "none" : String(field.value)}
+                    vinApplied={isVinApplied("trim")}
+                    onChange={(value) => {
+                      field.onChange(value === "none" ? null : Number(value));
+                      clearVinApplied("trim");
+                    }}
+                    options={[
+                      { value: "none", label: t("form.none") },
+                      ...variantsForModel.map((variant) => ({
+                        value: String(variant.id),
+                        label: variant.name,
+                      })),
+                    ]}
+                  />
+                )}
+              />
+              <Controller
+                control={control}
+                name="locationId"
+                render={({ field }) => (
+                  <OptionSelect
+                    label={t("form.fields.location")}
+                    value={field.value === null ? "none" : String(field.value)}
+                    onChange={(value) =>
+                      field.onChange(value === "none" ? null : Number(value))
+                    }
+                    options={[
+                      { value: "none", label: t("form.none") },
+                      ...locations.map((location) => ({
+                        value: String(location.id),
+                        label: location.name,
+                      })),
+                    ]}
+                  />
+                )}
+              />
+            </div>
+          </fieldset>
+
+          <fieldset className="flex flex-col gap-4">
+            <legend className="mb-1 text-sm font-semibold text-foreground">
+              {t("form.sections.specs")}
+            </legend>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field
+                label={t("form.fields.year")}
+                htmlFor="classified-year"
+                error={fieldError(errors.year?.message ?? state.errors?.year)}
+                vinApplied={isVinApplied("year")}
+              >
+                <Input
+                  id="classified-year"
+                  type="number"
+                  className={vinRingClass(isVinApplied("year"))}
+                  {...register("year", {
+                    valueAsNumber: true,
+                    onChange: () => clearVinApplied("year"),
+                  })}
+                />
+              </Field>
+              <Field
+                label={t("form.fields.odoReading")}
+                htmlFor="classified-odo"
+                error={fieldError(
+                  errors.odoReading?.message ?? state.errors?.odoReading,
+                )}
+              >
+                <Input
+                  id="classified-odo"
+                  type="number"
+                  min={0}
+                  {...register("odoReading", { valueAsNumber: true })}
+                />
+              </Field>
+              <Field
+                label={t("form.fields.price")}
+                htmlFor="classified-price"
+                error={fieldError(errors.price?.message ?? state.errors?.price)}
+              >
+                <Input
+                  id="classified-price"
+                  type="number"
+                  min={0}
+                  {...register("price", { valueAsNumber: true })}
+                />
+              </Field>
+              <Field
+                label={t("form.fields.doors")}
+                htmlFor="classified-doors"
+                error={fieldError(errors.doors?.message ?? state.errors?.doors)}
+                vinApplied={isVinApplied("doors")}
+              >
+                <Input
+                  id="classified-doors"
+                  type="number"
+                  min={1}
+                  max={6}
+                  className={vinRingClass(isVinApplied("doors"))}
+                  {...register("doors", {
+                    valueAsNumber: true,
+                    onChange: () => clearVinApplied("doors"),
+                  })}
+                />
+              </Field>
+              <Field
+                label={t("form.fields.seats")}
+                htmlFor="classified-seats"
+                error={fieldError(errors.seats?.message ?? state.errors?.seats)}
+                vinApplied={isVinApplied("seats")}
+              >
+                <Input
+                  id="classified-seats"
+                  type="number"
+                  min={1}
+                  max={9}
+                  className={vinRingClass(isVinApplied("seats"))}
+                  {...register("seats", {
+                    valueAsNumber: true,
+                    onChange: () => clearVinApplied("seats"),
+                  })}
+                />
+              </Field>
+              <Field
+                label={t("form.fields.status")}
+                htmlFor="classified-status"
+                error={fieldError(errors.status?.message ?? state.errors?.status)}
               >
                 <select
-                  id={item.id}
-                  className={`h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ${vinRingClass(vinApplied)}`}
-                  {...register(item.name, {
-                    onChange: () => {
-                      if (vinField !== null) clearVinApplied(vinField);
-                    },
-                  })}
+                  id="classified-status"
+                  className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                  {...register("status")}
                 >
-                  {enumOptions(item.values).map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
+                  {classifiedStatusValues.map((value) => (
+                    <option key={value} value={value}>
+                      {value === "LIVE"
+                        ? t("filters.live")
+                        : value === "DRAFT"
+                          ? t("filters.draft")
+                          : t("filters.sold")}
                     </option>
                   ))}
                 </select>
               </Field>
-            );
-          })}
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {[
+                {
+                  id: "classified-odo-unit",
+                  name: "odoUnit" as const,
+                  label: t("form.fields.odoUnit"),
+                  values: odoUnitValues,
+                  vinField: null,
+                },
+                {
+                  id: "classified-body-type",
+                  name: "bodyType" as const,
+                  label: t("form.fields.bodyType"),
+                  values: bodyTypeValues,
+                  vinField: "bodyType" as const,
+                },
+                {
+                  id: "classified-fuel-type",
+                  name: "fuelType" as const,
+                  label: t("form.fields.fuelType"),
+                  values: fuelTypeValues,
+                  vinField: "fuelType" as const,
+                },
+                {
+                  id: "classified-transmission",
+                  name: "transmission" as const,
+                  label: t("form.fields.transmission"),
+                  values: transmissionValues,
+                  vinField: "transmission" as const,
+                },
+                {
+                  id: "classified-drivetrain",
+                  name: "drivetrain" as const,
+                  label: t("form.fields.drivetrain"),
+                  values: drivetrainValues,
+                  vinField: "drivetrain" as const,
+                },
+                {
+                  id: "classified-color",
+                  name: "color" as const,
+                  label: t("form.fields.color"),
+                  values: colorValues,
+                  vinField: null,
+                },
+              ].map((item) => {
+                const vinField = item.vinField;
+                const vinApplied = vinField !== null && isVinApplied(vinField);
+
+                return (
+                  <Field
+                    key={item.name}
+                    label={item.label}
+                    htmlFor={item.id}
+                    vinApplied={vinApplied}
+                  >
+                    <select
+                      id={item.id}
+                      className={`h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ${vinRingClass(vinApplied)}`}
+                      {...register(item.name, {
+                        onChange: () => {
+                          if (vinField !== null) clearVinApplied(vinField);
+                        },
+                      })}
+                    >
+                      {enumOptions(item.values).map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                );
+              })}
+            </div>
+
+            <Field
+              label={t("form.fields.features")}
+              htmlFor="classified-features"
+              error={fieldError(
+                errors.featuresText?.message ?? state.errors?.features,
+              )}
+              vinApplied={isVinApplied("features")}
+            >
+              <textarea
+                id="classified-features"
+                rows={2}
+                placeholder={t("form.fields.featuresPlaceholder")}
+                className={`min-h-16 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ${vinRingClass(isVinApplied("features"))}`}
+                {...register("featuresText", {
+                  onChange: () => clearVinApplied("features"),
+                })}
+              />
+            </Field>
+          </fieldset>
         </div>
 
-        <Field
-          label={t("form.fields.features")}
-          htmlFor="classified-features"
-          error={fieldError(
-            errors.featuresText?.message ?? state.errors?.features,
+        <fieldset className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card/60 p-3 lg:p-4">
+          <legend className="mb-1 text-sm font-semibold text-foreground">
+            {t("form.sections.images")}
+          </legend>
+
+          {state.errors?.images && (
+            <p role="alert" className="text-xs text-destructive">
+              {fieldError(state.errors.images)}
+            </p>
           )}
-          vinApplied={isVinApplied("features")}
-        >
-          <textarea
-            id="classified-features"
-            rows={2}
-            placeholder={t("form.fields.featuresPlaceholder")}
-            className={`min-h-16 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ${vinRingClass(isVinApplied("features"))}`}
-            {...register("featuresText", {
-              onChange: () => clearVinApplied("features"),
-            })}
-          />
-        </Field>
-      </fieldset>
 
-      <fieldset className="flex flex-col gap-4">
-        <legend className="mb-1 text-sm font-semibold text-foreground">
-          {t("form.sections.images")}
-        </legend>
-
-        {state.errors?.images && (
-          <p role="alert" className="text-xs text-destructive">
-            {fieldError(state.errors.images)}
+          <p className="text-[11px] text-muted-foreground">
+            {t("form.imageHint")}
           </p>
-        )}
 
-        <p className="text-[11px] text-muted-foreground">
-          {t("form.imageHint")}
-        </p>
+          {mainImage && (
+            <div className="flex flex-col gap-2 rounded-lg border border-border bg-background/60 p-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-primary uppercase">
+                  {t("form.mainImage")}
+                </span>
+                <Button
+                  type="button"
+                  size="icon-sm"
+                  variant="ghost"
+                  disabled={images.length <= 1}
+                  onClick={() => removeImage(mainImageIndex)}
+                  aria-label={t("form.removeImage")}
+                  title={t("form.removeImage")}
+                >
+                  <Trash2 className="size-4" aria-hidden="true" />
+                </Button>
+              </div>
 
-        <div className="flex flex-col gap-2">
-          {images.map((image, index) => (
-            <div
-              key={image.key}
-              className="flex flex-col gap-3 rounded-lg border border-border bg-background/60 p-3 sm:flex-row"
-            >
-              <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-md border border-border bg-muted/40 sm:w-40">
+              <div className="relative aspect-video w-full overflow-hidden rounded-md border border-border bg-muted/40">
                 <ImagePreview
-                  src={image.src}
-                  alt={image.alt.trim()}
+                  src={mainImage.src}
+                  alt={mainImage.alt.trim()}
                   emptyLabel={t("form.imagePreviewEmpty")}
                   invalidLabel={t("form.imagePreviewInvalid")}
                 />
               </div>
 
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <Input
-                  value={image.src}
-                  onChange={(event) =>
-                    updateImage(index, { src: event.target.value })
-                  }
-                  placeholder={t("form.imageSrc")}
-                  aria-label={`${t("form.imageSrc")} ${index + 1}`}
-                />
-                <Input
-                  value={image.alt}
-                  onChange={(event) =>
-                    updateImage(index, { alt: event.target.value })
-                  }
-                  placeholder={t("form.imageAlt")}
-                  aria-label={`${t("form.imageAlt")} ${index + 1}`}
-                />
+              <Input
+                value={mainImage.src}
+                onChange={(event) =>
+                  updateImage(mainImageIndex, { src: event.target.value })
+                }
+                placeholder={t("form.imageSrc")}
+                aria-label={`${t("form.imageSrc")} ${mainImageIndex + 1}`}
+              />
+              <Input
+                value={mainImage.alt}
+                onChange={(event) =>
+                  updateImage(mainImageIndex, { alt: event.target.value })
+                }
+                placeholder={t("form.imageAlt")}
+                aria-label={`${t("form.imageAlt")} ${mainImageIndex + 1}`}
+              />
+            </div>
+          )}
 
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
-                    <input
-                      type="radio"
-                      name="classified-main-image"
-                      checked={image.isMain}
-                      onChange={() => setMainImage(index)}
-                      aria-label={`${t("form.mainImage")} ${index + 1}`}
-                      className="size-4 accent-primary"
-                    />
-                    {t("form.mainImage")}
-                  </label>
+          {secondaryImages.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <p className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
+                {t("form.otherImages")}
+              </p>
 
-                  <Button
-                    type="button"
-                    size="icon-sm"
-                    variant="ghost"
-                    disabled={images.length <= 1}
-                    onClick={() => removeImage(index)}
-                    aria-label={t("form.removeImage")}
-                    title={t("form.removeImage")}
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">
+                {secondaryImages.map(({ image, index }) => (
+                  <div
+                    key={image.key}
+                    className="flex min-w-0 gap-2 rounded-lg border border-border bg-background/60 p-2"
                   >
-                    <Trash2 className="size-4" aria-hidden="true" />
-                  </Button>
-                </div>
+                    <div className="relative aspect-square w-16 shrink-0 overflow-hidden rounded border border-border bg-muted/40">
+                      <ImagePreview
+                        src={image.src}
+                        alt={image.alt.trim()}
+                        emptyLabel={t("form.imagePreviewEmpty")}
+                        invalidLabel={t("form.imagePreviewInvalid")}
+                      />
+                    </div>
+
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <Input
+                        value={image.src}
+                        onChange={(event) =>
+                          updateImage(index, { src: event.target.value })
+                        }
+                        placeholder={t("form.imageSrc")}
+                        aria-label={`${t("form.imageSrc")} ${index + 1}`}
+                      />
+                      <Input
+                        value={image.alt}
+                        onChange={(event) =>
+                          updateImage(index, { alt: event.target.value })
+                        }
+                        placeholder={t("form.imageAlt")}
+                        aria-label={`${t("form.imageAlt")} ${index + 1}`}
+                      />
+
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-foreground">
+                          <input
+                            type="radio"
+                            name="classified-main-image"
+                            checked={image.isMain}
+                            onChange={() => setMainImage(index)}
+                            aria-label={`${t("form.mainImage")} ${index + 1}`}
+                            className="size-4 accent-primary"
+                          />
+                          {t("form.mainImage")}
+                        </label>
+
+                        <Button
+                          type="button"
+                          size="icon-sm"
+                          variant="ghost"
+                          disabled={images.length <= 1}
+                          onClick={() => removeImage(index)}
+                          aria-label={t("form.removeImage")}
+                          title={t("form.removeImage")}
+                        >
+                          <Trash2 className="size-4" aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
-          ))}
-        </div>
+          )}
 
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="self-start border-border"
-          disabled={images.length >= 5}
-          onClick={addImage}
-        >
-          <Plus className="size-4" aria-hidden="true" />
-          {t("form.addImage")}
-        </Button>
-      </fieldset>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="self-start border-border"
+            disabled={images.length >= 5}
+            onClick={addImage}
+          >
+            <Plus className="size-4" aria-hidden="true" />
+            {t("form.addImage")}
+          </Button>
+        </fieldset>
+      </div>
 
       <div className="mt-auto flex flex-row justify-end gap-2">
         {onCancel && (

@@ -210,6 +210,7 @@
         "imagePreviewInvalid": "No se pudo cargar la imagen.",
         "mainImage": "Imagen principal",
         "imageHint": "Usa una URL https:// o una ruta local que empiece por /.",
+        "otherImages": "Otras imágenes",
         "slugHint": "Se sugiere automáticamente con año, marca, modelo y versión; edítalo si necesitas otro slug.",
         "addImage": "Añadir imagen",
         "removeImage": "Quitar imagen",
