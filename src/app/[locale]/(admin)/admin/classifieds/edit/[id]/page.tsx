@@ -159,6 +159,7 @@ async function EditClassifiedContent({ id: rawId }: { id: string }) {
       <CardContent>
         <ClassifiedForm
           mode="edit"
+          layoutVariant="split"
           action={updateClassifiedAction}
           recordId={classified.id}
           initialValues={initialValues}

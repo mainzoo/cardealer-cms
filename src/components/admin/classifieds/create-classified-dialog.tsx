@@ -85,7 +85,7 @@ export function CreateClassifiedDialog({
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side="right"
-          className="w-full overflow-y-auto bg-card text-card-foreground sm:max-w-3xl lg:max-w-6xl"
+          className="w-full overflow-y-auto bg-card text-card-foreground sm:max-w-2xl lg:max-w-4xl"
         >
           <SheetHeader>
             <SheetTitle>{t("form.title")}</SheetTitle>
@@ -96,6 +96,7 @@ export function CreateClassifiedDialog({
             <ClassifiedForm
               key={open ? "classified-form-open" : "classified-form-closed"}
               mode="create"
+              layoutVariant="stacked-end"
               action={createClassifiedAction}
               initialValues={INITIAL_VALUES}
               initialImages={[]}

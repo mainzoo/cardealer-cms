@@ -110,6 +110,11 @@ type VinFeedback =
 
 interface ClassifiedFormProps {
   mode: "create" | "edit";
+  /**
+   * `split`: datos a la izquierda e imágenes a la derecha (edición).
+   * `stacked-end`: una sola columna con el bloque de imágenes al final (creación).
+   */
+  layoutVariant?: "split" | "stacked-end" | undefined;
   action: (
     prevState: ClassifiedActionState,
     formData: FormData,
@@ -207,6 +212,7 @@ function Field({
 
 export function ClassifiedForm({
   mode,
+  layoutVariant = "split",
   action,
   recordId,
   initialValues,
@@ -927,7 +933,13 @@ export function ClassifiedForm({
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start xl:gap-8">
+      <div
+        className={
+          layoutVariant === "split"
+            ? "grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start xl:gap-8"
+            : "flex flex-col gap-5"
+        }
+      >
         <div className="flex min-w-0 flex-col gap-5">
           <fieldset className="flex flex-col gap-4">
             <legend className="mb-1 text-sm font-semibold text-foreground">
