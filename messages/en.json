@@ -210,6 +210,7 @@
         "imagePreviewInvalid": "The image could not be loaded.",
         "mainImage": "Main image",
         "imageHint": "Use an https:// URL or a local path starting with /.",
+        "otherImages": "Other images",
         "slugHint": "Suggested automatically from year, make, model and trim; edit it if you need a different slug.",
         "addImage": "Add image",
         "removeImage": "Remove image",
