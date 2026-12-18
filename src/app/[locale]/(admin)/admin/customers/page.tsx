@@ -24,6 +24,14 @@ const STATUS_VALUES = [
   "PURCHASED",
   "COLD",
 ] as const;
+const SORT_VALUES = [
+  "created_desc",
+  "created_asc",
+  "name_asc",
+  "status_asc",
+] as const;
+type CustomerSort = (typeof SORT_VALUES)[number];
+const DEFAULT_SORT: CustomerSort = "created_desc";
 
 function readFirst(
   value: string | string[] | undefined,
@@ -58,6 +66,46 @@ function readPage(value: string | string[] | undefined): number {
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 1;
 }
 
+function readLocationFilter(
+  value: string | string[] | undefined,
+): number | "unassigned" | null {
+  const raw = readFirst(value);
+
+  if (raw === null) return null;
+  if (raw.toLowerCase() === "unassigned") return "unassigned";
+  if (!/^\d+$/.test(raw)) return null;
+
+  const parsed = Number(raw);
+
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function readSort(value: string | string[] | undefined): CustomerSort {
+  const raw = readFirst(value);
+
+  if (raw !== null && (SORT_VALUES as readonly string[]).includes(raw)) {
+    return raw as CustomerSort;
+  }
+
+  return DEFAULT_SORT;
+}
+
+function getCustomerOrderBy(
+  sort: CustomerSort,
+): Prisma.CustomerOrderByWithRelationInput[] {
+  switch (sort) {
+    case "created_asc":
+      return [{ createdAt: "asc" }, { id: "asc" }];
+    case "name_asc":
+      return [{ lastname: "asc" }, { firstname: "asc" }, { id: "asc" }];
+    case "status_asc":
+      return [{ status: "asc" }, { createdAt: "desc" }, { id: "desc" }];
+    case "created_desc":
+    default:
+      return [{ createdAt: "desc" }, { id: "desc" }];
+  }
+}
+
 const customerSelect = {
   id: true,
   firstname: true,
@@ -76,6 +124,20 @@ const customerSelect = {
     },
   },
   location: { select: { id: true, name: true } },
+  lifecycle: {
+    take: 3,
+    orderBy: { changedAt: "desc" },
+    select: {
+      id: true,
+      oldStatus: true,
+      newStatus: true,
+      actorType: true,
+      actorId: true,
+      source: true,
+      correlationId: true,
+      changedAt: true,
+    },
+  },
 } satisfies Prisma.CustomerSelect;
 
 function CustomersSkeleton() {
@@ -104,6 +166,8 @@ async function CustomersContent({
 
   const resolved = await searchParams;
   const status = readStatus(resolved.status);
+  const locationFilter = readLocationFilter(resolved.locationId);
+  const sort = readSort(resolved.sort);
   const query = readFirst(resolved.q)?.slice(0, 120) ?? null;
   const requestedPage = readPage(resolved.page);
 
@@ -111,6 +175,12 @@ async function CustomersContent({
 
   if (status !== null) {
     where.status = status;
+  }
+
+  if (locationFilter === "unassigned") {
+    where.locationId = null;
+  } else if (locationFilter !== null) {
+    where.locationId = locationFilter;
   }
 
   if (query !== null) {
@@ -124,15 +194,19 @@ async function CustomersContent({
 
   const listQuery = (page: number) => ({
     where,
-    orderBy: [{ createdAt: "desc" as const }, { id: "desc" as const }],
+    orderBy: getCustomerOrderBy(sort),
     skip: (page - 1) * PAGE_SIZE,
     take: PAGE_SIZE,
     select: customerSelect,
   });
 
-  const [total, requestedRows] = await Promise.all([
+  const [total, requestedRows, locations] = await Promise.all([
     prisma.customer.count({ where }),
     prisma.customer.findMany(listQuery(requestedPage)),
+    prisma.location.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    }),
   ]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -144,6 +218,10 @@ async function CustomersContent({
 
   const dateFormatter = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
+  });
+  const auditDateFormatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: "short",
+    timeStyle: "short",
   });
 
   const rows: CustomerTableRow[] = customers.map((customer) => {
@@ -166,12 +244,22 @@ async function CustomersContent({
           ? null
           : dateFormatter.format(customer.bookingDate),
       status: customer.status,
+      history: customer.lifecycle.map((event) => ({
+        id: event.id,
+        oldStatus: event.oldStatus,
+        newStatus: event.newStatus,
+        actorType: event.actorType,
+        actorId: event.actorId,
+        source: event.source,
+        correlationId: event.correlationId,
+        changedLabel: auditDateFormatter.format(event.changedAt),
+      })),
     };
   });
 
   return (
     <div className="flex flex-col gap-4">
-      <CustomersFilter />
+      <CustomersFilter locations={locations} />
 
       <div className="flex flex-col gap-2">
         <p className="text-xs text-muted-foreground">

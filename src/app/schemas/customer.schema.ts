@@ -41,3 +41,7 @@ export const customerSchema = z.object({
 });
 
 export type CustomerInput = z.infer<typeof customerSchema>;
+
+export function normalizeCustomerEmail(email: string): string {
+  return email.trim().toLowerCase();
+}

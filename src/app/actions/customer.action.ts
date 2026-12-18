@@ -1,15 +1,24 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
-import { CustomerStatus } from "@prisma/client";
+import {
+  CustomerStatus,
+  LifecycleActorType,
+  Prisma,
+  ReservationStatus,
+} from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ratelimit } from "@/lib/redis-store";
+import { normalizeCustomerEmail } from "@/app/schemas/customer.schema";
 import {
   reserveServerSchema,
   type ReservationActionState,
   type ReservationMessageCode,
   type ReserveServerInput,
 } from "@/app/schemas/form.schema";
+
+const MAX_TRANSACTION_ATTEMPTS = 3;
 
 const validationMessageCodes = [
   "FIRST_NAME_REQUIRED",
@@ -25,6 +34,13 @@ function isValidationMessageCode(
   value: string | undefined,
 ): value is (typeof validationMessageCodes)[number] {
   return validationMessageCodes.some((code) => code === value);
+}
+
+function isRetryableTransactionError(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    (error.code === "P2002" || error.code === "P2034")
+  );
 }
 
 const getClientIp = async () => {
@@ -76,48 +92,193 @@ export async function createReservationAction(
   }
 
   const data: ReserveServerInput = parsed.data;
+  const trimmedEmail = data.email.trim();
+  const normalizedEmail = normalizeCustomerEmail(trimmedEmail);
+  const scheduledAt = new Date(data.bookingDate);
+  const correlationId = randomUUID();
+  const idempotencyKey = `reservation-${correlationId}`;
+  const phone = data.phone ? data.phone : null;
 
-  try {
-    const result = await prisma.$transaction(async (tx) => {
-      const classified = await tx.classified.findFirst({
-        where: { slug: data.slug, status: "LIVE" },
-        select: { id: true, locationId: true },
-      });
+  for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
+    try {
+      const result = await prisma.$transaction(
+        async (tx) => {
+          const classified = await tx.classified.findFirst({
+            where: { slug: data.slug, status: "LIVE" },
+            select: { id: true, locationId: true },
+          });
 
-      if (!classified) {
-        return { success: false, message: "UNAVAILABLE" } as const;
+          if (!classified) {
+            return { success: false, message: "UNAVAILABLE" } as const;
+          }
+
+          const existingCustomer = await tx.customer.findFirst({
+            where: {
+              OR: [
+                { normalizedEmail },
+                {
+                  email: {
+                    equals: normalizedEmail,
+                    mode: "insensitive",
+                  },
+                },
+              ],
+            },
+            select: { id: true, status: true },
+          });
+
+          const customerWasCold =
+            existingCustomer?.status === CustomerStatus.COLD;
+          let customerId: number;
+
+          if (existingCustomer) {
+            const customerUpdateData: Prisma.CustomerUpdateInput = {
+              firstname: data.firstName,
+              lastname: data.lastName,
+              phone,
+              normalizedEmail,
+            };
+
+            if (customerWasCold) {
+              customerUpdateData.status = CustomerStatus.INTERESTED;
+            }
+
+            await tx.customer.update({
+              where: { id: existingCustomer.id },
+              data: customerUpdateData,
+              select: { id: true },
+            });
+
+            customerId = existingCustomer.id;
+          } else {
+            const createdCustomer = await tx.customer.create({
+              data: {
+                firstname: data.firstName,
+                lastname: data.lastName,
+                email: trimmedEmail,
+                normalizedEmail,
+                phone,
+              },
+              select: { id: true },
+            });
+
+            customerId = createdCustomer.id;
+          }
+
+          if (customerWasCold) {
+            await tx.customerLifeCycle.create({
+              data: {
+                customerId,
+                oldStatus: CustomerStatus.COLD,
+                newStatus: CustomerStatus.INTERESTED,
+                actorType: LifecycleActorType.CUSTOMER,
+                source: "RESERVATION",
+                reason: "RESERVATION",
+                correlationId,
+              },
+            });
+          }
+
+          const activeReservation = await tx.reservation.findFirst({
+            where: {
+              customerId,
+              classifiedId: classified.id,
+              status: {
+                in: [
+                  ReservationStatus.PENDING,
+                  ReservationStatus.CONFIRMED,
+                ],
+              },
+            },
+            orderBy: { id: "asc" },
+            select: {
+              id: true,
+              status: true,
+              scheduledAt: true,
+            },
+          });
+
+          if (activeReservation) {
+            const updateData: Prisma.ReservationUncheckedUpdateInput = {
+              scheduledAt,
+              termsAccepted: true,
+            };
+
+            if (classified.locationId !== null) {
+              updateData.locationId = classified.locationId;
+            }
+
+            await tx.reservation.update({
+              where: { id: activeReservation.id },
+              data: updateData,
+              select: { id: true },
+            });
+
+            await tx.reservationLifeCycle.create({
+              data: {
+                reservationId: activeReservation.id,
+                oldStatus: activeReservation.status,
+                newStatus: activeReservation.status,
+                oldScheduledAt: activeReservation.scheduledAt,
+                newScheduledAt: scheduledAt,
+                actorType: LifecycleActorType.CUSTOMER,
+                reason: "RESCHEDULED",
+                correlationId,
+              },
+            });
+
+            return { success: true, message: "RESCHEDULED" } as const;
+          }
+
+          const createData: Prisma.ReservationUncheckedCreateInput = {
+            customerId,
+            classifiedId: classified.id,
+            scheduledAt,
+            status: ReservationStatus.PENDING,
+            termsAccepted: true,
+            idempotencyKey,
+          };
+
+          if (classified.locationId !== null) {
+            createData.locationId = classified.locationId;
+          }
+
+          const reservation = await tx.reservation.create({
+            data: createData,
+            select: { id: true },
+          });
+
+          await tx.reservationLifeCycle.create({
+            data: {
+              reservationId: reservation.id,
+              oldStatus: null,
+              newStatus: ReservationStatus.PENDING,
+              oldScheduledAt: null,
+              newScheduledAt: scheduledAt,
+              actorType: LifecycleActorType.CUSTOMER,
+              reason: "CREATED",
+              correlationId,
+            },
+          });
+
+          return { success: true, message: "SUCCESS" } as const;
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      );
+
+      return { success: result.success, message: result.message };
+    } catch (error) {
+      if (
+        isRetryableTransactionError(error) &&
+        attempt < MAX_TRANSACTION_ATTEMPTS
+      ) {
+        continue;
       }
 
-      await tx.customer.upsert({
-        where: { email: data.email },
-        update: {
-          firstname: data.firstName,
-          lastname: data.lastName,
-          phone: data.phone ? data.phone : null,
-          bookingDate: new Date(data.bookingDate),
-          termsAccepted: true,
-          classifiedId: classified.id,
-          locationId: classified.locationId,
-        },
-        create: {
-          firstname: data.firstName,
-          lastname: data.lastName,
-          email: data.email,
-          phone: data.phone ? data.phone : null,
-          bookingDate: new Date(data.bookingDate),
-          termsAccepted: true,
-          classifiedId: classified.id,
-          locationId: classified.locationId,
-          status: CustomerStatus.INTERESTED,
-        },
-      });
-
-      return { success: true, message: "SUCCESS" } as const;
-    });
-
-    return { success: result.success, message: result.message };
-  } catch (error) {
-    console.error("Reservation error:", error);
-    return { success: false, message: "ERROR" };
+      console.error("Reservation error:", error);
+      return { success: false, message: "ERROR" };
+    }
   }
+
+  return { success: false, message: "ERROR" };
 }

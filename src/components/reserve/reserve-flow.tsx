@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSearchParams } from "next/navigation";
@@ -58,6 +58,11 @@ export function ReserveFlow({ classified }: ReserveFlowProps) {
     initialState,
   );
 
+  const successPath = routes.reserveSuccess(classified.slug);
+  const lastHandledSuccessState = useRef<ReservationActionState | null>(null);
+  const isSuccess =
+    state.message === "SUCCESS" || state.message === "RESCHEDULED";
+
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [termsError, setTermsError] = useState<string | null>(null);
 
@@ -65,6 +70,7 @@ export function ReserveFlow({ classified }: ReserveFlowProps) {
     register,
     handleSubmit,
     trigger,
+    reset,
     formState: { errors },
   } = useForm<ReserveFormInput>({
     resolver: zodResolver(reserveFormSchema),
@@ -129,12 +135,29 @@ export function ReserveFlow({ classified }: ReserveFlowProps) {
   };
 
   useEffect(() => {
-    if (state.success) {
-      router.push(routes.reserveSuccess(classified.slug));
+    if (!isSuccess) {
+      lastHandledSuccessState.current = null;
+      return;
     }
-  }, [classified.slug, router, state.success]);
 
-  const errorMessage = !state.success ? translateCode(state.message) : null;
+    if (lastHandledSuccessState.current === state) return;
+
+    lastHandledSuccessState.current = state;
+    reset();
+    setTermsAccepted(false);
+    setTermsError(null);
+
+    const onSuccessRoute =
+      pathname === successPath ||
+      (typeof window !== "undefined" &&
+        window.location.pathname.endsWith(successPath));
+
+    if (!onSuccessRoute) {
+      router.push(successPath);
+    }
+  }, [isSuccess, pathname, reset, router, state, successPath]);
+
+  const errorMessage = !isSuccess ? translateCode(state.message) : null;
 
   return (
     <form

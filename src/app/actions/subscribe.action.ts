@@ -1,11 +1,15 @@
 "use server";
 
+import { Prisma, SubscriptionStatus } from "@prisma/client";
+import { getLocale } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import {
+  normalizeSubscriptionEmail,
   SubscribeSchema,
   type SubscribeMessageCode,
 } from "@/app/schemas/subscribe.schema";
-import { CustomerStatus } from "@prisma/client";
+
+const SUBSCRIPTION_SOURCE = "footer";
 
 const validationMessageCodes = [
   "FIRST_NAME_REQUIRED",
@@ -14,9 +18,24 @@ const validationMessageCodes = [
 ] as const satisfies readonly SubscribeMessageCode[];
 
 function isValidationMessageCode(
-  value: string | undefined
+  value: string | undefined,
 ): value is (typeof validationMessageCodes)[number] {
   return validationMessageCodes.some((code) => code === value);
+}
+
+async function resolveLocale(): Promise<string | null> {
+  try {
+    return await getLocale();
+  } catch {
+    return null;
+  }
+}
+
+function isUniqueConstraintError(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2002"
+  );
 }
 
 export interface SubscribeActionState {
@@ -26,7 +45,7 @@ export interface SubscribeActionState {
 
 export async function subscribeAction(
   prevState: SubscribeActionState,
-  formData: FormData
+  formData: FormData,
 ): Promise<SubscribeActionState> {
   const rawData = {
     firstName: formData.get("firstName"),
@@ -46,39 +65,102 @@ export async function subscribeAction(
     };
   }
 
-  const { firstName, lastName, email } = parsed.data;
+  const trimmedEmail = parsed.data.email.trim();
+  const normalizedEmail = normalizeSubscriptionEmail(trimmedEmail);
+  const now = new Date();
+  const locale = await resolveLocale();
 
   try {
-    const existing = await prisma.customer.findUnique({
-      where: { email },
-    });
+    return await prisma.$transaction(async (tx) => {
+      const customer = await tx.customer.findFirst({
+        where: {
+          OR: [
+            { normalizedEmail },
+            { email: { equals: normalizedEmail, mode: "insensitive" } },
+          ],
+        },
+        select: { id: true },
+      });
 
-    if (existing) {
-      await prisma.customer.update({
-        where: { email },
-        data: {
-          firstname: firstName,
-          lastname: lastName,
-          // Se omite 'status' para no sobrescribir un estado más avanzado (ej. PURCHASED)
+      const existing = await tx.newsletterSubscription.findUnique({
+        where: { normalizedEmail },
+        select: {
+          id: true,
+          status: true,
+          customerId: true,
         },
       });
-    } else {
-      await prisma.customer.create({
-        data: {
-          firstname: firstName,
-          lastname: lastName,
-          email,
-          status: CustomerStatus.INTERESTED,
-          termsAccepted: true,
-        },
+
+      if (!existing) {
+        await tx.newsletterSubscription.create({
+          data: {
+            email: trimmedEmail,
+            normalizedEmail,
+            customerId: customer?.id ?? null,
+            status: SubscriptionStatus.SUBSCRIBED,
+            source: SUBSCRIPTION_SOURCE,
+            ...(locale === null ? {} : { locale }),
+            subscribedAt: now,
+            unsubscribedAt: null,
+          },
+        });
+
+        return { success: true, message: "SUBSCRIBED" } as const;
+      }
+
+      if (existing.status === SubscriptionStatus.SUBSCRIBED) {
+        if (existing.customerId === null && customer !== null) {
+          await tx.newsletterSubscription.update({
+            where: { id: existing.id },
+            data: { customerId: customer.id },
+          });
+        }
+
+        return { success: true, message: "ALREADY_SUBSCRIBED" } as const;
+      }
+
+      const wasInactive =
+        existing.status === SubscriptionStatus.UNSUBSCRIBED ||
+        existing.status === SubscriptionStatus.BOUNCED;
+
+      const updateData: Prisma.NewsletterSubscriptionUncheckedUpdateInput = {
+        email: trimmedEmail,
+        status: SubscriptionStatus.SUBSCRIBED,
+        source: SUBSCRIPTION_SOURCE,
+        subscribedAt: now,
+        unsubscribedAt: null,
+      };
+
+      if (locale !== null) {
+        updateData.locale = locale;
+      }
+
+      if (existing.customerId === null && customer !== null) {
+        updateData.customerId = customer.id;
+      }
+
+      await tx.newsletterSubscription.update({
+        where: { id: existing.id },
+        data: updateData,
       });
+
+      return {
+        success: true,
+        message: wasInactive ? "RESUBSCRIBED" : "SUBSCRIBED",
+      } as const;
+    });
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      const existing = await prisma.newsletterSubscription.findUnique({
+        where: { normalizedEmail },
+        select: { id: true },
+      });
+
+      if (existing) {
+        return { success: true, message: "ALREADY_SUBSCRIBED" };
+      }
     }
 
-    return {
-      success: true,
-      message: existing ? "ALREADY_SUBSCRIBED" : "SUCCESS",
-    };
-  } catch (error) {
     console.error("Newsletter subscription error:", error);
     return {
       success: false,

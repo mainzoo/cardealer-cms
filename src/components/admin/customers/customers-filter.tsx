@@ -14,17 +14,34 @@ const STATUS_VALUES = [
   "PURCHASED",
   "COLD",
 ] as const;
+const SORT_VALUES = [
+  "created_desc",
+  "created_asc",
+  "name_asc",
+  "status_asc",
+] as const;
+type CustomerSort = (typeof SORT_VALUES)[number];
 
 function isCustomerStatus(value: string): value is CustomerStatus {
   return (STATUS_VALUES as readonly string[]).includes(value);
 }
 
-export function CustomersFilter() {
+function isCustomerSort(value: string): value is CustomerSort {
+  return (SORT_VALUES as readonly string[]).includes(value);
+}
+
+interface CustomersFilterProps {
+  locations: { id: number; name: string }[];
+}
+
+export function CustomersFilter({ locations }: CustomersFilterProps) {
   const t = useTranslations("Admin.customers");
   const [filters, setFilters] = useQueryStates(
     {
       q: parseAsString,
       status: parseAsString,
+      locationId: parseAsString,
+      sort: parseAsString,
       page: parseAsInteger,
     },
     { shallow: false },
@@ -62,6 +79,17 @@ export function CustomersFilter() {
       ? filters.status
       : "ALL";
 
+  const activeLocation =
+    filters.locationId === "unassigned" ||
+    (filters.locationId !== null && /^\d+$/.test(filters.locationId))
+      ? filters.locationId
+      : "ALL";
+
+  const activeSort =
+    filters.sort !== null && isCustomerSort(filters.sort)
+      ? filters.sort
+      : "created_desc";
+
   const options: { value: CustomerStatus | "ALL"; label: string }[] = [
     { value: "ALL", label: t("filters.all") },
     { value: "INTERESTED", label: t("filters.INTERESTED") },
@@ -72,6 +100,17 @@ export function CustomersFilter() {
 
   const handleStatusChange = (value: CustomerStatus | "ALL") => {
     void setFilters({ status: value === "ALL" ? null : value, page: 1 });
+  };
+
+  const handleLocationChange = (value: string) => {
+    void setFilters({ locationId: value === "ALL" ? null : value, page: 1 });
+  };
+
+  const handleSortChange = (value: CustomerSort) => {
+    void setFilters({
+      sort: value === "created_desc" ? null : value,
+      page: 1,
+    });
   };
 
   const clearSearch = () => {
@@ -106,28 +145,65 @@ export function CustomersFilter() {
         )}
       </div>
 
-      <div
-        role="group"
-        aria-label={t("filters.label")}
-        className="flex flex-wrap items-center gap-1.5"
-      >
-        {options.map((option) => {
-          const isActive = activeStatus === option.value;
+      <div className="flex flex-wrap items-center gap-2">
+        <label htmlFor="customers-location-filter" className="sr-only">
+          {t("filters.location.label")}
+        </label>
+        <select
+          id="customers-location-filter"
+          value={activeLocation}
+          onChange={(event) => handleLocationChange(event.target.value)}
+          className="h-9 rounded-lg border border-border bg-background px-2 text-sm text-foreground shadow-sm transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <option value="ALL">{t("filters.location.all")}</option>
+          <option value="unassigned">{t("filters.location.unassigned")}</option>
+          {locations.map((location) => (
+            <option key={location.id} value={String(location.id)}>
+              {location.name}
+            </option>
+          ))}
+        </select>
 
-          return (
-            <Button
-              key={option.value}
-              type="button"
-              size="sm"
-              variant={isActive ? "default" : "outline"}
-              aria-pressed={isActive}
-              className="border-border"
-              onClick={() => handleStatusChange(option.value)}
-            >
-              {option.label}
-            </Button>
-          );
-        })}
+        <label htmlFor="customers-sort" className="sr-only">
+          {t("sort.label")}
+        </label>
+        <select
+          id="customers-sort"
+          value={activeSort}
+          onChange={(event) =>
+            handleSortChange(event.target.value as CustomerSort)
+          }
+          className="h-9 rounded-lg border border-border bg-background px-2 text-sm text-foreground shadow-sm transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <option value="created_desc">{t("sort.created_desc")}</option>
+          <option value="created_asc">{t("sort.created_asc")}</option>
+          <option value="name_asc">{t("sort.name_asc")}</option>
+          <option value="status_asc">{t("sort.status_asc")}</option>
+        </select>
+
+        <div
+          role="group"
+          aria-label={t("filters.label")}
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          {options.map((option) => {
+            const isActive = activeStatus === option.value;
+
+            return (
+              <Button
+                key={option.value}
+                type="button"
+                size="sm"
+                variant={isActive ? "default" : "outline"}
+                aria-pressed={isActive}
+                className="border-border"
+                onClick={() => handleStatusChange(option.value)}
+              >
+                {option.label}
+              </Button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

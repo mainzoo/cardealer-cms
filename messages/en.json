@@ -338,7 +338,19 @@
         "INTERESTED": "Interested",
         "CONTACTED": "Contacted",
         "PURCHASED": "Purchased",
-        "COLD": "Cold"
+        "COLD": "Cold",
+        "location": {
+          "label": "Filter by location",
+          "all": "All locations",
+          "unassigned": "No location assigned"
+        }
+      },
+      "sort": {
+        "label": "Sort customers",
+        "created_desc": "Newest first",
+        "created_asc": "Oldest first",
+        "name_asc": "Name A–Z",
+        "status_asc": "Status"
       },
       "statusControl": {
         "label": "Customer status",
@@ -351,6 +363,24 @@
           "ERROR": "We could not update the customer status. Please try again."
         }
       },
+      "audit": {
+        "empty": "No lifecycle events recorded.",
+        "source": "Source",
+        "actor": "Actor",
+        "correlation": "Correlation",
+        "sources": {
+          "MANUAL": "Manual",
+          "RESERVATION": "Reservation",
+          "SYSTEM": "System",
+          "MIGRATION": "Migration"
+        },
+        "actorTypes": {
+          "SYSTEM": "System",
+          "ADMIN": "Admin",
+          "CUSTOMER": "Customer",
+          "MIGRATION": "Migration"
+        }
+      },
       "table": {
         "caption": "Customers list",
         "results": "{count, plural, one {# customer} other {# customers}}",
@@ -360,6 +390,7 @@
         "location": "Location",
         "bookingDate": "Booking date",
         "status": "Status",
+        "history": "Recent activity",
         "empty": "No customers match this search."
       },
       "values": {
@@ -608,6 +639,8 @@
     "success": {
       "title": "Reservation requested",
       "description": "We received your request. Our team will contact you shortly to confirm the handover appointment.",
+      "rescheduledTitle": "Reservation updated",
+      "rescheduledDescription": "We updated your reservation for this vehicle. Our team will contact you shortly to confirm the appointment.",
       "backToVehicle": "Back to vehicle",
       "browseInventory": "Browse inventory"
     }
@@ -700,7 +733,8 @@
     "invalidEmail": "Enter a valid email address.",
     "invalidInput": "Please check your information and try again.",
     "success": "Successfully subscribed to our newsletter!",
-    "alreadySubscribed": "Your newsletter subscription has been updated.",
+    "alreadySubscribed": "You're already subscribed to our newsletter.",
+    "resubscribed": "Your newsletter subscription has been reactivated.",
     "subscribeError": "Something went wrong. Please try again later.",
     "socialLinkLabel": "Visit our {name} page",
     "rights": "All rights reserved.",

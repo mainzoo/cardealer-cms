@@ -27,6 +27,7 @@ export const reserveServerSchema = reserveFormSchema.extend({
 
 export const reservationMessageCodes = [
   "SUCCESS",
+  "RESCHEDULED",
   "UNAVAILABLE",
   "RATE_LIMITED",
   "FIRST_NAME_REQUIRED",
