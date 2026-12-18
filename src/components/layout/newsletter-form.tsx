@@ -3,7 +3,12 @@
 import React, { useActionState, useEffect, startTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { SubscribeSchema, type SubscribeInput } from "@/app/schemas/subscribe.schema";
+import {
+  SubscribeSchema,
+  subscribeMessageCodes,
+  type SubscribeInput,
+  type SubscribeMessageCode,
+} from "@/app/schemas/subscribe.schema";
 import { subscribeAction, type SubscribeActionState } from "@/app/actions/subscribe.action";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +19,43 @@ const initialState: SubscribeActionState = {
   success: false,
   message: "",
 };
+
+/**
+ * Mapeo tipado entre los códigos que devuelve `subscribe.action.ts` (y los que
+ * emite `SubscribeSchema`) y las claves reales del namespace `Footer`.
+ *
+ * `satisfies Record<SubscribeMessageCode, FooterMessageKey>` obliga a cubrir
+ * todos los códigos y a que cada valor sea una clave válida del namespace: si
+ * se añade un código nuevo al esquema, el compilador exige su traducción.
+ */
+type FooterMessageKey =
+  | "firstNameRequired"
+  | "lastNameRequired"
+  | "invalidEmail"
+  | "invalidInput"
+  | "success"
+  | "alreadySubscribed"
+  | "subscribeError";
+
+const subscribeMessageKeyByCode = {
+  SUCCESS: "success",
+  ALREADY_SUBSCRIBED: "alreadySubscribed",
+  FIRST_NAME_REQUIRED: "firstNameRequired",
+  LAST_NAME_REQUIRED: "lastNameRequired",
+  INVALID_EMAIL: "invalidEmail",
+  INVALID_INPUT: "invalidInput",
+  ERROR: "subscribeError",
+} as const satisfies Record<SubscribeMessageCode, FooterMessageKey>;
+
+/** Fallback cuando un código no reconocido llega desde el servidor. */
+const actionMessageFallback: FooterMessageKey = "subscribeError";
+
+/** Fallback para mensajes de validación de campos del formulario. */
+const fieldErrorFallback: FooterMessageKey = "invalidInput";
+
+function isSubscribeMessageCode(code: string): code is SubscribeMessageCode {
+  return subscribeMessageCodes.some((known) => known === code);
+}
 
 /**
  * El footer mantiene fondo oscuro constante (`bg-footer`) en ambos temas, por lo
@@ -29,20 +71,30 @@ const fieldClassName =
 export function NewsletterForm() {
   const t = useTranslations("Footer");
   const [state, formAction, isPending] = useActionState(subscribeAction, initialState);
-  const validationMessage = (code: string | undefined) => {
-    switch (code) {
-      case "FIRST_NAME_REQUIRED":
-        return t("firstNameRequired");
-      case "LAST_NAME_REQUIRED":
-        return t("lastNameRequired");
-      case "INVALID_EMAIL":
-        return t("invalidEmail");
-      case undefined:
-        return null;
-      default:
-        return t("invalidInput");
-    }
+
+  /**
+   * Resuelve un código a una clave válida del namespace `Footer` y la traduce.
+   * `t.has` no lanza: si la clave (o el fallback) no existiera en los mensajes,
+   * cae al fallback sin provocar un `MISSING_MESSAGE`.
+   */
+  const translateFooterMessage = (
+    code: string | null | undefined,
+    fallback: FooterMessageKey,
+  ) => {
+    if (!code) return null;
+    const key = isSubscribeMessageCode(code)
+      ? subscribeMessageKeyByCode[code]
+      : fallback;
+    return t(t.has(key) ? key : fallback);
   };
+
+  const validationMessage = (code: string | undefined) =>
+    translateFooterMessage(code, fieldErrorFallback);
+
+  const feedbackMessage = translateFooterMessage(
+    state.message,
+    actionMessageFallback,
+  );
 
   const {
     register,
@@ -77,7 +129,7 @@ export function NewsletterForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
-      {state.message && (
+      {feedbackMessage && (
         <div
           className={`flex items-center gap-2 rounded-lg p-2.5 text-xs font-medium ${
             state.success
@@ -90,7 +142,7 @@ export function NewsletterForm() {
           ) : (
             <AlertCircle className="h-4 w-4 shrink-0" />
           )}
-          <span>{t(state.message)}</span>
+          <span>{feedbackMessage}</span>
         </div>
       )}
 
