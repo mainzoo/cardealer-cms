@@ -320,7 +320,54 @@
     },
     "customers": {
       "title": "Clientes",
-      "subtitle": "Revisa consultas, reservas y el estado del ciclo de vida de los clientes."
+      "subtitle": "Revisa consultas, reservas y el estado del ciclo de vida de los clientes.",
+      "search": {
+        "label": "Buscar clientes",
+        "placeholder": "Busca por nombre, correo o teléfono",
+        "clear": "Limpiar búsqueda"
+      },
+      "filters": {
+        "label": "Filtrar por estado",
+        "all": "Todos",
+        "INTERESTED": "Interesado",
+        "CONTACTED": "Contactado",
+        "PURCHASED": "Comprado",
+        "COLD": "Frío"
+      },
+      "statusControl": {
+        "label": "Estado del cliente",
+        "updating": "Actualizando estado...",
+        "updated": "Estado del cliente actualizado.",
+        "errors": {
+          "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+          "INVALID_INPUT": "El estado seleccionado no es válido.",
+          "NOT_FOUND": "Este cliente ya no existe.",
+          "ERROR": "No pudimos actualizar el estado del cliente. Inténtalo de nuevo."
+        }
+      },
+      "table": {
+        "caption": "Lista de clientes",
+        "results": "{count, plural, one {# cliente} other {# clientes}}",
+        "customer": "Cliente",
+        "phone": "Teléfono",
+        "vehicle": "Vehículo",
+        "location": "Sucursal",
+        "bookingDate": "Fecha de reserva",
+        "status": "Estado",
+        "empty": "Ningún cliente coincide con esta búsqueda."
+      },
+      "values": {
+        "noPhone": "Sin teléfono",
+        "noVehicle": "Sin vehículo asignado",
+        "noBookingDate": "Sin fecha programada",
+        "noLocation": "Sin sucursal"
+      },
+      "pagination": {
+        "label": "Paginación de clientes",
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "pageNumber": "Ir a la página {page}"
+      }
     },
     "settings": {
       "title": "Configuración",
