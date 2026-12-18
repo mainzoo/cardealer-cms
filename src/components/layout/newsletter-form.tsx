@@ -15,6 +15,17 @@ const initialState: SubscribeActionState = {
   message: "",
 };
 
+/**
+ * El footer mantiene fondo oscuro constante (`bg-footer`) en ambos temas, por lo
+ * que los inputs no pueden usar los tokens genéricos de tema (`bg-background`,
+ * `border-input`, `text-foreground`): en modo claro dejarían fondo blanco con
+ * texto claro. Se fijan explícitamente los tokens del footer y se anulan los
+ * overrides `dark:*` del `Input` base para que el resultado sea idéntico en
+ * ambos temas.
+ */
+const fieldClassName =
+  "border-footer-border bg-white/5 text-footer-foreground text-xs placeholder:text-footer-foreground/60 focus-visible:border-footer-hover focus-visible:ring-footer-hover/30 disabled:bg-white/10 dark:border-footer-border dark:bg-white/5 dark:disabled:bg-white/10";
+
 export function NewsletterForm() {
   const t = useTranslations("Footer");
   const [state, formAction, isPending] = useActionState(subscribeAction, initialState);
@@ -89,7 +100,7 @@ export function NewsletterForm() {
             placeholder={t("firstNamePlaceholder")}
             {...register("firstName")}
             disabled={isPending}
-            className="bg-background text-xs"
+            className={fieldClassName}
           />
           {errors.firstName && (
             <p className="text-[10px] text-destructive">
@@ -102,7 +113,7 @@ export function NewsletterForm() {
             placeholder={t("lastNamePlaceholder")}
             {...register("lastName")}
             disabled={isPending}
-            className="bg-background text-xs"
+            className={fieldClassName}
           />
           {errors.lastName && (
             <p className="text-[10px] text-destructive">
@@ -118,7 +129,7 @@ export function NewsletterForm() {
           placeholder={t("emailPlaceholder")}
           {...register("email")}
           disabled={isPending}
-          className="bg-background text-xs"
+          className={fieldClassName}
         />
         {errors.email && (
           <p className="text-[10px] text-destructive">
@@ -130,7 +141,7 @@ export function NewsletterForm() {
       <Button
         type="submit"
         disabled={isPending}
-        className="w-full text-xs font-semibold uppercase tracking-wider"
+        className="w-full bg-footer-hover text-xs font-semibold uppercase tracking-wider text-mv-black hover:bg-footer-hover/85 focus-visible:border-footer-hover focus-visible:ring-footer-hover/40"
         size="sm"
       >
         {isPending ? (
