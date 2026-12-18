@@ -1,27 +1,32 @@
 model Customer {
-    id        Int      @id @default(autoincrement())
-    firstname      String @map("first_name")
-    lastname     String @map("last_name")
-    email     String   @unique
-    phone     String?
-    bookingDate DateTime? @map("booking_date")
-    termsAccepted Boolean @default(false) @map("terms_accepted")
-    status   CustomerStatus @default(INTERESTED)
-    classifiedId Int? @map("classified_id")
-    classified Classified? @relation(fields: [classifiedId], references: [id], onDelete: Cascade)
-    locationId Int? @map("location_id")
-    location Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
-    lifecycle CustomerLifeCycle[]
-    createdAt DateTime @default(now()) @map("created_at")
-    updatedAt DateTime @updatedAt @map("updated_at")
+  id                     Int                     @id @default(autoincrement())
+  firstname              String                  @map("first_name")
+  lastname               String                  @map("last_name")
+  email                  String                  @unique
+  normalizedEmail        String?                 @map("normalized_email")
+  phone                  String?
+  bookingDate            DateTime?               @map("booking_date")
+  termsAccepted          Boolean                 @default(false) @map("terms_accepted")
+  status                 CustomerStatus          @default(INTERESTED)
+  classifiedId           Int?                    @map("classified_id")
+  classified             Classified?             @relation(fields: [classifiedId], references: [id], onDelete: Restrict)
+  locationId             Int?                    @map("location_id")
+  location               Location?               @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  lifecycle              CustomerLifeCycle[]
+  reservations           Reservation[]
+  newsletterSubscription NewsletterSubscription?
+  createdAt              DateTime                @default(now()) @map("created_at")
+  updatedAt              DateTime                @updatedAt @map("updated_at")
 
-    @@index([locationId])
-    @@map("customers")
+  @@index([status])
+  @@index([createdAt])
+  @@index([locationId])
+  @@map("customers")
 }
 
 enum CustomerStatus {
-    INTERESTED
-    CONTACTED
-    PURCHASED
-    COLD
+  INTERESTED
+  CONTACTED
+  PURCHASED
+  COLD
 }

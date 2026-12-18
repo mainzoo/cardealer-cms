@@ -1,0 +1,25 @@
+enum SubscriptionStatus {
+  PENDING_OPT_IN
+  SUBSCRIBED
+  UNSUBSCRIBED
+  BOUNCED
+}
+
+model NewsletterSubscription {
+  id              Int                @id @default(autoincrement())
+  email           String
+  normalizedEmail String             @unique @map("normalized_email")
+  customerId      Int?               @unique @map("customer_id")
+  customer        Customer?          @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  status          SubscriptionStatus @default(PENDING_OPT_IN)
+  source          String?
+  locale          String?
+  policyVersion   String?            @map("policy_version")
+  subscribedAt    DateTime?          @map("subscribed_at") @db.Timestamptz(3)
+  unsubscribedAt  DateTime?          @map("unsubscribed_at") @db.Timestamptz(3)
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status])
+  @@map("newsletter_subscriptions")
+}
