@@ -1,13 +1,16 @@
 "use client";
 
-import { useState, useTransition, type ChangeEvent } from "react";
+import { useState, useTransition } from "react";
 import type { CustomerStatus } from "@prisma/client";
+import { LoaderCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   updateCustomerStatusAction,
   type CustomerStatusMessageCode,
 } from "@/app/actions/customer-status.action";
+import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 
 const STATUS_VALUES = [
   "INTERESTED",
@@ -33,6 +36,9 @@ export function CustomerStatusControl({
   const [lastStatus, setLastStatus] = useState<CustomerStatus>(status);
   const [feedback, setFeedback] =
     useState<CustomerStatusMessageCode | null>(null);
+  const [pendingStatus, setPendingStatus] = useState<CustomerStatus | null>(
+    null,
+  );
   const [isPending, startTransition] = useTransition();
 
   // Mantiene el control sincronizado cuando el servidor refresca la fila.
@@ -63,14 +69,13 @@ export function CustomerStatusControl({
     }
   };
 
-  const handleChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    const next = STATUS_VALUES.find((value) => value === event.target.value);
-
-    if (next === undefined || next === selected) return;
+  const handleChange = (next: CustomerStatus) => {
+    if (next === selected || isPending) return;
 
     const previous = selected;
 
     setSelected(next);
+    setPendingStatus(next);
     setFeedback(null);
 
     const formData = new FormData();
@@ -79,6 +84,8 @@ export function CustomerStatusControl({
 
     startTransition(async () => {
       const result = await updateCustomerStatusAction(formData);
+
+      setPendingStatus(null);
 
       if (!result.success) {
         setSelected(previous);
@@ -95,20 +102,44 @@ export function CustomerStatusControl({
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <select
-        value={selected}
-        onChange={handleChange}
-        disabled={isPending}
+      <div
+        role="group"
         aria-label={`${t("statusControl.label")}: ${name}`}
         aria-busy={isPending}
-        className="h-8 w-full min-w-28 rounded-lg border border-input bg-transparent px-2 text-xs font-medium text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60"
+        className="flex flex-wrap items-center gap-1"
       >
-        {STATUS_VALUES.map((value) => (
-          <option key={value} value={value}>
-            {statusLabels[value]}
-          </option>
-        ))}
-      </select>
+        {STATUS_VALUES.map((value) => {
+          const isActive = value === selected;
+
+          return (
+            <Button
+              key={value}
+              type="button"
+              size="xs"
+              variant={isActive ? "default" : "outline"}
+              disabled={isPending}
+              aria-current={isActive ? "true" : undefined}
+              aria-pressed={isActive}
+              aria-label={statusLabels[value]}
+              className={cn(
+                isActive
+                  ? "font-semibold shadow-sm ring-2 ring-ring/40"
+                  : "border-border text-muted-foreground hover:text-foreground",
+              )}
+              onClick={() => handleChange(value)}
+            >
+              {pendingStatus === value ? (
+                <LoaderCircle
+                  className="size-3.5 animate-spin"
+                  aria-hidden="true"
+                />
+              ) : (
+                statusLabels[value]
+              )}
+            </Button>
+          );
+        })}
+      </div>
 
       {isPending ? (
         <p

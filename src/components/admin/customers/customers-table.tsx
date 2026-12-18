@@ -45,7 +45,7 @@ export function CustomersTable({ rows }: CustomersTableProps) {
             <th scope="col" className={headCellClass}>
               {t("table.bookingDate")}
             </th>
-            <th scope="col" className={headCellClass}>
+            <th scope="col" className={`${headCellClass} min-w-[19rem]`}>
               {t("table.status")}
             </th>
           </tr>
@@ -113,7 +113,7 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                 >
                   {row.bookingLabel ?? t("values.noBookingDate")}
                 </td>
-                <td className={bodyCellClass}>
+                <td className={`${bodyCellClass} min-w-[19rem]`}>
                   <CustomerStatusControl
                     id={row.id}
                     name={row.name}

@@ -27,9 +27,15 @@ export function ClassifiedRowActions({
   const t = useTranslations("Admin.classifieds");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [errorCode, setErrorCode] = useState<
-    "" | "SOLD_NOT_DELETABLE" | "ERROR"
+  const [feedback, setFeedback] = useState<
+    "" | "STATUS_UPDATED" | "SOLD_NOT_DELETABLE" | "ERROR"
   >("");
+  const [pendingKind, setPendingKind] = useState<"status" | "delete" | null>(
+    null,
+  );
+  const [pendingStatus, setPendingStatus] = useState<ClassifiedStatus | null>(
+    null,
+  );
   const isSold = status === "SOLD";
 
   const statusLabel = (value: ClassifiedStatus) => {
@@ -44,9 +50,11 @@ export function ClassifiedRowActions({
   };
 
   const changeStatus = (next: ClassifiedStatus) => {
-    if (next === status) return;
+    if (next === status || isPending) return;
 
-    setErrorCode("");
+    setFeedback("");
+    setPendingKind("status");
+    setPendingStatus(next);
     const formData = new FormData();
     formData.append("id", String(id));
     formData.append("status", next);
@@ -54,28 +62,35 @@ export function ClassifiedRowActions({
     startTransition(async () => {
       const result = await updateClassifiedStatusAction(formData);
 
+      setPendingKind(null);
+      setPendingStatus(null);
+
       if (!result.success) {
-        setErrorCode("ERROR");
+        setFeedback("ERROR");
         return;
       }
 
+      setFeedback("STATUS_UPDATED");
       router.refresh();
     });
   };
 
   const remove = () => {
-    if (isSold) return;
+    if (isSold || isPending) return;
     if (!window.confirm(t("actions.confirmDelete"))) return;
 
-    setErrorCode("");
+    setFeedback("");
+    setPendingKind("delete");
     const formData = new FormData();
     formData.append("id", String(id));
 
     startTransition(async () => {
       const result = await deleteClassifiedAction(formData);
 
+      setPendingKind(null);
+
       if (!result.success) {
-        setErrorCode(
+        setFeedback(
           result.message === "SOLD_NOT_DELETABLE"
             ? "SOLD_NOT_DELETABLE"
             : "ERROR",
@@ -89,7 +104,10 @@ export function ClassifiedRowActions({
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <div className="flex items-center justify-end gap-1">
+      <div
+        className="flex items-center justify-end gap-1"
+        aria-busy={isPending}
+      >
         {STATUS_OPTIONS.map((value) => (
           <Button
             key={value}
@@ -106,7 +124,14 @@ export function ClassifiedRowActions({
             )}
             onClick={() => changeStatus(value)}
           >
-            {statusLabel(value)}
+            {pendingKind === "status" && pendingStatus === value ? (
+              <LoaderCircle
+                className="size-3.5 animate-spin"
+                aria-hidden="true"
+              />
+            ) : (
+              statusLabel(value)
+            )}
           </Button>
         ))}
 
@@ -148,7 +173,7 @@ export function ClassifiedRowActions({
             isSold ? t("actions.soldDeleteBlocked") : t("actions.delete")
           }
         >
-          {isPending ? (
+          {pendingKind === "delete" ? (
             <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
           ) : (
             <Trash2 className="size-3.5" aria-hidden="true" />
@@ -156,11 +181,21 @@ export function ClassifiedRowActions({
         </Button>
       </div>
 
-      {errorCode && (
-        <p role="alert" className="text-xs text-destructive">
-          {errorCode === "SOLD_NOT_DELETABLE"
-            ? t("actions.soldDeleteBlocked")
-            : t("table.actionError")}
+      {feedback !== "" && (
+        <p
+          role={feedback === "STATUS_UPDATED" ? "status" : "alert"}
+          aria-live={feedback === "STATUS_UPDATED" ? "polite" : "assertive"}
+          className={
+            feedback === "STATUS_UPDATED"
+              ? "text-xs text-muted-foreground"
+              : "text-xs text-destructive"
+          }
+        >
+          {feedback === "STATUS_UPDATED"
+            ? t("actions.statusUpdated")
+            : feedback === "SOLD_NOT_DELETABLE"
+              ? t("actions.soldDeleteBlocked")
+              : t("table.actionError")}
         </p>
       )}
     </div>

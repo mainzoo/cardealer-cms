@@ -153,13 +153,19 @@
     "classifieds": {
       "title": "Classifieds",
       "subtitle": "Manage vehicle listings, availability and publishing status.",
+      "search": {
+        "label": "Search classifieds",
+        "placeholder": "Search by title, VIN, make or model",
+        "clear": "Clear search"
+      },
       "actions": {
         "create": "New classified",
         "delete": "Delete",
         "confirmDelete": "Delete this classified? This action cannot be undone.",
         "soldDeleteBlocked": "Sold classifieds cannot be deleted.",
         "soldEditBlocked": "Sold classifieds cannot be edited.",
-        "edit": "Edit"
+        "edit": "Edit",
+        "statusUpdated": "Status updated."
       },
       "filters": {
         "label": "Filter by status",

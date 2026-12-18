@@ -153,13 +153,19 @@
     "classifieds": {
       "title": "Anuncios",
       "subtitle": "Gestiona los vehículos publicados, su disponibilidad y estado de publicación.",
+      "search": {
+        "label": "Buscar anuncios",
+        "placeholder": "Busca por título, VIN, marca o modelo",
+        "clear": "Limpiar búsqueda"
+      },
       "actions": {
         "create": "Nuevo anuncio",
         "delete": "Eliminar",
         "confirmDelete": "¿Eliminar este anuncio? Esta acción no se puede deshacer.",
         "soldDeleteBlocked": "Los anuncios vendidos no se pueden eliminar.",
         "soldEditBlocked": "Los anuncios vendidos no se pueden editar.",
-        "edit": "Editar"
+        "edit": "Editar",
+        "statusUpdated": "Estado actualizado."
       },
       "filters": {
         "label": "Filtrar por estado",

@@ -3,7 +3,7 @@ export const instant = false;
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import type { ClassifiedStatus } from "@prisma/client";
+import type { ClassifiedStatus, Prisma } from "@prisma/client";
 import { ClassifiedsFilter } from "@/components/admin/classifieds/classifieds-filter";
 import { ClassifiedsPagination } from "@/components/admin/classifieds/classifieds-pagination";
 import {
@@ -36,6 +36,16 @@ function readPage(value: string | string[] | undefined): number {
   return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 1;
 }
 
+function readQuery(value: string | string[] | undefined): string | null {
+  const raw = Array.isArray(value) ? value[0] : value;
+
+  if (typeof raw !== "string") return null;
+
+  const trimmed = raw.trim();
+
+  return trimmed === "" ? null : trimmed.slice(0, 120);
+}
+
 function ClassifiedsSkeleton() {
   return (
     <div aria-hidden="true" className="flex animate-pulse flex-col gap-4">
@@ -60,8 +70,24 @@ async function ClassifiedsContent({
 
   const resolved = await searchParams;
   const status = readStatus(resolved.status);
+  const query = readQuery(resolved.q);
   const requestedPage = readPage(resolved.page);
-  const where = status ? { status } : {};
+
+  const where: Prisma.ClassifiedWhereInput = {};
+
+  if (status !== null) {
+    where.status = status;
+  }
+
+  if (query !== null) {
+    where.OR = [
+      { title: { contains: query, mode: "insensitive" } },
+      { slug: { contains: query, mode: "insensitive" } },
+      { vin: { contains: query, mode: "insensitive" } },
+      { make: { is: { name: { contains: query, mode: "insensitive" } } } },
+      { model: { is: { name: { contains: query, mode: "insensitive" } } } },
+    ];
+  }
 
   const [total, makes, models, variants, locations] = await Promise.all([
     prisma.classified.count({ where }),
@@ -138,8 +164,10 @@ async function ClassifiedsContent({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <ClassifiedsFilter />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <ClassifiedsFilter />
+        </div>
         <CreateClassifiedDialog
           makes={makes}
           models={models}
