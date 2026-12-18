@@ -153,13 +153,19 @@
     "classifieds": {
       "title": "Classifieds",
       "subtitle": "Manage vehicle listings, availability and publishing status.",
+      "search": {
+        "label": "Search classifieds",
+        "placeholder": "Search by title, VIN, make or model",
+        "clear": "Clear search"
+      },
       "actions": {
         "create": "New classified",
         "delete": "Delete",
         "confirmDelete": "Delete this classified? This action cannot be undone.",
         "soldDeleteBlocked": "Sold classifieds cannot be deleted.",
         "soldEditBlocked": "Sold classifieds cannot be edited.",
-        "edit": "Edit"
+        "edit": "Edit",
+        "statusUpdated": "Status updated."
       },
       "filters": {
         "label": "Filter by status",
@@ -320,7 +326,54 @@
     },
     "customers": {
       "title": "Customers",
-      "subtitle": "Review customer enquiries, reservations and lifecycle status."
+      "subtitle": "Review customer enquiries, reservations and lifecycle status.",
+      "search": {
+        "label": "Search customers",
+        "placeholder": "Search by name, email or phone",
+        "clear": "Clear search"
+      },
+      "filters": {
+        "label": "Filter by status",
+        "all": "All",
+        "INTERESTED": "Interested",
+        "CONTACTED": "Contacted",
+        "PURCHASED": "Purchased",
+        "COLD": "Cold"
+      },
+      "statusControl": {
+        "label": "Customer status",
+        "updating": "Updating status...",
+        "updated": "Customer status updated.",
+        "errors": {
+          "UNAUTHORIZED": "Your session is not authorized for this action.",
+          "INVALID_INPUT": "The selected status is not valid.",
+          "NOT_FOUND": "This customer no longer exists.",
+          "ERROR": "We could not update the customer status. Please try again."
+        }
+      },
+      "table": {
+        "caption": "Customers list",
+        "results": "{count, plural, one {# customer} other {# customers}}",
+        "customer": "Customer",
+        "phone": "Phone",
+        "vehicle": "Vehicle",
+        "location": "Location",
+        "bookingDate": "Booking date",
+        "status": "Status",
+        "empty": "No customers match this search."
+      },
+      "values": {
+        "noPhone": "No phone",
+        "noVehicle": "No vehicle assigned",
+        "noBookingDate": "Not scheduled",
+        "noLocation": "No location"
+      },
+      "pagination": {
+        "label": "Customers pagination",
+        "previous": "Previous",
+        "next": "Next",
+        "pageNumber": "Go to page {page}"
+      }
     },
     "settings": {
       "title": "Settings",

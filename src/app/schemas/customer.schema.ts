@@ -1,6 +1,19 @@
+import type { CustomerStatus } from "@prisma/client";
 import { z } from "zod";
 
 const phonePattern = /^\+?[\d\s().-]{7,30}$/;
+
+export const customerStatusValues = [
+  "INTERESTED",
+  "CONTACTED",
+  "PURCHASED",
+  "COLD",
+] as const satisfies readonly CustomerStatus[];
+
+export const updateCustomerStatusSchema = z.object({
+  id: z.number().int().positive(),
+  status: z.enum(customerStatusValues),
+});
 
 export const customerSchema = z.object({
   firstName: z
