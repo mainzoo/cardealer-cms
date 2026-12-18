@@ -338,7 +338,19 @@
         "INTERESTED": "Interesado",
         "CONTACTED": "Contactado",
         "PURCHASED": "Comprado",
-        "COLD": "Frío"
+        "COLD": "Frío",
+        "location": {
+          "label": "Filtrar por sucursal",
+          "all": "Todas las sucursales",
+          "unassigned": "Sin sucursal asignada"
+        }
+      },
+      "sort": {
+        "label": "Ordenar clientes",
+        "created_desc": "Más recientes primero",
+        "created_asc": "Más antiguos primero",
+        "name_asc": "Nombre A–Z",
+        "status_asc": "Estado"
       },
       "statusControl": {
         "label": "Estado del cliente",
@@ -351,6 +363,24 @@
           "ERROR": "No pudimos actualizar el estado del cliente. Inténtalo de nuevo."
         }
       },
+      "audit": {
+        "empty": "No hay eventos de ciclo de vida registrados.",
+        "source": "Origen",
+        "actor": "Actor",
+        "correlation": "Correlación",
+        "sources": {
+          "MANUAL": "Manual",
+          "RESERVATION": "Reserva",
+          "SYSTEM": "Sistema",
+          "MIGRATION": "Migración"
+        },
+        "actorTypes": {
+          "SYSTEM": "Sistema",
+          "ADMIN": "Administrador",
+          "CUSTOMER": "Cliente",
+          "MIGRATION": "Migración"
+        }
+      },
       "table": {
         "caption": "Lista de clientes",
         "results": "{count, plural, one {# cliente} other {# clientes}}",
@@ -360,6 +390,7 @@
         "location": "Sucursal",
         "bookingDate": "Fecha de reserva",
         "status": "Estado",
+        "history": "Actividad reciente",
         "empty": "Ningún cliente coincide con esta búsqueda."
       },
       "values": {

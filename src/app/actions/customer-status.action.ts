@@ -1,7 +1,8 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { Prisma } from "@prisma/client";
+import { LifecycleActorType, Prisma } from "@prisma/client";
 import { auth } from "@/auth";
 import { updateCustomerStatusSchema } from "@/app/schemas/customer.schema";
 import { routes } from "@/config/routes";
@@ -21,13 +22,17 @@ export interface CustomerStatusActionState {
   message: CustomerStatusMessageCode;
 }
 
-async function isAuthorized(): Promise<boolean> {
+async function getAuthorizedUserId(): Promise<string | null> {
   const session = await auth();
 
-  return (
-    typeof session?.user?.id === "string" &&
-    session.user.require2fa === false
-  );
+  if (
+    typeof session?.user?.id !== "string" ||
+    session.user.require2fa !== false
+  ) {
+    return null;
+  }
+
+  return session.user.id;
 }
 
 function fail(message: CustomerStatusMessageCode): CustomerStatusActionState {
@@ -50,12 +55,14 @@ function revalidateCustomersPath(): void {
 
 /**
  * Actualiza el estado de un cliente desde el listado administrativo.
- * No escribe `CustomerLifeCycle`: la auditoría queda fuera de esta fase.
+ * El cambio y su evento de auditoría se escriben en la misma transacción.
  */
 export async function updateCustomerStatusAction(
   formData: FormData,
 ): Promise<CustomerStatusActionState> {
-  if (!(await isAuthorized())) {
+  const actorId = await getAuthorizedUserId();
+
+  if (actorId === null) {
     return fail("UNAUTHORIZED");
   }
 
@@ -69,11 +76,47 @@ export async function updateCustomerStatusAction(
   }
 
   try {
-    await prisma.customer.update({
-      where: { id: parsed.data.id },
-      data: { status: parsed.data.status },
-      select: { id: true },
+    const result = await prisma.$transaction(async (tx) => {
+      const current = await tx.customer.findUnique({
+        where: { id: parsed.data.id },
+        select: { status: true },
+      });
+
+      if (!current) {
+        return { success: false, message: "NOT_FOUND" } as const;
+      }
+
+      if (current.status === parsed.data.status) {
+        return { success: true, message: "SUCCESS" } as const;
+      }
+
+      await tx.customer.update({
+        where: { id: parsed.data.id },
+        data: { status: parsed.data.status },
+        select: { id: true },
+      });
+
+      await tx.customerLifeCycle.create({
+        data: {
+          customerId: parsed.data.id,
+          oldStatus: current.status,
+          newStatus: parsed.data.status,
+          actorType: LifecycleActorType.ADMIN,
+          actorId,
+          source: "MANUAL",
+          correlationId: randomUUID(),
+          changedAt: new Date(),
+        },
+      });
+
+      return { success: true, message: "SUCCESS" } as const;
     });
+
+    if (result.success) {
+      revalidateCustomersPath();
+    }
+
+    return { success: result.success, message: result.message };
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -85,8 +128,4 @@ export async function updateCustomerStatusAction(
     console.error("[customers] updateCustomerStatusAction failed", error);
     return fail("ERROR");
   }
-
-  revalidateCustomersPath();
-
-  return { success: true, message: "SUCCESS" };
 }
