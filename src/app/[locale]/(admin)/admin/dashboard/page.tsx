@@ -218,9 +218,15 @@ async function getDashboardOperationsData() {
         lastname: true,
         email: true,
         status: true,
-        bookingDate: true,
         createdAt: true,
-        classified: { select: { title: true } },
+        reservations: {
+          take: 1,
+          orderBy: [{ scheduledAt: "desc" }, { id: "desc" }],
+          select: {
+            scheduledAt: true,
+            classified: { select: { title: true } },
+          },
+        },
       },
     }),
   ]);
@@ -437,15 +443,21 @@ async function DashboardOperations({ locale }: { locale: string }) {
   });
 
   const recentRows: RecentCustomerRow[] = operations.recentCustomers.map(
-    (customer) => ({
-      id: customer.id,
-      name: `${customer.firstname} ${customer.lastname}`.trim(),
-      email: customer.email,
-      vehicleTitle: customer.classified?.title ?? null,
-      status: customer.status,
-      statusLabel: customerStatusLabels[customer.status],
-      dateLabel: dateFormatter.format(customer.bookingDate ?? customer.createdAt),
-    }),
+    (customer) => {
+      const reservation = customer.reservations[0] ?? null;
+
+      return {
+        id: customer.id,
+        name: `${customer.firstname} ${customer.lastname}`.trim(),
+        email: customer.email,
+        vehicleTitle: reservation?.classified?.title ?? null,
+        status: customer.status,
+        statusLabel: customerStatusLabels[customer.status],
+        dateLabel: dateFormatter.format(
+          reservation?.scheduledAt ?? customer.createdAt,
+        ),
+      };
+    },
   );
 
   return (

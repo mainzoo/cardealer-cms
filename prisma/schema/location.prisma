@@ -15,7 +15,6 @@ model Location {
   longitude     Float?
   isActive      Boolean       @default(true) @map("is_active")
   classifieds   Classified[]
-  customers     Customer[]
   reservations  Reservation[]
   users         User[]
   createdAt     DateTime      @default(now()) @map("created_at")

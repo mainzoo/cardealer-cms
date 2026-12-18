@@ -1,6 +1,17 @@
+/**
+ * HISTORICAL BACKFILL — EXPAND phase only.
+ *
+ * This script populated the EXPAND-era `customers.normalized_email` value and
+ * migrated legacy reservation data from `customers`. It is retained for audit
+ * and reference only and is NOT executable after the CONTRACT migration, which
+ * removes the legacy `booking_date`, `classified_id`, `location_id` and
+ * `terms_accepted` columns from `customers`.
+ *
+ * Do not run this script against a CONTRACT-applied database.
+ */
 import "dotenv/config";
 
-import { prisma } from "../src/lib/prisma";
+import { prisma } from "../../src/lib/prisma";
 
 const LEGACY_PREFIX = "legacy-customer-";
 
