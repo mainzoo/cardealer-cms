@@ -35,11 +35,13 @@ type FooterMessageKey =
   | "invalidInput"
   | "success"
   | "alreadySubscribed"
+  | "resubscribed"
   | "subscribeError";
 
 const subscribeMessageKeyByCode = {
-  SUCCESS: "success",
+  SUBSCRIBED: "success",
   ALREADY_SUBSCRIBED: "alreadySubscribed",
+  RESUBSCRIBED: "resubscribed",
   FIRST_NAME_REQUIRED: "firstNameRequired",
   LAST_NAME_REQUIRED: "lastNameRequired",
   INVALID_EMAIL: "invalidEmail",
