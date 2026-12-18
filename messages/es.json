@@ -608,6 +608,8 @@
     "success": {
       "title": "Reserva solicitada",
       "description": "Recibimos tu solicitud. Nuestro equipo se pondrá en contacto contigo en breve para confirmar la cita de entrega.",
+      "rescheduledTitle": "Reserva actualizada",
+      "rescheduledDescription": "Actualizamos tu reserva para este vehículo. Nuestro equipo se pondrá en contacto contigo en breve para confirmar la cita.",
       "backToVehicle": "Volver al vehículo",
       "browseInventory": "Explorar inventario"
     }

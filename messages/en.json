@@ -608,6 +608,8 @@
     "success": {
       "title": "Reservation requested",
       "description": "We received your request. Our team will contact you shortly to confirm the handover appointment.",
+      "rescheduledTitle": "Reservation updated",
+      "rescheduledDescription": "We updated your reservation for this vehicle. Our team will contact you shortly to confirm the appointment.",
       "backToVehicle": "Back to vehicle",
       "browseInventory": "Browse inventory"
     }
