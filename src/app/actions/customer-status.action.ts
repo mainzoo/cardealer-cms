@@ -3,16 +3,17 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { LifecycleActorType, Prisma } from "@prisma/client";
-import { auth } from "@/auth";
 import { updateCustomerStatusSchema } from "@/app/schemas/customer.schema";
 import { routes } from "@/config/routes";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { getAuthorization } from "@/lib/auth/authorization";
 import { prisma } from "@/lib/prisma";
 
 export type CustomerStatusMessageCode =
   | "SUCCESS"
   | "UNAUTHORIZED"
+  | "FORBIDDEN"
   | "INVALID_INPUT"
   | "NOT_FOUND"
   | "CONFLICT"
@@ -21,29 +22,6 @@ export type CustomerStatusMessageCode =
 export interface CustomerStatusActionState {
   success: boolean;
   message: CustomerStatusMessageCode;
-}
-
-/**
- * Autoriza la mutación administrativa.
- *
- * NOTA (Fase 3): Prisma `User`, `Session` y el tipo de `auth()` no exponen
- * ningún rol, y no existe allowlist de administradores en el repo. Hoy la
- * autorización real es «sesión válida con 2FA completado»; el `AdminGuard` del
- * layout aplica la misma regla. No se añade una comprobación de rol porque
- * requeriría un cambio de esquema/tipos que está fuera de alcance. Cuando se
- * introduzca `User.role`, esta función debe exigirlo aquí además del layout.
- */
-async function getAuthorizedUserId(): Promise<string | null> {
-  const session = await auth();
-
-  if (
-    typeof session?.user?.id !== "string" ||
-    session.user.require2fa !== false
-  ) {
-    return null;
-  }
-
-  return session.user.id;
 }
 
 function fail(message: CustomerStatusMessageCode): CustomerStatusActionState {
@@ -94,11 +72,20 @@ function revalidateCustomersPath(): void {
 export async function updateCustomerStatusAction(
   formData: FormData,
 ): Promise<CustomerStatusActionState> {
-  const actorId = await getAuthorizedUserId();
+  const authorization = await getAuthorization();
 
-  if (actorId === null) {
+  if (
+    authorization.status === "UNAUTHENTICATED" ||
+    authorization.status === "PENDING_2FA"
+  ) {
     return fail("UNAUTHORIZED");
   }
+
+  if (authorization.status === "FORBIDDEN") {
+    return fail("FORBIDDEN");
+  }
+
+  const actorId = authorization.actor.userId;
 
   const parsed = updateCustomerStatusSchema.safeParse({
     id: readNumber(formData.get("id")),

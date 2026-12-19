@@ -2,6 +2,7 @@ model User {
   id           String    @id @default(uuid())
   email        String    @unique
   hashPassword String    @map("hash_password")
+  role         UserRole  @default(ADMIN)
   locationId   Int?      @map("location_id")
   location     Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
   sessions     Session[]
@@ -10,4 +11,12 @@ model User {
 
   @@index([locationId])
   @@map("users")
+}
+
+/**
+ * Rol de acceso al panel administrativo.
+ * `STAFF` se añadirá cuando exista una matriz de permisos concreta.
+ */
+enum UserRole {
+  ADMIN
 }

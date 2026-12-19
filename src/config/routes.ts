@@ -7,6 +7,7 @@ export const routes = {
   favourites: "/favourites",
   signIn: "/auth/sign-in",
   challenge: "/auth/challenge",
+  accessDenied: "/auth/access-denied",
   admin: {
     dashboard: "/admin/dashboard",
     classifieds: "/admin/classifieds",
