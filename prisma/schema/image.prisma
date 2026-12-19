@@ -10,5 +10,6 @@ model Image {
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @updatedAt @map("updated_at")
 
+  @@index([classifiedId], map: "images_classified_id_idx")
   @@map("images")
 }
