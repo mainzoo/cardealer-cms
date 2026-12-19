@@ -1,6 +1,7 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import type { NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import { UserRole } from "@prisma/client";
 import { signInSchema } from "@/app/schemas/auth.schema";
 import { routes } from "@/config/routes";
 import { bcryptPasswordCompare } from "@/lib/bcrypt";
@@ -13,6 +14,16 @@ const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 const SESSION_UPDATE_AGE_SECONDS = 24 * 60 * 60;
 /** La misma ventana en milisegundos, para comparar con `Session.expires`. */
 const SESSION_TTL_MS = SESSION_MAX_AGE_SECONDS * 1000;
+
+const USER_ROLE_VALUES: readonly string[] = Object.values(UserRole);
+
+/**
+ * Valida un rol en runtime sin casts: cualquier valor desconocido se descarta,
+ * de modo que la autorización deniega en lugar de asumir privilegios.
+ */
+function isUserRole(value: unknown): value is UserRole {
+  return typeof value === "string" && USER_ROLE_VALUES.includes(value);
+}
 
 export const authConfig = {
   adapter: PrismaAdapter(prisma),
@@ -57,7 +68,12 @@ export const authConfig = {
 
           const user = await prisma.user.findUnique({
             where: { email },
-            select: { id: true, email: true, hashPassword: true },
+            select: {
+              id: true,
+              email: true,
+              hashPassword: true,
+              role: true,
+            },
           });
 
           if (!user) {
@@ -81,6 +97,7 @@ export const authConfig = {
             id: user.id,
             email: user.email,
             require2fa: true,
+            role: user.role,
           };
         } catch (error) {
           // El límite debe llegar al cliente como un código propio, no como
@@ -122,7 +139,7 @@ export const authConfig = {
             userId: true,
             expires: true,
             require2fa: true,
-            user: { select: { email: true } },
+            user: { select: { email: true, role: true } },
           },
         });
 
@@ -155,6 +172,8 @@ export const authConfig = {
           id: token,
           email: session.user.email,
           require2fa: session.require2fa,
+          // El rol se lee de `User` en cada decode: única fuente de verdad.
+          role: session.user.role,
           exp: Math.floor(expires.getTime() / 1000),
         };
       } catch (error) {
@@ -192,6 +211,8 @@ export const authConfig = {
         sub: userId,
         id: session.sessionToken,
         require2fa: session.require2fa,
+        // `user.role` viene de `authorize`; solo se añade si es un rol válido.
+        ...(isUserRole(user?.role) ? { role: user.role } : {}),
         exp: Math.floor(session.expires.getTime() / 1000),
       };
     },
@@ -203,6 +224,11 @@ export const authConfig = {
           session.user.id = token.sub;
         }
         session.user.require2fa = require2fa;
+
+        // Sin rol válido no se asigna nada: la autorización denegará el acceso.
+        if (isUserRole(token.role)) {
+          session.user.role = token.role;
+        }
       }
       session.require2fa = require2fa;
 

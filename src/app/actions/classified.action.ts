@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
 import { rgbaToThumbHash } from "thumbhash";
-import { auth } from "@/auth";
 import {
   batchDeleteStatusValues,
   classifiedIdSchema,
@@ -17,11 +16,13 @@ import { routes } from "@/config/routes";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { prisma } from "@/lib/prisma";
+import { getAuthorization } from "@/lib/auth/authorization";
 import { decodeVin, type VinDecodedData } from "@/lib/vin-decoder";
 
 type ClassifiedActionMessageCode =
   | "SUCCESS"
   | "UNAUTHORIZED"
+  | "FORBIDDEN"
   | "INVALID_INPUT"
   | "SLUG_TAKEN"
   | "VIN_TAKEN"
@@ -55,13 +56,20 @@ const FALLBACK_MESSAGE_CODES = [
   "INVALID_INPUT",
 ] as const satisfies readonly ClassifiedValidationCode[];
 
-async function isAuthorized(): Promise<boolean> {
-  const session = await auth();
+/**
+ * Distingue sesión ausente/2FA pendiente (`UNAUTHORIZED`) de sesión verificada
+ * sin rol administrativo (`FORBIDDEN`).
+ */
+async function readAuthorizationFailure(): Promise<
+  "UNAUTHORIZED" | "FORBIDDEN" | null
+> {
+  const authorization = await getAuthorization();
 
-  return (
-    typeof session?.user?.id === "string" &&
-    session.user.require2fa === false
-  );
+  if (authorization.status === "AUTHENTICATED") {
+    return null;
+  }
+
+  return authorization.status === "FORBIDDEN" ? "FORBIDDEN" : "UNAUTHORIZED";
 }
 
 function fail(
@@ -141,8 +149,10 @@ export async function createClassifiedAction(
   _prevState: ClassifiedActionState,
   formData: FormData,
 ): Promise<ClassifiedActionState> {
-  if (!(await isAuthorized())) {
-    return fail("UNAUTHORIZED");
+  const denied = await readAuthorizationFailure();
+
+  if (denied !== null) {
+    return fail(denied);
   }
 
   let images: unknown = [];
@@ -261,8 +271,10 @@ export async function updateClassifiedAction(
   _prevState: ClassifiedActionState,
   formData: FormData,
 ): Promise<ClassifiedActionState> {
-  if (!(await isAuthorized())) {
-    return fail("UNAUTHORIZED");
+  const denied = await readAuthorizationFailure();
+
+  if (denied !== null) {
+    return fail(denied);
   }
 
   let images: unknown = [];
@@ -437,8 +449,10 @@ export async function updateClassifiedAction(
 export async function updateClassifiedStatusAction(
   formData: FormData,
 ): Promise<ClassifiedActionState> {
-  if (!(await isAuthorized())) {
-    return fail("UNAUTHORIZED");
+  const denied = await readAuthorizationFailure();
+
+  if (denied !== null) {
+    return fail(denied);
   }
 
   const parsed = updateClassifiedStatusSchema.safeParse({
@@ -474,8 +488,10 @@ export async function updateClassifiedStatusAction(
 export async function deleteClassifiedAction(
   formData: FormData,
 ): Promise<ClassifiedActionState> {
-  if (!(await isAuthorized())) {
-    return fail("UNAUTHORIZED");
+  const denied = await readAuthorizationFailure();
+
+  if (denied !== null) {
+    return fail(denied);
   }
 
   const parsed = classifiedIdSchema.safeParse({
@@ -523,8 +539,10 @@ export async function deleteClassifiedAction(
 export async function deleteClassifiedsBatchAction(
   formData: FormData,
 ): Promise<ClassifiedActionState> {
-  if (!(await isAuthorized())) {
-    return fail("UNAUTHORIZED");
+  const denied = await readAuthorizationFailure();
+
+  if (denied !== null) {
+    return fail(denied);
   }
 
   let ids: unknown = [];
@@ -587,7 +605,11 @@ export interface VinDecodeActionState {
 export async function decodeVinAction(
   vin: string,
 ): Promise<VinDecodeActionState> {
-  if (!(await isAuthorized())) {
+  // Acción de solo lectura: cualquier denegación se comunica como UNAUTHORIZED
+  // para no ampliar el contrato del decodificador con un estado de rol.
+  const denied = await readAuthorizationFailure();
+
+  if (denied !== null) {
     return {
       success: false,
       message: "UNAUTHORIZED",

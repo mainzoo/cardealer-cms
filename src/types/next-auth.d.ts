@@ -1,4 +1,5 @@
 import type { DefaultSession } from "next-auth";
+import type { UserRole } from "@prisma/client";
 
 declare module "next-auth" {
   interface User {
@@ -10,6 +11,8 @@ declare module "next-auth" {
     hashPassword?: string;
     /** Estado del reto 2FA (origen: Prisma `Session.require2fa`). */
     require2fa?: boolean;
+    /** Rol vigente leído de Prisma `User.role`. */
+    role?: UserRole;
   }
 
   interface Session {
@@ -18,6 +21,11 @@ declare module "next-auth" {
     user: {
       id: string;
       require2fa: boolean;
+      /**
+       * Rol vigente. Es opcional a propósito: si falta, la autorización debe
+       * denegar el acceso en lugar de asumir privilegios.
+       */
+      role?: UserRole;
     } & DefaultSession["user"];
   }
 }
@@ -36,5 +44,7 @@ declare module "@auth/core/jwt" {
     id?: string;
     /** Estado del reto 2FA leído desde `Session.require2fa`. */
     require2fa?: boolean;
+    /** Rol vigente leído de `User.role` en cada `decode`. */
+    role?: UserRole;
   }
 }

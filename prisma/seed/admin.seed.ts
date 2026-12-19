@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import { UserRole, type PrismaClient } from "@prisma/client";
 import { bcryptPasswordHash } from "../../src/lib/bcrypt";
 
 /** Credenciales del administrador para desarrollo y pruebas. */
@@ -19,14 +19,16 @@ export async function seedAdmin(prisma: PrismaClient, locationId?: number) {
         where: { email: ADMIN_EMAIL },
         update: {
             hashPassword,
+            role: UserRole.ADMIN,
             ...location,
         },
         create: {
             email: ADMIN_EMAIL,
             hashPassword,
+            role: UserRole.ADMIN,
             ...location,
         },
-        select: { id: true, email: true, locationId: true },
+        select: { id: true, email: true, role: true, locationId: true },
     });
 
     console.log(`Seeded admin user ${admin.email}.`);

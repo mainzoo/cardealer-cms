@@ -86,6 +86,11 @@
     }
   },
   "Admin": {
+    "accessDenied": {
+      "title": "Acceso denegado",
+      "message": "Tu cuenta no tiene permiso para acceder al área de administración. Si crees que es un error, contacta con un administrador.",
+      "returnToDashboard": "Volver a la tienda"
+    },
     "dashboard": {
       "title": "Panel",
       "subtitle": "Bienvenido al espacio de administración de CarDealer CMS. Aquí vivirán las herramientas de inventario y reservas.",
@@ -183,6 +188,7 @@
         "actions": "Acciones",
         "empty": "Ningún anuncio coincide con este filtro.",
         "actionError": "No se pudo completar la acción. Inténtalo de nuevo.",
+        "forbiddenError": "Tu cuenta no tiene permiso para realizar esta acción.",
         "selectAll": "Seleccionar todos los anuncios elegibles",
         "selectRow": "Seleccionar {title}",
         "soldNotSelectable": "Los anuncios vendidos no se pueden eliminar en lote."
@@ -263,6 +269,7 @@
           "VIN_TAKEN": "Ese VIN ya está registrado.",
           "DUPLICATE": "Ya existe un anuncio con esos valores únicos.",
           "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+          "FORBIDDEN": "Tu cuenta no tiene permiso para realizar esta acción.",
           "INVALID_INPUT": "Revisa los campos marcados e inténtalo de nuevo.",
           "NOT_FOUND": "Este anuncio ya no existe.",
           "SOLD_NOT_EDITABLE": "Los anuncios vendidos no se pueden editar. Cambia el estado a publicado o borrador primero.",
@@ -358,6 +365,7 @@
         "updated": "Estado del cliente actualizado.",
         "errors": {
           "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+          "FORBIDDEN": "Tu cuenta no tiene permiso para cambiar el estado de los clientes.",
           "INVALID_INPUT": "El estado seleccionado no es válido.",
           "NOT_FOUND": "Este cliente ya no existe.",
           "CONFLICT": "Otro cambio actualizó este cliente antes. La lista se ha refrescado; revisa el estado actual e inténtalo de nuevo.",

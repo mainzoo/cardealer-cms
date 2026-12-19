@@ -86,6 +86,11 @@
     }
   },
   "Admin": {
+    "accessDenied": {
+      "title": "Access denied",
+      "message": "Your account does not have permission to access the administration area. If you believe this is a mistake, contact an administrator.",
+      "returnToDashboard": "Return to the store"
+    },
     "dashboard": {
       "title": "Dashboard",
       "subtitle": "Welcome to the CarDealer CMS admin workspace. Inventory and reservation tools will live here.",
@@ -183,6 +188,7 @@
         "actions": "Actions",
         "empty": "No classifieds match this filter.",
         "actionError": "The action could not be completed. Please try again.",
+        "forbiddenError": "Your account does not have permission to perform this action.",
         "selectAll": "Select all eligible classifieds",
         "selectRow": "Select {title}",
         "soldNotSelectable": "Sold classifieds cannot be deleted in bulk."
@@ -263,6 +269,7 @@
           "VIN_TAKEN": "That VIN is already registered.",
           "DUPLICATE": "A classified with those unique values already exists.",
           "UNAUTHORIZED": "Your session is not authorized for this action.",
+          "FORBIDDEN": "Your account does not have permission to perform this action.",
           "INVALID_INPUT": "Check the highlighted fields and try again.",
           "NOT_FOUND": "This classified no longer exists.",
           "SOLD_NOT_EDITABLE": "Sold classifieds cannot be edited. Change the status back to live or draft first.",
@@ -358,6 +365,7 @@
         "updated": "Customer status updated.",
         "errors": {
           "UNAUTHORIZED": "Your session is not authorized for this action.",
+          "FORBIDDEN": "Your account does not have permission to change customer statuses.",
           "INVALID_INPUT": "The selected status is not valid.",
           "NOT_FOUND": "This customer no longer exists.",
           "CONFLICT": "Another change updated this customer first. The list has been refreshed; review the current status and try again.",

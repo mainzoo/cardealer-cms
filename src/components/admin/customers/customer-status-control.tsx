@@ -60,6 +60,8 @@ export function CustomerStatusControl({
         return t("statusControl.updated");
       case "UNAUTHORIZED":
         return t("statusControl.errors.UNAUTHORIZED");
+      case "FORBIDDEN":
+        return t("statusControl.errors.FORBIDDEN");
       case "INVALID_INPUT":
         return t("statusControl.errors.INVALID_INPUT");
       case "NOT_FOUND":
