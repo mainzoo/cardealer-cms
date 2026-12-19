@@ -97,17 +97,6 @@ export async function seedLocations(prisma: PrismaClient) {
         });
     }
 
-    const unassignedCustomers = await prisma.customer.findMany({
-        where: { locationId: null },
-        select: { id: true },
-    });
-    for (const { id } of unassignedCustomers) {
-        await prisma.customer.update({
-            where: { id },
-            data: { locationId: faker.helpers.arrayElement(locationIds) },
-        });
-    }
-
     const unassignedUsers = await prisma.user.findMany({
         where: { locationId: null },
         select: { id: true },

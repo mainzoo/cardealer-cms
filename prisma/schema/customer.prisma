@@ -5,13 +5,7 @@ model Customer {
   email                  String                  @unique
   normalizedEmail        String?                 @map("normalized_email")
   phone                  String?
-  bookingDate            DateTime?               @map("booking_date")
-  termsAccepted          Boolean                 @default(false) @map("terms_accepted")
   status                 CustomerStatus          @default(INTERESTED)
-  classifiedId           Int?                    @map("classified_id")
-  classified             Classified?             @relation(fields: [classifiedId], references: [id], onDelete: Restrict)
-  locationId             Int?                    @map("location_id")
-  location               Location?               @relation(fields: [locationId], references: [id], onDelete: SetNull)
   lifecycle              CustomerLifeCycle[]
   reservations           Reservation[]
   newsletterSubscription NewsletterSubscription?
@@ -20,7 +14,6 @@ model Customer {
 
   @@index([status])
   @@index([createdAt])
-  @@index([locationId])
   @@map("customers")
 }
 

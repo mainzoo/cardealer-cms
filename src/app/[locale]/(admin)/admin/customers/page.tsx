@@ -112,18 +112,25 @@ const customerSelect = {
   lastname: true,
   email: true,
   phone: true,
-  bookingDate: true,
   status: true,
-  classified: {
+  reservations: {
+    take: 1,
+    orderBy: [{ scheduledAt: "desc" }, { id: "desc" }],
     select: {
       id: true,
-      title: true,
-      year: true,
-      make: { select: { name: true } },
-      model: { select: { name: true } },
+      scheduledAt: true,
+      classified: {
+        select: {
+          id: true,
+          title: true,
+          year: true,
+          make: { select: { name: true } },
+          model: { select: { name: true } },
+        },
+      },
+      location: { select: { id: true, name: true } },
     },
   },
-  location: { select: { id: true, name: true } },
   lifecycle: {
     take: 3,
     orderBy: { changedAt: "desc" },
@@ -178,9 +185,9 @@ async function CustomersContent({
   }
 
   if (locationFilter === "unassigned") {
-    where.locationId = null;
+    where.reservations = { none: { locationId: { not: null } } };
   } else if (locationFilter !== null) {
-    where.locationId = locationFilter;
+    where.reservations = { some: { locationId: locationFilter } };
   }
 
   if (query !== null) {
@@ -225,7 +232,8 @@ async function CustomersContent({
   });
 
   const rows: CustomerTableRow[] = customers.map((customer) => {
-    const classified = customer.classified;
+    const reservation = customer.reservations[0] ?? null;
+    const classified = reservation?.classified ?? null;
     const vehicle =
       classified === null
         ? null
@@ -238,11 +246,11 @@ async function CustomersContent({
       email: customer.email,
       phone: customer.phone,
       vehicle,
-      location: customer.location?.name ?? null,
+      location: reservation?.location?.name ?? null,
       bookingLabel:
-        customer.bookingDate === null
+        reservation === null
           ? null
-          : dateFormatter.format(customer.bookingDate),
+          : dateFormatter.format(reservation.scheduledAt),
       status: customer.status,
       history: customer.lifecycle.map((event) => ({
         id: event.id,

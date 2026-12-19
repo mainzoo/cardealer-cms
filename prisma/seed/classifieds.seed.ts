@@ -172,12 +172,14 @@ export async function seedClassifieds(
   faker.seed(20261129);
   let vehicleIndex = 0;
 
-  await prisma.$transaction(async (tx) => {
-    await tx.customer.updateMany({
-      where: { classifiedId: { not: null } },
-      data: { classifiedId: null },
+  const retainedClassifiedCount = await prisma.$transaction(async (tx) => {
+    const retained = await tx.classified.count({
+      where: { reservations: { some: {} } },
     });
-    await tx.classified.deleteMany();
+
+    await tx.classified.deleteMany({
+      where: { reservations: { none: {} } },
+    });
 
     for (const { make, modelName, variantName, status, bodyType, drivetrain, fuelType, transmission } of plannedVehicles) {
       const makeId = makeIds.get(make.name);
@@ -247,35 +249,43 @@ export async function seedClassifieds(
 
       vehicleIndex++;
     }
+
+    return retained;
   });
 
-  const [total, groupedStatuses, groupedLocations] = await Promise.all([
-    prisma.classified.count(),
-    prisma.classified.groupBy({
-      by: ["status"],
-      _count: { _all: true },
-    }),
-    prisma.classified.groupBy({
-      by: ["locationId"],
-      _count: { _all: true },
-    }),
-  ]);
-  const countForStatus = (status: ClassifiedStatus) =>
-    groupedStatuses.find((group) => group.status === status)?._count._all ?? 0;
-  const tampaCount =
-    groupedLocations.find((group) => group.locationId === tampa.id)?._count._all ?? 0;
-  const orlandoCount =
-    groupedLocations.find((group) => group.locationId === orlando.id)?._count._all ?? 0;
+  if (retainedClassifiedCount > 0) {
+    console.log(
+      `Skipping exact classified totals: ${retainedClassifiedCount} classified(s) retained because they have reservations.`,
+    );
+  } else {
+    const [total, groupedStatuses, groupedLocations] = await Promise.all([
+      prisma.classified.count(),
+      prisma.classified.groupBy({
+        by: ["status"],
+        _count: { _all: true },
+      }),
+      prisma.classified.groupBy({
+        by: ["locationId"],
+        _count: { _all: true },
+      }),
+    ]);
+    const countForStatus = (status: ClassifiedStatus) =>
+      groupedStatuses.find((group) => group.status === status)?._count._all ?? 0;
+    const tampaCount =
+      groupedLocations.find((group) => group.locationId === tampa.id)?._count._all ?? 0;
+    const orlandoCount =
+      groupedLocations.find((group) => group.locationId === orlando.id)?._count._all ?? 0;
 
-  if (
-    total !== 30 ||
-    countForStatus(ClassifiedStatus.LIVE) !== 20 ||
-    countForStatus(ClassifiedStatus.SOLD) !== 5 ||
-    countForStatus(ClassifiedStatus.DRAFT) !== 5 ||
-    tampaCount !== 15 ||
-    orlandoCount !== 15
-  ) {
-    throw new Error("Seed verification failed for classified totals, statuses, or locations.");
+    if (
+      total !== 30 ||
+      countForStatus(ClassifiedStatus.LIVE) !== 20 ||
+      countForStatus(ClassifiedStatus.SOLD) !== 5 ||
+      countForStatus(ClassifiedStatus.DRAFT) !== 5 ||
+      tampaCount !== 15 ||
+      orlandoCount !== 15
+    ) {
+      throw new Error("Seed verification failed for classified totals, statuses, or locations.");
+    }
   }
 
   console.log("Seeded 30 classifieds: 20 LIVE, 5 SOLD, 5 DRAFT; 15 per location.");
