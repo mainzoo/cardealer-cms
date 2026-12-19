@@ -404,6 +404,12 @@
         "previous": "Previous",
         "next": "Next",
         "pageNumber": "Go to page {page}"
+      },
+      "errors": {
+        "title": "The customer list could not be loaded",
+        "message": "Something went wrong while loading customers. Please try again.",
+        "digest": "Reference: {digest}",
+        "retry": "Try again"
       }
     },
     "settings": {

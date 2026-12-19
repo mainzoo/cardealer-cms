@@ -404,6 +404,12 @@
         "previous": "Anterior",
         "next": "Siguiente",
         "pageNumber": "Ir a la página {page}"
+      },
+      "errors": {
+        "title": "No se pudo cargar la lista de clientes",
+        "message": "Ocurrió un problema al cargar los clientes. Inténtalo de nuevo.",
+        "digest": "Referencia: {digest}",
+        "retry": "Reintentar"
       }
     },
     "settings": {
