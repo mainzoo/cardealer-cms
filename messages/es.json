@@ -360,6 +360,7 @@
           "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
           "INVALID_INPUT": "El estado seleccionado no es válido.",
           "NOT_FOUND": "Este cliente ya no existe.",
+          "CONFLICT": "Otro cambio actualizó este cliente antes. La lista se ha refrescado; revisa el estado actual e inténtalo de nuevo.",
           "ERROR": "No pudimos actualizar el estado del cliente. Inténtalo de nuevo."
         }
       },

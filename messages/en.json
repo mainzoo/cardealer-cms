@@ -360,6 +360,7 @@
           "UNAUTHORIZED": "Your session is not authorized for this action.",
           "INVALID_INPUT": "The selected status is not valid.",
           "NOT_FOUND": "This customer no longer exists.",
+          "CONFLICT": "Another change updated this customer first. The list has been refreshed; review the current status and try again.",
           "ERROR": "We could not update the customer status. Please try again."
         }
       },
