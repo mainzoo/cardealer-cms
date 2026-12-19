@@ -7,6 +7,14 @@ import type { CustomerStatus, Prisma } from "@prisma/client";
 import { CustomersFilter } from "@/components/admin/customers/customers-filter";
 import { CustomersPagination } from "@/components/admin/customers/customers-pagination";
 import {
+  CUSTOMERS_PAGE_SIZE,
+  CUSTOMERS_QUERY_MAX_LENGTH,
+  DEFAULT_CUSTOMER_SORT,
+  isCustomerSort,
+  isCustomerStatus,
+  type CustomerSort,
+} from "@/components/admin/customers/customers-query";
+import {
   CustomersTable,
   type CustomerTableRow,
 } from "@/components/admin/customers/customers-table";
@@ -17,21 +25,7 @@ interface CustomersPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-const PAGE_SIZE = 10;
-const STATUS_VALUES = [
-  "INTERESTED",
-  "CONTACTED",
-  "PURCHASED",
-  "COLD",
-] as const;
-const SORT_VALUES = [
-  "created_desc",
-  "created_asc",
-  "name_asc",
-  "status_asc",
-] as const;
-type CustomerSort = (typeof SORT_VALUES)[number];
-const DEFAULT_SORT: CustomerSort = "created_desc";
+const PAGE_SIZE = CUSTOMERS_PAGE_SIZE;
 
 function readFirst(
   value: string | string[] | undefined,
@@ -51,9 +45,9 @@ function readStatus(
   const raw = readFirst(value)?.toUpperCase() ?? null;
 
   if (raw === null) return null;
-  if (!(STATUS_VALUES as readonly string[]).includes(raw)) return null;
+  if (!isCustomerStatus(raw)) return null;
 
-  return raw as CustomerStatus;
+  return raw;
 }
 
 function readPage(value: string | string[] | undefined): number {
@@ -83,11 +77,11 @@ function readLocationFilter(
 function readSort(value: string | string[] | undefined): CustomerSort {
   const raw = readFirst(value);
 
-  if (raw !== null && (SORT_VALUES as readonly string[]).includes(raw)) {
-    return raw as CustomerSort;
+  if (raw !== null && isCustomerSort(raw)) {
+    return raw;
   }
 
-  return DEFAULT_SORT;
+  return DEFAULT_CUSTOMER_SORT;
 }
 
 function getCustomerOrderBy(
@@ -175,7 +169,7 @@ async function CustomersContent({
   const status = readStatus(resolved.status);
   const locationFilter = readLocationFilter(resolved.locationId);
   const sort = readSort(resolved.sort);
-  const query = readFirst(resolved.q)?.slice(0, 120) ?? null;
+  const query = readFirst(resolved.q)?.slice(0, CUSTOMERS_QUERY_MAX_LENGTH) ?? null;
   const requestedPage = readPage(resolved.page);
 
   const where: Prisma.CustomerWhereInput = {};
@@ -195,6 +189,7 @@ async function CustomersContent({
       { firstname: { contains: query, mode: "insensitive" } },
       { lastname: { contains: query, mode: "insensitive" } },
       { email: { contains: query, mode: "insensitive" } },
+      { normalizedEmail: { contains: query, mode: "insensitive" } },
       { phone: { contains: query, mode: "insensitive" } },
     ];
   }

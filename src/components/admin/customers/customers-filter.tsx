@@ -1,34 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { CustomerStatus } from "@prisma/client";
+import { useCallback, useEffect, useState, useTransition } from "react";
 import { Search, X } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { usePathname, useRouter } from "@/i18n/navigation";
+import {
+  buildCustomersHref,
+  DEFAULT_CUSTOMER_SORT,
+  isCustomerSort,
+  isCustomerStatus,
+  type CustomerQueryPatch,
+  type CustomerSort,
+  type CustomerStatusFilter,
+} from "./customers-query";
 
-const STATUS_VALUES = [
-  "INTERESTED",
-  "CONTACTED",
-  "PURCHASED",
-  "COLD",
-] as const;
-const SORT_VALUES = [
-  "created_desc",
-  "created_asc",
-  "name_asc",
-  "status_asc",
-] as const;
-type CustomerSort = (typeof SORT_VALUES)[number];
-
-function isCustomerStatus(value: string): value is CustomerStatus {
-  return (STATUS_VALUES as readonly string[]).includes(value);
-}
-
-function isCustomerSort(value: string): value is CustomerSort {
-  return (SORT_VALUES as readonly string[]).includes(value);
-}
+const SEARCH_DEBOUNCE_MS = 350;
 
 interface CustomersFilterProps {
   locations: { id: number; name: string }[];
@@ -36,61 +25,75 @@ interface CustomersFilterProps {
 
 export function CustomersFilter({ locations }: CustomersFilterProps) {
   const t = useTranslations("Admin.customers");
-  const [filters, setFilters] = useQueryStates(
-    {
-      q: parseAsString,
-      status: parseAsString,
-      locationId: parseAsString,
-      sort: parseAsString,
-      page: parseAsInteger,
-    },
-    { shallow: false },
-  );
-  const [search, setSearch] = useState(filters.q ?? "");
-  const [lastQuery, setLastQuery] = useState(filters.q ?? "");
-  const externalQuery = filters.q ?? "";
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
 
-  // Ajusta el input cuando la URL cambia por navegación externa (atrás/adelante)
-  // sin pisar los espacios que el usuario esté escribiendo.
-  if (externalQuery !== lastQuery) {
-    setLastQuery(externalQuery);
+  const urlQuery = searchParams.get("q") ?? "";
+  const trimmedUrlQuery = urlQuery.trim();
+  const [search, setSearch] = useState(urlQuery);
+  const [lastUrlQuery, setLastUrlQuery] = useState(urlQuery);
 
-    if (externalQuery.trim() !== search.trim()) {
-      setSearch(externalQuery);
+  // Sincroniza el input ante navegación externa (atrás/adelante, enlaces)
+  // sin pisar los espacios que el usuario esté escribiendo. Se ajusta durante
+  // el render para evitar un efecto con setState.
+  if (urlQuery !== lastUrlQuery) {
+    setLastUrlQuery(urlQuery);
+
+    if (trimmedUrlQuery !== search.trim()) {
+      setSearch(urlQuery);
     }
   }
+
+  const navigate = useCallback(
+    (patch: CustomerQueryPatch) => {
+      const href = buildCustomersHref(
+        pathname,
+        new URLSearchParams(searchParams.toString()),
+        patch,
+      );
+
+      startTransition(() => {
+        router.replace(href, { scroll: false });
+      });
+    },
+    [pathname, router, searchParams],
+  );
 
   // Búsqueda con retardo para no disparar una navegación por tecla.
   useEffect(() => {
     const timer = setTimeout(() => {
       const next = search.trim();
-      const current = (filters.q ?? "").trim();
 
-      if (next !== current) {
-        void setFilters({ q: next === "" ? null : next, page: 1 });
+      if (next !== trimmedUrlQuery) {
+        navigate({ q: next === "" ? null : next, page: null });
       }
-    }, 350);
+    }, SEARCH_DEBOUNCE_MS);
 
     return () => clearTimeout(timer);
-  }, [filters.q, search, setFilters]);
+  }, [navigate, search, trimmedUrlQuery]);
 
-  const activeStatus =
-    filters.status !== null && isCustomerStatus(filters.status)
-      ? filters.status
+  const statusParam = searchParams.get("status");
+  const activeStatus: CustomerStatusFilter =
+    statusParam !== null && isCustomerStatus(statusParam)
+      ? statusParam
       : "ALL";
 
+  const locationParam = searchParams.get("locationId");
   const activeLocation =
-    filters.locationId === "unassigned" ||
-    (filters.locationId !== null && /^\d+$/.test(filters.locationId))
-      ? filters.locationId
+    locationParam === "unassigned" ||
+    (locationParam !== null && /^\d+$/.test(locationParam))
+      ? locationParam
       : "ALL";
 
-  const activeSort =
-    filters.sort !== null && isCustomerSort(filters.sort)
-      ? filters.sort
-      : "created_desc";
+  const sortParam = searchParams.get("sort");
+  const activeSort: CustomerSort =
+    sortParam !== null && isCustomerSort(sortParam)
+      ? sortParam
+      : DEFAULT_CUSTOMER_SORT;
 
-  const options: { value: CustomerStatus | "ALL"; label: string }[] = [
+  const options: { value: CustomerStatusFilter; label: string }[] = [
     { value: "ALL", label: t("filters.all") },
     { value: "INTERESTED", label: t("filters.INTERESTED") },
     { value: "CONTACTED", label: t("filters.CONTACTED") },
@@ -98,28 +101,32 @@ export function CustomersFilter({ locations }: CustomersFilterProps) {
     { value: "COLD", label: t("filters.COLD") },
   ];
 
-  const handleStatusChange = (value: CustomerStatus | "ALL") => {
-    void setFilters({ status: value === "ALL" ? null : value, page: 1 });
+  const handleStatusChange = (value: CustomerStatusFilter) => {
+    navigate({ status: value === "ALL" ? null : value, page: null });
   };
 
   const handleLocationChange = (value: string) => {
-    void setFilters({ locationId: value === "ALL" ? null : value, page: 1 });
+    navigate({ locationId: value === "ALL" ? null : value, page: null });
   };
 
   const handleSortChange = (value: CustomerSort) => {
-    void setFilters({
-      sort: value === "created_desc" ? null : value,
-      page: 1,
+    navigate({
+      sort: value === DEFAULT_CUSTOMER_SORT ? null : value,
+      page: null,
     });
   };
 
   const clearSearch = () => {
     setSearch("");
-    void setFilters({ q: null, page: 1 });
+    navigate({ q: null, page: null });
   };
 
+
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div
+      aria-busy={isPending}
+      className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+    >
       <div className="relative w-full sm:max-w-xs">
         <Search
           className="absolute top-2.5 left-2.5 size-4 text-muted-foreground"

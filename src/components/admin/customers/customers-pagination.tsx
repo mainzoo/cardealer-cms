@@ -1,26 +1,53 @@
 "use client";
 
+import { useCallback, useTransition } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { parseAsInteger, useQueryState } from "nuqs";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { buildCustomersHref } from "./customers-query";
 
 interface CustomersPaginationProps {
   totalPages: number;
+}
+
+function readPage(value: string | null): number {
+  if (value === null || !/^\d+$/.test(value)) return 1;
+
+  const parsed = Number(value);
+
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 1;
 }
 
 export function CustomersPagination({
   totalPages,
 }: CustomersPaginationProps) {
   const t = useTranslations("Admin.customers");
-  const [page, setPage] = useQueryState(
-    "page",
-    parseAsInteger.withDefault(1).withOptions({ shallow: false }),
-  );
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
 
   const safeTotal = Math.max(totalPages, 1);
-  const current = Math.min(Math.max(page, 1), safeTotal);
+  const current = Math.min(Math.max(readPage(searchParams.get("page")), 1), safeTotal);
+
+  const goToPage = useCallback(
+    (next: number) => {
+      const target = Math.min(Math.max(next, 1), safeTotal);
+      const href = buildCustomersHref(
+        pathname,
+        new URLSearchParams(searchParams.toString()),
+        { page: target === 1 ? null : target },
+      );
+
+      startTransition(() => {
+        router.replace(href, { scroll: false });
+      });
+    },
+    [pathname, router, safeTotal, searchParams],
+  );
 
   const visiblePages = Array.from(
     { length: safeTotal },
@@ -35,6 +62,7 @@ export function CustomersPagination({
   return (
     <nav
       aria-label={t("pagination.label")}
+      aria-busy={isPending}
       className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2 text-card-foreground"
     >
       <Button
@@ -42,8 +70,8 @@ export function CustomersPagination({
         variant="outline"
         size="sm"
         className="border-border"
-        disabled={current <= 1}
-        onClick={() => setPage(current - 1)}
+        disabled={current <= 1 || isPending}
+        onClick={() => goToPage(current - 1)}
       >
         <ChevronLeft className="size-4" aria-hidden="true" />
         {t("pagination.previous")}
@@ -68,7 +96,8 @@ export function CustomersPagination({
                 aria-current={candidate === current ? "page" : undefined}
                 aria-label={t("pagination.pageNumber", { page: candidate })}
                 className={cn(candidate !== current && "text-muted-foreground")}
-                onClick={() => setPage(candidate)}
+                disabled={isPending}
+                onClick={() => goToPage(candidate)}
               >
                 {candidate}
               </Button>
@@ -82,8 +111,8 @@ export function CustomersPagination({
         variant="outline"
         size="sm"
         className="border-border"
-        disabled={current >= safeTotal}
-        onClick={() => setPage(current + 1)}
+        disabled={current >= safeTotal || isPending}
+        onClick={() => goToPage(current + 1)}
       >
         {t("pagination.next")}
         <ChevronRight className="size-4" aria-hidden="true" />
@@ -91,3 +120,4 @@ export function CustomersPagination({
     </nav>
   );
 }
+
