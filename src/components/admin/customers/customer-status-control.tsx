@@ -64,6 +64,8 @@ export function CustomerStatusControl({
         return t("statusControl.errors.INVALID_INPUT");
       case "NOT_FOUND":
         return t("statusControl.errors.NOT_FOUND");
+      case "CONFLICT":
+        return t("statusControl.errors.CONFLICT");
       case "ERROR":
         return t("statusControl.errors.ERROR");
     }
@@ -88,12 +90,17 @@ export function CustomerStatusControl({
       setPendingStatus(null);
 
       if (!result.success) {
+        // Reversión optimista: el servidor no confirmó el cambio (incluye
+        // CONFLICT por concurrencia), así que la píldora vuelve al estado real
+        // conocido y se anuncia el error con `role="alert"`.
         setSelected(previous);
         setFeedback(result.message);
         return;
       }
 
       setFeedback("SUCCESS");
+      // `router` viene de `@/i18n/navigation`: conserva el prefijo de locale y,
+      // al refrescar la ruta actual, mantiene q/status/page/sort de la URL.
       router.refresh();
     });
   };
