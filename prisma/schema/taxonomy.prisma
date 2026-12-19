@@ -21,6 +21,7 @@ model Model {
   updatedAt     DateTime       @updatedAt @map("updated_at")
 
   @@unique([name, makeId])
+  @@index([makeId], map: "models_make_id_idx")
   @@map("models")
 }
 
@@ -36,5 +37,6 @@ model ModelVariant {
   updatedAt   DateTime     @updatedAt @map("updated_at")
 
   @@unique([name, modelId])
+  @@index([modelId], map: "model_variants_model_id_idx")
   @@map("model_variants")
 }
