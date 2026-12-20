@@ -423,6 +423,120 @@
         "retry": "Try again"
       }
     },
+    "reservations": {
+      "title": "Reservations",
+      "subtitle": "Review handover appointments, update their status and reschedule handover dates.",
+      "search": {
+        "label": "Search reservations",
+        "placeholder": "Search by customer, email, vehicle, make or model",
+        "clear": "Clear search"
+      },
+      "filters": {
+        "label": "Filter by status",
+        "all": "All",
+        "location": {
+          "label": "Filter by location",
+          "all": "All locations"
+        }
+      },
+      "statuses": {
+        "PENDING": "Pending",
+        "CONFIRMED": "Confirmed",
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled",
+        "NO_SHOW": "No show"
+      },
+      "sort": {
+        "label": "Sort reservations",
+        "scheduled_asc": "Handover date (soonest)",
+        "scheduled_desc": "Handover date (latest)",
+        "created_desc": "Newest created",
+        "created_asc": "Oldest created"
+      },
+      "table": {
+        "caption": "Reservations list",
+        "results": "{count, plural, one {# reservation} other {# reservations}}",
+        "customer": "Customer",
+        "vehicle": "Vehicle",
+        "location": "Location",
+        "scheduled": "Handover",
+        "createdAt": "Created {date}",
+        "status": "Status",
+        "actions": "Actions",
+        "history": "History",
+        "empty": "No reservations match these filters."
+      },
+      "values": {
+        "noPhone": "No phone",
+        "noLocation": "No location"
+      },
+      "actions": {
+        "label": "Actions for {name}",
+        "confirm": "Confirm",
+        "complete": "Complete",
+        "cancel": "Cancel",
+        "noShow": "No show",
+        "reschedule": "Reschedule",
+        "saving": "Saving..."
+      },
+      "statusDialog": {
+        "title": "Update reservation status",
+        "description": "Set the reservation for {name} ({scheduled}) to {status}.",
+        "reasonLabel": "Reason (optional)",
+        "reasonPlaceholder": "Add context for the audit trail",
+        "reasonHint": "Stored in the reservation history.",
+        "submit": "Update status",
+        "dismiss": "Cancel"
+      },
+      "rescheduleDialog": {
+        "title": "Reschedule handover",
+        "description": "Choose a new handover date and time for {name}. Current: {scheduled}.",
+        "scheduledAtLabel": "New date and time (UTC)",
+        "utcHint": "Stored in UTC (TIMESTAMPTZ). The display timezone is configured per location.",
+        "reasonLabel": "Reason (optional)",
+        "reasonPlaceholder": "Why is the appointment moving?",
+        "submit": "Save new date",
+        "dismiss": "Cancel"
+      },
+      "feedback": {
+        "SUCCESS": "Reservation updated.",
+        "UNAUTHORIZED": "Your session is not authorized for this action.",
+        "FORBIDDEN": "Your account does not have permission to manage reservations.",
+        "INVALID_INPUT": "Check the submitted values and try again.",
+        "NOT_FOUND": "This reservation no longer exists.",
+        "CONFLICT": "Another change updated this reservation first. The list has been refreshed; review it and try again.",
+        "ERROR": "We could not update the reservation. Please try again."
+      },
+      "history": {
+        "trigger": "History ({count})",
+        "empty": "No lifecycle events recorded.",
+        "created": "Created",
+        "scheduledChange": "Handover: {oldValue} → {newValue}",
+        "reason": "Reason",
+        "actor": "Actor",
+        "correlation": "Correlation"
+      },
+      "audit": {
+        "actorTypes": {
+          "SYSTEM": "System",
+          "ADMIN": "Admin",
+          "CUSTOMER": "Customer",
+          "MIGRATION": "Migration"
+        }
+      },
+      "pagination": {
+        "label": "Reservations pagination",
+        "previous": "Previous",
+        "next": "Next",
+        "pageNumber": "Go to page {page}"
+      },
+      "errors": {
+        "title": "The reservation list could not be loaded",
+        "message": "Something went wrong while loading reservations. Please try again.",
+        "digest": "Reference: {digest}",
+        "retry": "Try again"
+      }
+    },
     "settings": {
       "title": "Settings",
       "subtitle": "Configure dealership locations, notifications and workspace preferences."

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  CalendarClock,
   Car,
   LayoutDashboard,
   Settings,
@@ -30,6 +31,7 @@ function SidebarNav({ collapsed, onNavigate }: SidebarNavProps) {
   const tDashboard = useTranslations("Admin.dashboard");
   const tClassifieds = useTranslations("Admin.classifieds");
   const tCustomers = useTranslations("Admin.customers");
+  const tReservations = useTranslations("Admin.reservations");
   const tSettings = useTranslations("Admin.settings");
 
   const navItems = [
@@ -47,6 +49,11 @@ function SidebarNav({ collapsed, onNavigate }: SidebarNavProps) {
       href: routes.admin.customers,
       label: tCustomers("title"),
       icon: Users,
+    },
+    {
+      href: routes.admin.reservations,
+      label: tReservations("title"),
+      icon: CalendarClock,
     },
     {
       href: routes.admin.settings,
