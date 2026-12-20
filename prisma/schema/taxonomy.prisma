@@ -29,8 +29,8 @@ model ModelVariant {
   id          Int          @id @default(autoincrement())
   name        String
   modelId     Int          @map("model_id")
-  yearStart   Int
-  yearEnd     Int
+  yearStart   Int          @map("year_start")
+  yearEnd     Int          @map("year_end")
   model       Model        @relation(fields: [modelId], references: [id], onDelete: Cascade)
   classifieds Classified[]
   createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)

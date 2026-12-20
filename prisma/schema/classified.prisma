@@ -20,9 +20,9 @@ model Classified {
   drivetrain     Drivetrain       @default(FWD)
   transmission   Transmission     @default(AUTOMATIC)
   color          Color            @default(BLACK)
-  fuelType       FuelType         @default(GASOLINE)
-  bodyType       BodyType         @default(SEDAN)
-  odoUnit        OdoUnit          @default(MILES)
+  fuelType       FuelType         @default(GASOLINE) @map("fuel_type")
+  bodyType       BodyType         @default(SEDAN) @map("body_type")
+  odoUnit        OdoUnit          @default(MILES) @map("odo_unit")
   currency       CurrencyCode     @default(USD)
   features       String[]
   status         ClassifiedStatus @default(DRAFT)
