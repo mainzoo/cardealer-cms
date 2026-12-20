@@ -6,8 +6,8 @@ model User {
   locationId   Int?      @map("location_id")
   location     Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
   sessions     Session[]
-  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([locationId])
   @@map("users")
