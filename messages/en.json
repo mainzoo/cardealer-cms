@@ -185,7 +185,6 @@
         "vehicle": "Vehicle",
         "status": "Status",
         "price": "Price",
-        "views": "Views",
         "actions": "Actions",
         "empty": "No classifieds match this filter.",
         "actionError": "The action could not be completed. Please try again.",

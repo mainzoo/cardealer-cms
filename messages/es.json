@@ -185,7 +185,6 @@
         "vehicle": "Vehículo",
         "status": "Estado",
         "price": "Precio",
-        "views": "Visitas",
         "actions": "Acciones",
         "empty": "Ningún anuncio coincide con este filtro.",
         "actionError": "No se pudo completar la acción. Inténtalo de nuevo.",

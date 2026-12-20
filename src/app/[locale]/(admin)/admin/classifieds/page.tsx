@@ -124,7 +124,6 @@ async function ClassifiedsContent({
       title: true,
       year: true,
       price: true,
-      views: true,
       status: true,
       make: { select: { name: true } },
       model: { select: { name: true } },
@@ -141,7 +140,6 @@ async function ClassifiedsContent({
     currency: "USD",
     maximumFractionDigits: 0,
   });
-  const numberFormatter = new Intl.NumberFormat(locale);
 
   const rows: ClassifiedTableRow[] = classifieds.map((classified) => {
     const image = classified.images[0];
@@ -158,7 +156,6 @@ async function ClassifiedsContent({
       imageAlt: image?.alt ?? title,
       status: classified.status,
       priceLabel: priceFormatter.format(classified.price),
-      viewsLabel: numberFormatter.format(classified.views),
     };
   });
 
