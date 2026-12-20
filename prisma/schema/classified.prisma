@@ -1,6 +1,5 @@
 model Classified {
   id             Int              @id @default(autoincrement())
-  views          Int              @default(0)
   slug           String           @unique
   vin            String?          @unique
   title          String?

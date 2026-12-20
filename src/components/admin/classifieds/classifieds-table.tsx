@@ -20,7 +20,6 @@ export interface ClassifiedTableRow {
   imageAlt: string;
   status: ClassifiedStatus;
   priceLabel: string;
-  viewsLabel: string;
 }
 
 interface ClassifiedsTableProps {
@@ -181,12 +180,6 @@ export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
               </th>
               <th
                 scope="col"
-                className="h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground"
-              >
-                {t("table.views")}
-              </th>
-              <th
-                scope="col"
                 className="h-9 px-3 text-right align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground"
               >
                 {t("table.actions")}
@@ -197,7 +190,7 @@ export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
             {rows.length === 0 ? (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={5}
                   className="px-3 py-10 text-center text-sm text-muted-foreground"
                 >
                   {t("table.empty")}
@@ -259,9 +252,6 @@ export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
                     </td>
                     <td className="px-3 py-3 align-middle font-medium tabular-nums text-foreground">
                       {row.priceLabel}
-                    </td>
-                    <td className="px-3 py-3 align-middle tabular-nums text-muted-foreground">
-                      {row.viewsLabel}
                     </td>
                     <td className="px-3 py-3 align-middle">
                       <ClassifiedRowActions id={row.id} status={row.status} />

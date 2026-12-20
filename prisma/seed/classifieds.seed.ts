@@ -242,7 +242,6 @@ export async function seedClassifieds(
           currency: CurrencyCode.USD,
           odoUnit: OdoUnit.MILES,
           features,
-          views: faker.number.int({ min: 0, max: 2500 }),
           description: faker.lorem.sentences({ min: 2, max: 4 }),
         },
       });
