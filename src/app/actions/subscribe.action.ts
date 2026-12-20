@@ -3,8 +3,8 @@
 import { Prisma, SubscriptionStatus } from "@prisma/client";
 import { getLocale } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
+import { normalizeEmail } from "@/lib/normalize-email";
 import {
-  normalizeSubscriptionEmail,
   SubscribeSchema,
   type SubscribeMessageCode,
 } from "@/app/schemas/subscribe.schema";
@@ -66,7 +66,7 @@ export async function subscribeAction(
   }
 
   const trimmedEmail = parsed.data.email.trim();
-  const normalizedEmail = normalizeSubscriptionEmail(trimmedEmail);
+  const normalizedEmail = normalizeEmail(trimmedEmail);
   const now = new Date();
   const locale = await resolveLocale();
 
