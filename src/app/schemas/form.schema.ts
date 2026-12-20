@@ -38,6 +38,7 @@ export const reservationMessageCodes = [
   "DATE_IN_PAST",
   "TERMS_REQUIRED",
   "INVALID_INPUT",
+  "DUPLICATE_EMAIL",
   "ERROR",
 ] as const;
 

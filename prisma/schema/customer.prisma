@@ -3,6 +3,14 @@ model Customer {
   firstname              String                  @map("first_name")
   lastname               String                  @map("last_name")
   email                  String                  @unique
+  /**
+   * Forma canónica `lower(btrim(email))`.
+   *
+   * La unicidad se garantiza con el índice único parcial SQL
+   * `customers_normalized_email_uidx` (`WHERE normalized_email IS NOT NULL`),
+   * creado en migración: Prisma Schema no expresa índices parciales y un
+   * `@unique` aquí generaría un índice total, produciendo drift.
+   */
   normalizedEmail        String?                 @map("normalized_email")
   phone                  String?
   status                 CustomerStatus          @default(INTERESTED)

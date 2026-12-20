@@ -10,7 +10,7 @@ import {
 } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ratelimit } from "@/lib/redis-store";
-import { normalizeCustomerEmail } from "@/app/schemas/customer.schema";
+import { normalizeEmail } from "@/lib/normalize-email";
 import {
   reserveServerSchema,
   type ReservationActionState,
@@ -41,6 +41,61 @@ function isRetryableTransactionError(error: unknown): boolean {
     error instanceof Prisma.PrismaClientKnownRequestError &&
     (error.code === "P2002" || error.code === "P2034")
   );
+}
+
+function readUniqueTarget(
+  error: Prisma.PrismaClientKnownRequestError,
+): string {
+  const target = error.meta?.target;
+
+  if (Array.isArray(target)) {
+    return target.join(",");
+  }
+
+  return typeof target === "string" ? target : "";
+}
+
+/**
+ * Targets de unicidad que representan el email del cliente.
+ *
+ * La comparación es por token exacto (no por subcadena) para que una futura
+ * restricción única ajena, p. ej. `customers_tax_id_key`, nunca se traduzca
+ * como conflicto de email.
+ */
+const EMAIL_UNIQUE_TARGETS: ReadonlySet<string> = new Set([
+  "email",
+  "normalized_email",
+  "normalizedemail",
+  "customers_email_key",
+  "customers_normalized_email_uidx",
+]);
+
+/**
+ * Traduce `P2002` sobre `email`/`normalized_email` a un código localizable.
+ * Los detalles de Prisma (`meta`, mensaje) no salen de esta función.
+ */
+function knownCustomerConflict(
+  error: unknown,
+): ReservationMessageCode | null {
+  if (!(error instanceof Prisma.PrismaClientKnownRequestError)) {
+    return null;
+  }
+
+  if (error.code !== "P2002") {
+    return null;
+  }
+
+  // Prisma puede reportar el campo del modelo (`normalizedEmail`), la columna
+  // (`normalized_email`) o el nombre del índice. Se tokeniza y se exige
+  // coincidencia exacta: target vacío o desconocido ⇒ `null` (fail-closed).
+  const tokens = readUniqueTarget(error)
+    .toLowerCase()
+    .split(/[^a-z0-9_]+/)
+    .filter(Boolean);
+
+  return tokens.some((token) => EMAIL_UNIQUE_TARGETS.has(token))
+    ? "DUPLICATE_EMAIL"
+    : null;
 }
 
 const getClientIp = async () => {
@@ -93,7 +148,7 @@ export async function createReservationAction(
 
   const data: ReserveServerInput = parsed.data;
   const trimmedEmail = data.email.trim();
-  const normalizedEmail = normalizeCustomerEmail(trimmedEmail);
+  const normalizedEmail = normalizeEmail(trimmedEmail);
   const scheduledAt = new Date(data.bookingDate);
   const correlationId = randomUUID();
   const idempotencyKey = `reservation-${correlationId}`;
@@ -273,6 +328,12 @@ export async function createReservationAction(
         attempt < MAX_TRANSACTION_ATTEMPTS
       ) {
         continue;
+      }
+
+      const conflict = knownCustomerConflict(error);
+
+      if (conflict !== null) {
+        return { success: false, message: conflict };
       }
 
       console.error("Reservation error:", error);

@@ -13,10 +13,6 @@ export const subscribeMessageCodes = [
 
 export type SubscribeMessageCode = (typeof subscribeMessageCodes)[number];
 
-export function normalizeSubscriptionEmail(email: string): string {
-  return email.trim().toLowerCase();
-}
-
 export const SubscribeSchema = z.object({
   firstName: z
     .string()

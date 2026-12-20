@@ -647,6 +647,7 @@
       "DATE_IN_PAST": "Select a future date and time.",
       "TERMS_REQUIRED": "You must accept the terms to continue.",
       "INVALID_INPUT": "Please check your information and try again.",
+      "DUPLICATE_EMAIL": "This email is already registered. Please try again in a moment.",
       "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
       "UNAVAILABLE": "This vehicle is no longer available for reservations.",
       "ERROR": "Something went wrong. Please try again later."
