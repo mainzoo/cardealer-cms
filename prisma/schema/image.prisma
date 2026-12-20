@@ -7,8 +7,8 @@ model Image {
   classified   Classified @relation(fields: [classifiedId], references: [id], onDelete: Cascade)
   thumbhash    String     @map("blurhash")
   isMain       Boolean    @default(false) @map("is_main")
-  createdAt    DateTime   @default(now()) @map("created_at")
-  updatedAt    DateTime   @updatedAt @map("updated_at")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([classifiedId], map: "images_classified_id_idx")
   @@map("images")
