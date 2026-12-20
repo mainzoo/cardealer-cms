@@ -234,7 +234,7 @@ const fetchInventoryData = async (
       include: {
         images: {
           take: 1,
-          orderBy: { isMain: "desc" },
+          orderBy: [{ isMain: "desc" }, { id: "asc" }],
         },
       },
       orderBy: { createdAt: "desc" },
