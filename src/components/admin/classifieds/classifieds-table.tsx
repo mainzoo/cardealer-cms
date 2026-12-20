@@ -46,7 +46,9 @@ export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
   const t = useTranslations("Admin.classifieds");
   const router = useRouter();
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [hasError, setHasError] = useState(false);
+  const [feedback, setFeedback] = useState<
+    "" | "HAS_RESERVATIONS" | "ERROR"
+  >("");
   const [isPending, startTransition] = useTransition();
 
   const eligibleRows = rows.filter((row) =>
@@ -63,7 +65,7 @@ export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
   };
 
   const toggleRow = (id: number) => {
-    setHasError(false);
+    setFeedback("");
     setSelectedIds((current) =>
       current.includes(id)
         ? current.filter((value) => value !== id)
@@ -72,7 +74,7 @@ export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
   };
 
   const toggleAll = () => {
-    setHasError(false);
+    setFeedback("");
     setSelectedIds(
       allEligibleSelected ? [] : eligibleRows.map((row) => row.id),
     );
@@ -83,7 +85,7 @@ export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
     if (!window.confirm(t("bulk.confirmDelete", { count: selectedIds.length })))
       return;
 
-    setHasError(false);
+    setFeedback("");
     const formData = new FormData();
     formData.append("ids", JSON.stringify(selectedIds));
 
@@ -91,7 +93,9 @@ export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
       const result = await deleteClassifiedsBatchAction(formData);
 
       if (!result.success) {
-        setHasError(true);
+        setFeedback(
+          result.message === "HAS_RESERVATIONS" ? "HAS_RESERVATIONS" : "ERROR",
+        );
         return;
       }
 
@@ -113,9 +117,11 @@ export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            {hasError && (
+            {feedback !== "" && (
               <p role="alert" className="text-xs text-destructive">
-                {t("bulk.error")}
+                {feedback === "HAS_RESERVATIONS"
+                  ? t("bulk.hasReservations")
+                  : t("bulk.error")}
               </p>
             )}
             <Button

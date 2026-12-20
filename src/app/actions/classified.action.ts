@@ -30,6 +30,7 @@ type ClassifiedActionMessageCode =
   | "NOT_FOUND"
   | "SOLD_NOT_DELETABLE"
   | "SOLD_NOT_EDITABLE"
+  | "HAS_RESERVATIONS"
   | "ERROR";
 
 export interface ClassifiedActionState {
@@ -404,6 +405,17 @@ export async function updateClassifiedAction(
         });
       }
 
+      /*
+       * El índice único parcial `images_one_main_per_classified_uidx` solo
+       * admite una fila con `is_main = true` por anuncio. Se desmarcan todas
+       * antes de asignar la nueva principal para que reemplazarla no viole el
+       * índice a mitad de la transacción.
+       */
+      await tx.image.updateMany({
+        where: { classifiedId: data.id },
+        data: { isMain: false },
+      });
+
       for (const [index, image] of data.images.entries()) {
         const payload = {
           src: image.src,
@@ -502,34 +514,68 @@ export async function deleteClassifiedAction(
     return fail("INVALID_INPUT");
   }
 
+  const id = parsed.data.id;
+  let deletedSlug: string | null = null;
+
   try {
-    const existing = await prisma.classified.findUnique({
-      where: { id: parsed.data.id },
-      select: { status: true, slug: true },
+    /*
+     * Prevalidación y borrado en la misma transacción: se comprueba que no
+     * existan reservas antes de mutar, de modo que `ON DELETE RESTRICT` no
+     * convierta el resultado en un error genérico ni deje estados parciales.
+     */
+    const result = await prisma.$transaction(async (tx) => {
+      const existing = await tx.classified.findUnique({
+        where: { id },
+        select: {
+          status: true,
+          slug: true,
+          _count: { select: { reservations: true } },
+        },
+      });
+
+      if (!existing) {
+        return { kind: "NOT_FOUND" } as const;
+      }
+
+      // Los clasificados vendidos se conservan como historial: no se borran.
+      if (existing.status === "SOLD") {
+        return { kind: "SOLD_NOT_DELETABLE" } as const;
+      }
+
+      // Cualquier reserva (incluido historial) bloquea el borrado por RESTRICT.
+      if (existing._count.reservations > 0) {
+        return { kind: "HAS_RESERVATIONS" } as const;
+      }
+
+      await tx.classified.delete({ where: { id }, select: { id: true } });
+
+      return { kind: "DELETED", slug: existing.slug } as const;
     });
 
-    if (!existing) {
-      return fail("NOT_FOUND");
-    }
+    if (result.kind === "NOT_FOUND") return fail("NOT_FOUND");
+    if (result.kind === "SOLD_NOT_DELETABLE") return fail("SOLD_NOT_DELETABLE");
+    if (result.kind === "HAS_RESERVATIONS") return fail("HAS_RESERVATIONS");
 
-    // Los clasificados vendidos se conservan como historial: no se borran.
-    if (existing.status === "SOLD") {
-      return fail("SOLD_NOT_DELETABLE");
-    }
-
-    const deleted = await prisma.classified.delete({
-      where: { id: parsed.data.id },
-      select: { slug: true },
-    });
-
-    revalidateClassifiedPaths(deleted.slug);
+    deletedSlug = result.slug;
   } catch (error) {
+    // RESTRICT de reservas: conflicto de integridad, no un fallo interno.
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2003"
+    ) {
+      return fail("HAS_RESERVATIONS");
+    }
+
     const known = knownMutationError(error);
 
     if (known) return known;
 
     console.error("[classifieds] deleteClassifiedAction failed", error);
     return fail("ERROR");
+  }
+
+  if (deletedSlug !== null) {
+    revalidateClassifiedPaths(deletedSlug);
   }
 
   return { success: true, message: "SUCCESS" };
@@ -559,22 +605,71 @@ export async function deleteClassifiedsBatchAction(
     return fail("INVALID_INPUT");
   }
 
+  const selectedIds = parsed.data.ids;
+  const deletableStatuses = new Set<string>(batchDeleteStatusValues);
+  let deletedSlugs: string[] = [];
+  let deletedCount = 0;
+
   try {
-    const result = await prisma.classified.deleteMany({
-      where: {
-        id: { in: parsed.data.ids },
-        status: { in: [...batchDeleteStatusValues] },
-      },
+    /*
+     * Todo el lote se prevalida antes de mutar: si un solo anuncio tiene
+     * reservas, no está en DRAFT/LIVE o ya no existe, no se borra nada.
+     */
+    const result = await prisma.$transaction(async (tx) => {
+      const selected = await tx.classified.findMany({
+        where: { id: { in: selectedIds } },
+        select: {
+          id: true,
+          slug: true,
+          status: true,
+          _count: { select: { reservations: true } },
+        },
+      });
+
+      if (selected.length !== selectedIds.length) {
+        return { kind: "INVALID_INPUT" } as const;
+      }
+
+      if (selected.some((row) => !deletableStatuses.has(row.status))) {
+        return { kind: "INVALID_INPUT" } as const;
+      }
+
+      if (selected.some((row) => row._count.reservations > 0)) {
+        return { kind: "HAS_RESERVATIONS" } as const;
+      }
+
+      const removed = await tx.classified.deleteMany({
+        where: {
+          id: { in: selectedIds },
+          status: { in: [...batchDeleteStatusValues] },
+        },
+      });
+
+      if (removed.count === 0) {
+        return { kind: "INVALID_INPUT" } as const;
+      }
+
+      return {
+        kind: "DELETED",
+        count: removed.count,
+        slugs: selected.map((row) => row.slug),
+      } as const;
     });
 
-    if (result.count === 0) {
-      return fail("INVALID_INPUT");
+    if (result.kind === "INVALID_INPUT") return fail("INVALID_INPUT");
+    if (result.kind === "HAS_RESERVATIONS") return fail("HAS_RESERVATIONS");
+
+    deletedCount = result.count;
+    deletedSlugs = result.slugs;
+  } catch (error) {
+    // RESTRICT de reservas: conflicto de integridad, no un fallo interno.
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2003"
+    ) {
+      return fail("HAS_RESERVATIONS");
     }
 
-    revalidateClassifiedPaths();
-
-    return { success: true, message: "SUCCESS", deletedCount: result.count };
-  } catch (error) {
     const known = knownMutationError(error);
 
     if (known) return known;
@@ -582,6 +677,18 @@ export async function deleteClassifiedsBatchAction(
     console.error("[classifieds] deleteClassifiedsBatchAction failed", error);
     return fail("ERROR");
   }
+
+  revalidateClassifiedPaths();
+
+  for (const locale of routing.locales) {
+    for (const slug of deletedSlugs) {
+      revalidatePath(
+        getPathname({ href: routes.singleClassified(slug), locale }),
+      );
+    }
+  }
+
+  return { success: true, message: "SUCCESS", deletedCount };
 }
 
 export type VinDecodeMessageCode =

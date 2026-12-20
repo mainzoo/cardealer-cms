@@ -169,6 +169,7 @@
         "confirmDelete": "¿Eliminar este anuncio? Esta acción no se puede deshacer.",
         "soldDeleteBlocked": "Los anuncios vendidos no se pueden eliminar.",
         "soldEditBlocked": "Los anuncios vendidos no se pueden editar.",
+        "hasReservations": "Este anuncio tiene reservas y no se puede eliminar. Debe conservarse su historial de reservas.",
         "edit": "Editar",
         "statusUpdated": "Estado actualizado."
       },
@@ -198,7 +199,8 @@
         "onlyDraftOrLive": "Solo se pueden eliminar en lote anuncios en borrador o publicados.",
         "delete": "Eliminar seleccionados",
         "confirmDelete": "¿Eliminar {count} anuncios? Esta acción no se puede deshacer.",
-        "error": "No se pudieron eliminar los anuncios seleccionados."
+        "error": "No se pudieron eliminar los anuncios seleccionados.",
+        "hasReservations": "Algunos anuncios seleccionados tienen reservas. No se eliminó nada; debe conservarse su historial de reservas."
       },
       "pagination": {
         "label": "Paginación de anuncios",
@@ -273,6 +275,7 @@
           "INVALID_INPUT": "Revisa los campos marcados e inténtalo de nuevo.",
           "NOT_FOUND": "Este anuncio ya no existe.",
           "SOLD_NOT_EDITABLE": "Los anuncios vendidos no se pueden editar. Cambia el estado a publicado o borrador primero.",
+          "HAS_RESERVATIONS": "Este anuncio tiene reservas y no se puede eliminar. Debe conservarse su historial de reservas.",
           "ERROR": "No pudimos crear el anuncio. Inténtalo de nuevo."
         },
         "vin": {
