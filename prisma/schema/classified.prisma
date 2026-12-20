@@ -29,8 +29,8 @@ model Classified {
   status         ClassifiedStatus @default(DRAFT)
   images         Image[]
   reservations   Reservation[]
-  createdAt      DateTime         @default(now()) @map("created_at")
-  updatedAt      DateTime         @updatedAt @map("updated_at")
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([makeId, modelId], name: "index_make_model")
   @@index([status], name: "index_status")

@@ -1,7 +1,7 @@
 model PageView {
   id        Int      @id @default(autoincrement())
   path      String
-  viewedAt  DateTime @default(now()) @map("viewed_at")
+  viewedAt  DateTime @default(now()) @map("viewed_at") @db.Timestamptz(3)
   ipAddress String?  @map("ip_address")
   userAgent String?  @map("user_agent")
   referrer  String?
