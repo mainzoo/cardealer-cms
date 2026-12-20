@@ -1,8 +1,8 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
-/.pnp
+node_modules/
+.pnp
 .pnp.*
 .yarn/*
 !.yarn/patches
@@ -11,17 +11,19 @@
 !.yarn/versions
 
 # testing
-/coverage
+coverage/
+playwright-report/
+test-results/
 
 # next.js
-/.next/
-/out/
+.next/
+out/
 
 # build output
-/build
-/dist
-/.turbo
-/.vercel
+build/
+dist/
+.turbo
+.vercel
 
 # misc
 .DS_Store
@@ -39,10 +41,17 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # local environment files; keep sanitized example templates versionable
-.env*
+.env
+.env.*
 !.env.example
 !.env.*.example
 /.envrc
+
+# backups and PostgreSQL dumps
+backups/
+*.dump
+*.sql.gz
+*.bak
 
 # local database files
 /prisma/*.db
@@ -53,3 +62,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# temporary files and caches
+tmp/
+.cache/
+
+# local editors and agent tooling
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.cline/
