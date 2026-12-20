@@ -169,6 +169,7 @@
         "confirmDelete": "Delete this classified? This action cannot be undone.",
         "soldDeleteBlocked": "Sold classifieds cannot be deleted.",
         "soldEditBlocked": "Sold classifieds cannot be edited.",
+        "hasReservations": "This classified has reservations and cannot be deleted. Its reservation history must be preserved.",
         "edit": "Edit",
         "statusUpdated": "Status updated."
       },
@@ -198,7 +199,8 @@
         "onlyDraftOrLive": "Only draft or live classifieds can be deleted in bulk.",
         "delete": "Delete selected",
         "confirmDelete": "Delete {count} classifieds? This action cannot be undone.",
-        "error": "The selected classifieds could not be deleted."
+        "error": "The selected classifieds could not be deleted.",
+        "hasReservations": "Some selected classifieds have reservations. Nothing was deleted; their reservation history must be preserved."
       },
       "pagination": {
         "label": "Classifieds pagination",
@@ -273,6 +275,7 @@
           "INVALID_INPUT": "Check the highlighted fields and try again.",
           "NOT_FOUND": "This classified no longer exists.",
           "SOLD_NOT_EDITABLE": "Sold classifieds cannot be edited. Change the status back to live or draft first.",
+          "HAS_RESERVATIONS": "This classified has reservations and cannot be deleted. Its reservation history must be preserved.",
           "ERROR": "We could not create the classified. Please try again."
         },
         "vin": {

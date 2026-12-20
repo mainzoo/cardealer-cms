@@ -28,7 +28,12 @@ export function ClassifiedRowActions({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<
-    "" | "STATUS_UPDATED" | "SOLD_NOT_DELETABLE" | "FORBIDDEN" | "ERROR"
+    | ""
+    | "STATUS_UPDATED"
+    | "SOLD_NOT_DELETABLE"
+    | "HAS_RESERVATIONS"
+    | "FORBIDDEN"
+    | "ERROR"
   >("");
   const [pendingKind, setPendingKind] = useState<"status" | "delete" | null>(
     null,
@@ -93,9 +98,11 @@ export function ClassifiedRowActions({
         setFeedback(
           result.message === "SOLD_NOT_DELETABLE"
             ? "SOLD_NOT_DELETABLE"
-            : result.message === "FORBIDDEN"
-              ? "FORBIDDEN"
-              : "ERROR",
+            : result.message === "HAS_RESERVATIONS"
+              ? "HAS_RESERVATIONS"
+              : result.message === "FORBIDDEN"
+                ? "FORBIDDEN"
+                : "ERROR",
         );
         return;
       }
@@ -197,9 +204,11 @@ export function ClassifiedRowActions({
             ? t("actions.statusUpdated")
             : feedback === "SOLD_NOT_DELETABLE"
               ? t("actions.soldDeleteBlocked")
-              : feedback === "FORBIDDEN"
-                ? t("table.forbiddenError")
-                : t("table.actionError")}
+              : feedback === "HAS_RESERVATIONS"
+                ? t("actions.hasReservations")
+                : feedback === "FORBIDDEN"
+                  ? t("table.forbiddenError")
+                  : t("table.actionError")}
         </p>
       )}
     </div>

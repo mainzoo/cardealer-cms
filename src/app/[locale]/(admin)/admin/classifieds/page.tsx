@@ -129,7 +129,7 @@ async function ClassifiedsContent({
       make: { select: { name: true } },
       model: { select: { name: true } },
       images: {
-        orderBy: { isMain: "desc" },
+        orderBy: [{ isMain: "desc" }, { id: "asc" }],
         take: 1,
         select: { src: true, alt: true },
       },
