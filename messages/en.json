@@ -337,6 +337,11 @@
     "customers": {
       "title": "Customers",
       "subtitle": "Review customer enquiries, reservations and lifecycle status.",
+      "breadcrumb": {
+        "label": "Breadcrumb",
+        "admin": "Admin",
+        "current": "Customers"
+      },
       "search": {
         "label": "Search customers",
         "placeholder": "Search by name, email or phone",
@@ -366,18 +371,22 @@
         "label": "Customer status",
         "updating": "Updating status...",
         "updated": "Customer status updated.",
+        "purchasedManaged": "managed by sale closing",
         "errors": {
           "UNAUTHORIZED": "Your session is not authorized for this action.",
           "FORBIDDEN": "Your account does not have permission to change customer statuses.",
           "INVALID_INPUT": "The selected status is not valid.",
           "NOT_FOUND": "This customer no longer exists.",
           "CONFLICT": "Another change updated this customer first. The list has been refreshed; review the current status and try again.",
+          "MANUAL_PURCHASED_BLOCKED": "Purchased status is set automatically when a reservation closes the sale and cannot be assigned manually.",
+          "PURCHASED_LOCKED": "This customer has a closed sale, so the status cannot be changed from this panel.",
           "ERROR": "We could not update the customer status. Please try again."
         }
       },
       "audit": {
         "empty": "No lifecycle events recorded.",
-        "trigger": "Full history ({count})",
+        "columnLabel": "History",
+        "title": "Lifecycle history",
         "expand": "Show full history for {name}",
         "collapse": "Hide full history for {name}",
         "viewReservations": "View reservations",

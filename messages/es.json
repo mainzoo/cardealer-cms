@@ -337,6 +337,11 @@
     "customers": {
       "title": "Clientes",
       "subtitle": "Revisa consultas, reservas y el estado del ciclo de vida de los clientes.",
+      "breadcrumb": {
+        "label": "Ruta de navegación",
+        "admin": "Admin",
+        "current": "Clientes"
+      },
       "search": {
         "label": "Buscar clientes",
         "placeholder": "Busca por nombre, correo o teléfono",
@@ -366,18 +371,22 @@
         "label": "Estado del cliente",
         "updating": "Actualizando estado...",
         "updated": "Estado del cliente actualizado.",
+        "purchasedManaged": "gestionado por el cierre de venta",
         "errors": {
           "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
           "FORBIDDEN": "Tu cuenta no tiene permiso para cambiar el estado de los clientes.",
           "INVALID_INPUT": "El estado seleccionado no es válido.",
           "NOT_FOUND": "Este cliente ya no existe.",
           "CONFLICT": "Otro cambio actualizó este cliente antes. La lista se ha refrescado; revisa el estado actual e inténtalo de nuevo.",
+          "MANUAL_PURCHASED_BLOCKED": "El estado Comprado se asigna automáticamente al cerrar la venta desde una reserva y no puede forzarse manualmente.",
+          "PURCHASED_LOCKED": "Este cliente tiene una venta cerrada, por lo que el estado no puede cambiarse desde este panel.",
           "ERROR": "No pudimos actualizar el estado del cliente. Inténtalo de nuevo."
         }
       },
       "audit": {
         "empty": "No hay eventos de ciclo de vida registrados.",
-        "trigger": "Historial completo ({count})",
+        "columnLabel": "Historial",
+        "title": "Historial de ciclo de vida",
         "expand": "Mostrar historial completo de {name}",
         "collapse": "Ocultar historial completo de {name}",
         "viewReservations": "Ver reservas",
