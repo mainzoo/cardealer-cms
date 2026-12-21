@@ -1,9 +1,16 @@
 "use client";
 
-import type { CustomerStatus, LifecycleActorType } from "@prisma/client";
+import type { CustomerStatus, LifecycleActorType, ReservationStatus } from "@prisma/client";
 import { useTranslations } from "next-intl";
 import { routes } from "@/config/routes";
 import { Link } from "@/i18n/navigation";
+
+/** Reserva resuelta por `correlationId` para un hito del timeline. */
+export interface CustomerReservationContext {
+  vehicle: string;
+  scheduledLabel: string;
+  status: ReservationStatus;
+}
 
 export interface CustomerLifecycleRow {
   id: number;
@@ -15,6 +22,7 @@ export interface CustomerLifecycleRow {
   reason: string | null;
   correlationId: string | null;
   changedLabel: string;
+  reservationContext: CustomerReservationContext | null;
 }
 
 interface CustomerLifecycleTimelineProps {
@@ -35,6 +43,22 @@ export function CustomerLifecycleTimeline({
   events,
 }: CustomerLifecycleTimelineProps) {
   const t = useTranslations("Admin.customers");
+  const tReservations = useTranslations("Admin.reservations");
+
+  const reservationStatusLabel = (value: ReservationStatus): string => {
+    switch (value) {
+      case "PENDING":
+        return tReservations("statuses.PENDING");
+      case "CONFIRMED":
+        return tReservations("statuses.CONFIRMED");
+      case "COMPLETED":
+        return tReservations("statuses.COMPLETED");
+      case "CANCELLED":
+        return tReservations("statuses.CANCELLED");
+      case "NO_SHOW":
+        return tReservations("statuses.NO_SHOW");
+    }
+  };
 
   const statusLabels: Record<CustomerStatus, string> = {
     INTERESTED: t("filters.INTERESTED"),
@@ -100,6 +124,29 @@ export function CustomerLifecycleTimeline({
                 <p className="mt-1 font-mono text-[11px] text-muted-foreground">
                   {t("audit.reason")}: CREATED
                 </p>
+              )}
+
+              {event.reservationContext !== null ? (
+                <div className="mt-1 rounded-md border border-border/60 bg-background/40 px-2 py-1 text-[11px]">
+                  <p className="font-medium text-foreground/80">
+                    {event.reservationContext.vehicle}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {t("audit.contextSummary", {
+                      scheduled: event.reservationContext.scheduledLabel,
+                      status: reservationStatusLabel(
+                        event.reservationContext.status,
+                      ),
+                    })}
+                  </p>
+                </div>
+              ) : (
+                event.source !== null &&
+                RESERVATION_SOURCES.has(event.source) && (
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    {t("audit.contextUnavailable")}
+                  </p>
+                )
               )}
 
               <div className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-muted-foreground">

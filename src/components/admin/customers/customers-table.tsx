@@ -26,6 +26,9 @@ export interface CustomerTableRow {
   status: CustomerStatus;
   /** Reserva PENDING/CONFIRMED vigente, si existe. */
   activeReservationStatus: ReservationStatus | null;
+  /** Total de reservas del cliente (apoyo, no sustituye `Customer.status`). */
+  reservationsTotal: number;
+  reservationsCompleted: number;
   history: CustomerLifecycleRow[];
 }
 
@@ -132,6 +135,14 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                         <span className="truncate text-xs text-muted-foreground">
                           {row.email}
                         </span>
+                        {row.reservationsTotal > 0 && (
+                          <span className="text-xs text-muted-foreground">
+                            {t("table.reservationCount", {
+                              completed: row.reservationsCompleted,
+                              total: row.reservationsTotal,
+                            })}
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td className={bodyCellClass}>
