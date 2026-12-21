@@ -142,7 +142,7 @@ export function CustomerStatusControl({
       {isPurchased ? (
         <p
           className="inline-flex w-fit items-center gap-1.5 rounded-full border border-transparent bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary"
-          title={t("statusControl.purchasedManaged")}
+          title={t("statusControl.purchasedHint")}
         >
           {statusLabels.PURCHASED}
           <span className="text-[11px] font-normal text-muted-foreground">
