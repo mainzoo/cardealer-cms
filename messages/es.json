@@ -472,6 +472,8 @@
       },
       "actions": {
         "label": "Acciones para {name}",
+        "menuLabel": "Acciones",
+        "current": "Actual",
         "confirm": "Confirmar",
         "complete": "Completar",
         "cancel": "Cancelar",

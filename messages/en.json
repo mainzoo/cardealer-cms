@@ -472,6 +472,8 @@
       },
       "actions": {
         "label": "Actions for {name}",
+        "menuLabel": "Actions",
+        "current": "Current",
         "confirm": "Confirm",
         "complete": "Complete",
         "cancel": "Cancel",

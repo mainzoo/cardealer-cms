@@ -6,8 +6,10 @@ import {
   Ban,
   BadgeCheck,
   CalendarClock,
+  ChevronDown,
   CircleCheck,
   LoaderCircle,
+  MoreHorizontal,
   XCircle,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -17,7 +19,13 @@ import {
   type ReservationMessageCode,
 } from "@/app/actions/reservation.action";
 import { Button } from "@/components/ui/button";
-import { ButtonGroup } from "@/components/ui/button-group";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Dialog,
   DialogClose,
@@ -154,78 +162,106 @@ export function ReservationActions({
     });
   };
 
-  const statusActions: {
+  interface StatusActionItem {
     target: StatusTarget;
     label: string;
     icon: typeof CircleCheck;
-    variant: "default" | "outline" | "destructive";
-  }[] = [
+    destructive?: boolean;
+  }
+
+  const confirmActions: StatusActionItem[] = [
     {
       target: "CONFIRMED",
       label: t("actions.confirm"),
       icon: CircleCheck,
-      variant: "default",
     },
     {
       target: "COMPLETED",
       label: t("actions.complete"),
       icon: BadgeCheck,
-      variant: "outline",
-    },
-    {
-      target: "NO_SHOW",
-      label: t("actions.noShow"),
-      icon: Ban,
-      variant: "outline",
-    },
-    {
-      target: "CANCELLED",
-      label: t("actions.cancel"),
-      icon: XCircle,
-      variant: "destructive",
     },
   ];
 
+  const noShowAction: StatusActionItem = {
+    target: "NO_SHOW",
+    label: t("actions.noShow"),
+    icon: Ban,
+  };
+
+  const cancelAction: StatusActionItem = {
+    target: "CANCELLED",
+    label: t("actions.cancel"),
+    icon: XCircle,
+    destructive: true,
+  };
+
+  const renderStatusItem = (action: StatusActionItem) => {
+    const Icon = action.icon;
+    const isCurrent = status === action.target;
+
+    return (
+      <DropdownMenuItem
+        key={action.target}
+        disabled={isPending || isCurrent}
+        onClick={() => openStatusDialog(action.target)}
+        className={
+          action.destructive === true
+            ? "text-destructive focus:text-destructive"
+            : undefined
+        }
+      >
+        <Icon className="size-4" aria-hidden="true" />
+        {action.label}
+        {isCurrent && (
+          <span className="ml-auto text-[11px] text-muted-foreground">
+            {t("actions.current")}
+          </span>
+        )}
+      </DropdownMenuItem>
+    );
+  };
+
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <ButtonGroup
-        aria-label={t("actions.label", { name: customerName })}
-        aria-busy={isPending}
-        className="flex-wrap"
-      >
-        {statusActions.map((action) => {
-          const Icon = action.icon;
-          const isCurrent = status === action.target;
+      <div aria-busy={isPending} className="flex items-center gap-2">
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={isPending}
+                aria-label={t("actions.label", { name: customerName })}
+                className="gap-1.5 border-border"
+              />
+            }
+          >
+            <MoreHorizontal className="size-4" aria-hidden="true" />
+            {t("actions.menuLabel")}
+            <ChevronDown
+              className="size-3.5 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </DropdownMenuTrigger>
 
-          return (
-            <Button
-              key={action.target}
-              type="button"
-              size="xs"
-              variant={action.variant}
-              disabled={isPending || isCurrent}
-              aria-pressed={isCurrent}
-              onClick={() => openStatusDialog(action.target)}
-              className="gap-1"
+          <DropdownMenuContent align="start" className="min-w-52">
+            {confirmActions.map(renderStatusItem)}
+
+            <DropdownMenuItem
+              disabled={isPending}
+              onClick={openRescheduleDialog}
             >
-              <Icon className="size-3" aria-hidden="true" />
-              {action.label}
-            </Button>
-          );
-        })}
+              <CalendarClock className="size-4" aria-hidden="true" />
+              {t("actions.reschedule")}
+            </DropdownMenuItem>
 
-        <Button
-          type="button"
-          size="xs"
-          variant="outline"
-          disabled={isPending}
-          onClick={openRescheduleDialog}
-          className="gap-1 border-border"
-        >
-          <CalendarClock className="size-3" aria-hidden="true" />
-          {t("actions.reschedule")}
-        </Button>
-      </ButtonGroup>
+            {renderStatusItem(noShowAction)}
+            <DropdownMenuSeparator />
+            {renderStatusItem(cancelAction)}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
 
       {isPending ? (
         <p

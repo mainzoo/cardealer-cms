@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from "react";
 import type { ReservationStatus } from "@prisma/client";
-import { Minus, Plus } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ReservationActions } from "@/components/admin/reservations/reservation-actions";
 import {
@@ -93,7 +93,7 @@ export function ReservationsTable({ rows }: ReservationsTableProps) {
             <th scope="col" className={headCellClass}>
               {t("table.status")}
             </th>
-            <th scope="col" className={`${headCellClass} min-w-[22rem]`}>
+            <th scope="col" className={`${headCellClass} min-w-[10rem]`}>
               {t("table.actions")}
             </th>
           </tr>
@@ -138,9 +138,9 @@ export function ReservationsTable({ rows }: ReservationsTableProps) {
                         onClick={() => toggleRow(row.id)}
                       >
                         {isExpanded ? (
-                          <Minus className="size-3" aria-hidden="true" />
+                          <ChevronUp className="size-3.5" aria-hidden="true" />
                         ) : (
-                          <Plus className="size-3" aria-hidden="true" />
+                          <ChevronDown className="size-3.5" aria-hidden="true" />
                         )}
                       </Button>
                     </td>
@@ -194,7 +194,7 @@ export function ReservationsTable({ rows }: ReservationsTableProps) {
                         {statusLabels[row.status]}
                       </Badge>
                     </td>
-                    <td className={`${bodyCellClass} min-w-[22rem]`}>
+                    <td className={`${bodyCellClass} min-w-[10rem]`}>
                       <ReservationActions
                         id={row.id}
                         status={row.status}
