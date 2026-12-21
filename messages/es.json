@@ -408,6 +408,8 @@
         "columnLabel": "Historial",
         "title": "Historial de ciclo de vida",
         "repeatReservation": "Reserva repetida estando ya comprado",
+        "created": "Creado",
+        "reason": "Motivo",
         "expand": "Mostrar historial completo de {name}",
         "collapse": "Ocultar historial completo de {name}",
         "viewReservations": "Ver reservas",

@@ -408,6 +408,8 @@
         "columnLabel": "History",
         "title": "Lifecycle history",
         "repeatReservation": "Repeat reservation while already purchased",
+        "created": "Created",
+        "reason": "Reason",
         "expand": "Show full history for {name}",
         "collapse": "Hide full history for {name}",
         "viewReservations": "View reservations",

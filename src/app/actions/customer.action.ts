@@ -236,6 +236,24 @@ export async function createReservationAction(
             });
 
             customerId = createdCustomer.id;
+
+            /*
+             * Primer evento del cliente nuevo: estado inicial `INTERESTED`
+             * (sin transición real) para que el timeline tenga un origen con la
+             * misma correlación que la reserva. No se emite para clientes
+             * existentes ni al reprogramar.
+             */
+            await tx.customerLifeCycle.create({
+              data: {
+                customerId,
+                oldStatus: CustomerStatus.INTERESTED,
+                newStatus: CustomerStatus.INTERESTED,
+                actorType: LifecycleActorType.CUSTOMER,
+                source: "RESERVATION",
+                reason: "CREATED",
+                correlationId,
+              },
+            });
           }
 
           if (customerWasCold) {

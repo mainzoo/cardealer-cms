@@ -43,6 +43,18 @@ export function CustomerLifecycleTimeline({
     COLD: t("filters.COLD"),
   };
 
+  const transitionLabel = (event: CustomerLifecycleRow): string => {
+    if (event.reason === "REPEAT_RESERVATION") {
+      return t("audit.repeatReservation");
+    }
+
+    if (event.reason === "CREATED") {
+      return `${t("audit.created")} → ${statusLabels.INTERESTED}`;
+    }
+
+    return `${statusLabels[event.oldStatus]} → ${statusLabels[event.newStatus]}`;
+  };
+
   const actorTypeLabels: Record<LifecycleActorType, string> = {
     SYSTEM: t("audit.actorTypes.SYSTEM"),
     ADMIN: t("audit.actorTypes.ADMIN"),
@@ -77,16 +89,18 @@ export function CustomerLifecycleTimeline({
 
               <div className="flex flex-wrap items-center gap-1 text-xs">
                 <span className="font-medium text-foreground">
-                  {event.reason === "REPEAT_RESERVATION"
-                    ? t("audit.repeatReservation")
-                    : `${statusLabels[event.oldStatus]} → ${
-                        statusLabels[event.newStatus]
-                      }`}
+                  {transitionLabel(event)}
                 </span>
                 <span className="text-muted-foreground">
                   · {event.changedLabel}
                 </span>
               </div>
+
+              {event.reason === "CREATED" && (
+                <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+                  {t("audit.reason")}: CREATED
+                </p>
+              )}
 
               <div className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
                 <span>
