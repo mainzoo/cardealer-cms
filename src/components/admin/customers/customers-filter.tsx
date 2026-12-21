@@ -6,6 +6,13 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import {
   buildCustomersHref,
@@ -18,6 +25,8 @@ import {
 } from "./customers-query";
 
 const SEARCH_DEBOUNCE_MS = 350;
+const ALL_FILTER = "ALL";
+const UNASSIGNED_FILTER = "unassigned";
 
 interface CustomersFilterProps {
   locations: { id: number; name: string }[];
@@ -36,8 +45,7 @@ export function CustomersFilter({ locations }: CustomersFilterProps) {
   const [lastUrlQuery, setLastUrlQuery] = useState(urlQuery);
 
   // Sincroniza el input ante navegación externa (atrás/adelante, enlaces)
-  // sin pisar los espacios que el usuario esté escribiendo. Se ajusta durante
-  // el render para evitar un efecto con setState.
+  // sin pisar los espacios que el usuario esté escribiendo.
   if (urlQuery !== lastUrlQuery) {
     setLastUrlQuery(urlQuery);
 
@@ -78,14 +86,14 @@ export function CustomersFilter({ locations }: CustomersFilterProps) {
   const activeStatus: CustomerStatusFilter =
     statusParam !== null && isCustomerStatus(statusParam)
       ? statusParam
-      : "ALL";
+      : ALL_FILTER;
 
   const locationParam = searchParams.get("locationId");
-  const activeLocation =
-    locationParam === "unassigned" ||
+  const activeLocation: string =
+    locationParam === UNASSIGNED_FILTER ||
     (locationParam !== null && /^\d+$/.test(locationParam))
       ? locationParam
-      : "ALL";
+      : ALL_FILTER;
 
   const sortParam = searchParams.get("sort");
   const activeSort: CustomerSort =
@@ -94,7 +102,7 @@ export function CustomersFilter({ locations }: CustomersFilterProps) {
       : DEFAULT_CUSTOMER_SORT;
 
   const options: { value: CustomerStatusFilter; label: string }[] = [
-    { value: "ALL", label: t("filters.all") },
+    { value: ALL_FILTER, label: t("filters.all") },
     { value: "INTERESTED", label: t("filters.INTERESTED") },
     { value: "CONTACTED", label: t("filters.CONTACTED") },
     { value: "PURCHASED", label: t("filters.PURCHASED") },
@@ -102,14 +110,19 @@ export function CustomersFilter({ locations }: CustomersFilterProps) {
   ];
 
   const handleStatusChange = (value: CustomerStatusFilter) => {
-    navigate({ status: value === "ALL" ? null : value, page: null });
+    navigate({ status: value === ALL_FILTER ? null : value, page: null });
   };
 
-  const handleLocationChange = (value: string) => {
-    navigate({ locationId: value === "ALL" ? null : value, page: null });
+  const handleLocationChange = (value: string | null) => {
+    navigate({
+      locationId: value === null || value === ALL_FILTER ? null : value,
+      page: null,
+    });
   };
 
-  const handleSortChange = (value: CustomerSort) => {
+  const handleSortChange = (value: string | null) => {
+    if (value === null || !isCustomerSort(value)) return;
+
     navigate({
       sort: value === DEFAULT_CUSTOMER_SORT ? null : value,
       page: null,
@@ -121,13 +134,12 @@ export function CustomersFilter({ locations }: CustomersFilterProps) {
     navigate({ q: null, page: null });
   };
 
-
   return (
     <div
       aria-busy={isPending}
-      className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
     >
-      <div className="relative w-full sm:max-w-xs">
+      <div className="relative w-full lg:max-w-xs">
         <Search
           className="absolute top-2.5 left-2.5 size-4 text-muted-foreground"
           aria-hidden="true"
@@ -153,64 +165,86 @@ export function CustomersFilter({ locations }: CustomersFilterProps) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <label htmlFor="customers-location-filter" className="sr-only">
-          {t("filters.location.label")}
-        </label>
-        <select
-          id="customers-location-filter"
+        <Select
           value={activeLocation}
-          onChange={(event) => handleLocationChange(event.target.value)}
-          className="h-9 rounded-lg border border-border bg-background px-2 text-sm text-foreground shadow-sm transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          onValueChange={handleLocationChange}
+          items={[
+            { value: ALL_FILTER, label: t("filters.location.all") },
+            { value: UNASSIGNED_FILTER, label: t("filters.location.unassigned") },
+            ...locations.map((location) => ({
+              value: String(location.id),
+              label: location.name,
+            })),
+          ]}
         >
-          <option value="ALL">{t("filters.location.all")}</option>
-          <option value="unassigned">{t("filters.location.unassigned")}</option>
-          {locations.map((location) => (
-            <option key={location.id} value={String(location.id)}>
-              {location.name}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger
+            aria-label={t("filters.location.label")}
+            className="w-[12rem] border-border"
+          >
+            <SelectValue placeholder={t("filters.location.all")} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL_FILTER}>
+              {t("filters.location.all")}
+            </SelectItem>
+            <SelectItem value={UNASSIGNED_FILTER}>
+              {t("filters.location.unassigned")}
+            </SelectItem>
+            {locations.map((location) => (
+              <SelectItem key={location.id} value={String(location.id)}>
+                {location.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-        <label htmlFor="customers-sort" className="sr-only">
-          {t("sort.label")}
-        </label>
-        <select
-          id="customers-sort"
+        <Select
           value={activeSort}
-          onChange={(event) =>
-            handleSortChange(event.target.value as CustomerSort)
-          }
-          className="h-9 rounded-lg border border-border bg-background px-2 text-sm text-foreground shadow-sm transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          onValueChange={handleSortChange}
+          items={[
+            { value: "created_desc", label: t("sort.created_desc") },
+            { value: "created_asc", label: t("sort.created_asc") },
+            { value: "name_asc", label: t("sort.name_asc") },
+            { value: "status_asc", label: t("sort.status_asc") },
+          ]}
         >
-          <option value="created_desc">{t("sort.created_desc")}</option>
-          <option value="created_asc">{t("sort.created_asc")}</option>
-          <option value="name_asc">{t("sort.name_asc")}</option>
-          <option value="status_asc">{t("sort.status_asc")}</option>
-        </select>
+          <SelectTrigger
+            aria-label={t("sort.label")}
+            className="w-[12rem] border-border"
+          >
+            <SelectValue placeholder={t("sort.label")} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="created_desc">{t("sort.created_desc")}</SelectItem>
+            <SelectItem value="created_asc">{t("sort.created_asc")}</SelectItem>
+            <SelectItem value="name_asc">{t("sort.name_asc")}</SelectItem>
+            <SelectItem value="status_asc">{t("sort.status_asc")}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
-        <div
-          role="group"
-          aria-label={t("filters.label")}
-          className="flex flex-wrap items-center gap-1.5"
-        >
-          {options.map((option) => {
-            const isActive = activeStatus === option.value;
+      <div
+        role="group"
+        aria-label={t("filters.label")}
+        className="flex flex-wrap items-center gap-1.5"
+      >
+        {options.map((option) => {
+          const isActive = activeStatus === option.value;
 
-            return (
-              <Button
-                key={option.value}
-                type="button"
-                size="sm"
-                variant={isActive ? "default" : "outline"}
-                aria-pressed={isActive}
-                className="border-border"
-                onClick={() => handleStatusChange(option.value)}
-              >
-                {option.label}
-              </Button>
-            );
-          })}
-        </div>
+          return (
+            <Button
+              key={option.value}
+              type="button"
+              size="sm"
+              variant={isActive ? "default" : "outline"}
+              aria-pressed={isActive}
+              className="border-border"
+              onClick={() => handleStatusChange(option.value)}
+            >
+              {option.label}
+            </Button>
+          );
+        })}
       </div>
     </div>
   );
