@@ -89,6 +89,8 @@ export function ReservationActions({
         return t("feedback.NOT_FOUND");
       case "CONFLICT":
         return t("feedback.CONFLICT");
+      case "CLASSIFIED_ALREADY_SOLD":
+        return t("feedback.CLASSIFIED_ALREADY_SOLD");
       case "ERROR":
         return t("feedback.ERROR");
     }
@@ -307,6 +309,12 @@ export function ReservationActions({
               })}
             </DialogDescription>
           </DialogHeader>
+
+          {statusTarget === "COMPLETED" && (
+            <p className="rounded-md border border-border bg-muted/40 p-2 text-xs text-muted-foreground">
+              {t("statusDialog.completeWarning")}
+            </p>
+          )}
 
           {statusTarget !== null && REASON_STATUSES.includes(statusTarget) && (
             <div className="flex flex-col gap-1.5">
