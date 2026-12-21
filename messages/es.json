@@ -377,12 +377,17 @@
       },
       "audit": {
         "empty": "No hay eventos de ciclo de vida registrados.",
+        "trigger": "Historial completo ({count})",
+        "expand": "Mostrar historial completo de {name}",
+        "collapse": "Ocultar historial completo de {name}",
+        "viewReservations": "Ver reservas",
         "source": "Origen",
         "actor": "Actor",
         "correlation": "Correlación",
         "sources": {
           "MANUAL": "Manual",
           "RESERVATION": "Reserva",
+          "SALE_CLOSING": "Cierre de venta",
           "SYSTEM": "Sistema",
           "MIGRATION": "Migración"
         },
@@ -552,7 +557,35 @@
     },
     "settings": {
       "title": "Configuración",
-      "subtitle": "Configura sedes, notificaciones y preferencias del espacio de trabajo."
+      "subtitle": "Vista de diagnóstico de las sedes activas, los locales soportados y las reglas operativas.",
+      "breadcrumb": {
+        "label": "Ruta de navegación",
+        "admin": "Admin",
+        "current": "Configuración"
+      },
+      "locations": {
+        "title": "Sedes activas",
+        "description": "Concesionarios publicados actualmente en el sitio, con la zona horaria usada para mostrar sus horarios.",
+        "count": "{count, plural, one {# sede activa} other {# sedes activas}}",
+        "empty": "Todavía no hay sedes activas."
+      },
+      "locales": {
+        "title": "Locales soportados",
+        "description": "Idiomas servidos por next-intl en el sitio público y en el panel administrador.",
+        "default": "Predeterminado",
+        "en": "Inglés",
+        "es": "Español"
+      },
+      "rules": {
+        "title": "Reglas operativas",
+        "description": "Garantías que aplican las acciones del panel para mantener consistentes inventario, reservas y clientes.",
+        "soldGuard": "Un vehículo no puede marcarse como SOLD desde inventario mientras tenga reservas pendientes o confirmadas; la venta debe cerrarse desde Reservas.",
+        "saleClosing": "Completar una reserva cierra la venta de forma atómica: la reserva pasa a COMPLETED, el vehículo a SOLD, el cliente a PURCHASED y se cancelan las demás reservas activas de ese vehículo.",
+        "utcStorage": "Las marcas de tiempo se almacenan en UTC (TIMESTAMPTZ). La zona horaria de cada sede se usa solo para la visualización."
+      },
+      "values": {
+        "noTimezone": "Sin zona horaria configurada"
+      }
     },
     "layout": {
       "sectionTitle": "Administración",

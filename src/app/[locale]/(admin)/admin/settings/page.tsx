@@ -1,9 +1,153 @@
 export const instant = false;
 
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { routes } from "@/config/routes";
+import { routing } from "@/i18n/routing";
+import { Link } from "@/i18n/navigation";
+import { prisma } from "@/lib/prisma";
 
 interface SettingsPageProps {
   params: Promise<{ locale: string }>;
+}
+
+function SettingsSkeleton() {
+  return (
+    <div aria-hidden="true" className="grid animate-pulse gap-4 md:grid-cols-2">
+      <div className="h-64 rounded-xl border border-border bg-card" />
+      <div className="h-64 rounded-xl border border-border bg-card" />
+      <div className="h-48 rounded-xl border border-border bg-card md:col-span-2" />
+    </div>
+  );
+}
+
+/**
+ * Diagnóstico de solo lectura: sedes activas, locales soportados y reglas
+ * operativas vigentes. No expone formularios sin efecto; las preferencias
+ * editables se añadirán cuando exista persistencia real para ellas.
+ */
+async function SettingsContent() {
+  const t = await getTranslations("Admin.settings");
+
+  await connection();
+
+  const locations = await prisma.location.findMany({
+    where: { isActive: true },
+    select: {
+      id: true,
+      name: true,
+      city: true,
+      state: true,
+      country: true,
+      timezone: true,
+    },
+    orderBy: { name: "asc" },
+  });
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("locations.title")}</CardTitle>
+          <CardDescription>{t("locations.description")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {locations.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              {t("locations.empty")}
+            </p>
+          ) : (
+            <>
+              <p className="mb-2 text-xs text-muted-foreground">
+                {t("locations.count", { count: locations.length })}
+              </p>
+              <ul className="flex flex-col divide-y divide-border">
+                {locations.map((location) => (
+                  <li
+                    key={location.id}
+                    className="flex flex-col gap-0.5 py-2 first:pt-0 last:pb-0"
+                  >
+                    <span className="text-sm font-medium text-foreground">
+                      {location.name}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {location.city}, {location.state} · {location.country}
+                    </span>
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {location.timezone ?? t("values.noTimezone")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("locales.title")}</CardTitle>
+          <CardDescription>{t("locales.description")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ul className="flex flex-col gap-2">
+            {routing.locales.map((locale) => {
+              const isDefault = locale === routing.defaultLocale;
+
+              return (
+                <li
+                  key={locale}
+                  className="flex items-center justify-between rounded-lg border border-border px-3 py-2"
+                >
+                  <span className="flex items-center gap-2 text-sm text-foreground">
+                    <span className="font-mono text-xs uppercase text-muted-foreground">
+                      {locale}
+                    </span>
+                    {t(`locales.${locale}`)}
+                  </span>
+                  {isDefault && (
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                      {t("locales.default")}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </CardContent>
+      </Card>
+
+      <Card className="md:col-span-2">
+        <CardHeader>
+          <CardTitle>{t("rules.title")}</CardTitle>
+          <CardDescription>{t("rules.description")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-foreground">
+            <li>{t("rules.soldGuard")}</li>
+            <li>{t("rules.saleClosing")}</li>
+            <li>{t("rules.utcStorage")}</li>
+          </ul>
+        </CardContent>
+      </Card>
+    </div>
+  );
 }
 
 export default async function AdminSettingsPage({
@@ -15,13 +159,32 @@ export default async function AdminSettingsPage({
   const t = await getTranslations("Admin.settings");
 
   return (
-    <section className="mx-auto flex w-full max-w-screen-2xl flex-col gap-3 px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-        {t("title")}
-      </h1>
-      <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        {t("subtitle")}
-      </p>
+    <section className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="flex flex-col gap-2">
+        <Breadcrumb aria-label={t("breadcrumb.label")}>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink render={<Link href={routes.admin.dashboard} />}>
+                {t("breadcrumb.admin")}
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>{t("breadcrumb.current")}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+        <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+          {t("title")}
+        </h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          {t("subtitle")}
+        </p>
+      </div>
+
+      <Suspense fallback={<SettingsSkeleton />}>
+        <SettingsContent />
+      </Suspense>
     </section>
   );
 }

@@ -377,12 +377,17 @@
       },
       "audit": {
         "empty": "No lifecycle events recorded.",
+        "trigger": "Full history ({count})",
+        "expand": "Show full history for {name}",
+        "collapse": "Hide full history for {name}",
+        "viewReservations": "View reservations",
         "source": "Source",
         "actor": "Actor",
         "correlation": "Correlation",
         "sources": {
           "MANUAL": "Manual",
           "RESERVATION": "Reservation",
+          "SALE_CLOSING": "Sale closing",
           "SYSTEM": "System",
           "MIGRATION": "Migration"
         },
@@ -552,7 +557,35 @@
     },
     "settings": {
       "title": "Settings",
-      "subtitle": "Configure dealership locations, notifications and workspace preferences."
+      "subtitle": "Diagnostic view of active dealership locations, supported locales and operational rules.",
+      "breadcrumb": {
+        "label": "Breadcrumb",
+        "admin": "Admin",
+        "current": "Settings"
+      },
+      "locations": {
+        "title": "Active locations",
+        "description": "Dealerships currently published on the site, with the timezone used to display their schedules.",
+        "count": "{count, plural, one {# active location} other {# active locations}}",
+        "empty": "No active locations yet."
+      },
+      "locales": {
+        "title": "Supported locales",
+        "description": "Languages served by next-intl across the public site and the admin panel.",
+        "default": "Default",
+        "en": "English",
+        "es": "Spanish"
+      },
+      "rules": {
+        "title": "Operational rules",
+        "description": "Guarantees enforced by the admin actions that keep inventory, reservations and customers consistent.",
+        "soldGuard": "A vehicle cannot be marked as SOLD from inventory while it has pending or confirmed reservations; the sale must be closed from Reservations.",
+        "saleClosing": "Completing a reservation closes the sale atomically: the reservation becomes COMPLETED, the vehicle SOLD, the customer PURCHASED and any other active reservation for that vehicle is cancelled.",
+        "utcStorage": "Timestamps are stored in UTC (TIMESTAMPTZ). Each location's timezone is used only for display."
+      },
+      "values": {
+        "noTimezone": "No timezone configured"
+      }
     },
     "layout": {
       "sectionTitle": "Administration",
