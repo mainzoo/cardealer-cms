@@ -423,6 +423,130 @@
         "retry": "Reintentar"
       }
     },
+    "reservations": {
+      "title": "Reservas",
+      "subtitle": "Revisa las citas de entrega, actualiza su estado y reprograma la fecha de entrega.",
+      "search": {
+        "label": "Buscar reservas",
+        "placeholder": "Busca por cliente, correo, vehículo, marca o modelo",
+        "clear": "Limpiar búsqueda"
+      },
+      "filters": {
+        "label": "Filtrar por estado",
+        "all": "Todos",
+        "location": {
+          "label": "Filtrar por sucursal",
+          "all": "Todas las sucursales"
+        }
+      },
+      "statuses": {
+        "PENDING": "Pendiente",
+        "CONFIRMED": "Confirmada",
+        "COMPLETED": "Completada",
+        "CANCELLED": "Cancelada",
+        "NO_SHOW": "No se presentó"
+      },
+      "sort": {
+        "label": "Ordenar reservas",
+        "scheduled_asc": "Fecha de entrega (más próxima)",
+        "scheduled_desc": "Fecha de entrega (más lejana)",
+        "created_desc": "Creadas más recientes",
+        "created_asc": "Creadas más antiguas"
+      },
+      "table": {
+        "caption": "Lista de reservas",
+        "results": "{count, plural, one {# reserva} other {# reservas}}",
+        "customer": "Cliente",
+        "vehicle": "Vehículo",
+        "location": "Sucursal",
+        "scheduled": "Entrega",
+        "createdAt": "Creada {date}",
+        "status": "Estado",
+        "actions": "Acciones",
+        "history": "Historial",
+        "empty": "Ninguna reserva coincide con estos filtros."
+      },
+      "values": {
+        "noPhone": "Sin teléfono",
+        "noLocation": "Sin sucursal"
+      },
+      "actions": {
+        "label": "Acciones para {name}",
+        "menuLabel": "Acciones",
+        "current": "Actual",
+        "confirm": "Confirmar",
+        "complete": "Completar",
+        "cancel": "Cancelar",
+        "noShow": "No se presentó",
+        "reschedule": "Reprogramar",
+        "saving": "Guardando..."
+      },
+      "statusDialog": {
+        "title": "Actualizar estado de la reserva",
+        "description": "Cambiar la reserva de {name} ({scheduled}) a {status}.",
+        "reasonLabel": "Motivo (opcional)",
+        "reasonPlaceholder": "Añade contexto para la auditoría",
+        "reasonHint": "Se guarda en el historial de la reserva.",
+        "submit": "Actualizar estado",
+        "dismiss": "Cancelar"
+      },
+      "rescheduleDialog": {
+        "title": "Reprogramar entrega",
+        "description": "Elige una nueva fecha y hora de entrega para {name}. Actual: {scheduled}.",
+        "scheduledAtLabel": "Nueva fecha y hora (UTC)",
+        "utcHint": "Se almacena en UTC (TIMESTAMPTZ). La zona de visualización se configura por sucursal.",
+        "reasonLabel": "Motivo (opcional)",
+        "reasonPlaceholder": "¿Por qué se mueve la cita?",
+        "submit": "Guardar nueva fecha",
+        "dismiss": "Cancelar"
+      },
+      "feedback": {
+        "SUCCESS": "Reserva actualizada.",
+        "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+        "FORBIDDEN": "Tu cuenta no tiene permiso para gestionar reservas.",
+        "INVALID_INPUT": "Revisa los valores enviados e inténtalo de nuevo.",
+        "NOT_FOUND": "Esta reserva ya no existe.",
+        "CONFLICT": "Otro cambio actualizó esta reserva antes. La lista se ha refrescado; revísala e inténtalo de nuevo.",
+        "ERROR": "No pudimos actualizar la reserva. Inténtalo de nuevo."
+      },
+      "breadcrumb": {
+        "label": "Ruta de navegación",
+        "admin": "Admin",
+        "current": "Reservas"
+      },
+      "history": {
+        "columnLabel": "Historial",
+        "title": "Historial de ciclo de vida",
+        "expand": "Mostrar historial de {name}",
+        "collapse": "Ocultar historial de {name}",
+        "empty": "No hay eventos de ciclo de vida registrados.",
+        "created": "Creada",
+        "scheduledChange": "Entrega: {oldValue} → {newValue}",
+        "reason": "Motivo",
+        "actor": "Actor",
+        "correlation": "Correlación"
+      },
+      "audit": {
+        "actorTypes": {
+          "SYSTEM": "Sistema",
+          "ADMIN": "Administrador",
+          "CUSTOMER": "Cliente",
+          "MIGRATION": "Migración"
+        }
+      },
+      "pagination": {
+        "label": "Paginación de reservas",
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "pageNumber": "Ir a la página {page}"
+      },
+      "errors": {
+        "title": "No se pudo cargar la lista de reservas",
+        "message": "Ocurrió un problema al cargar las reservas. Inténtalo de nuevo.",
+        "digest": "Referencia: {digest}",
+        "retry": "Reintentar"
+      }
+    },
     "settings": {
       "title": "Configuración",
       "subtitle": "Configura sedes, notificaciones y preferencias del espacio de trabajo."

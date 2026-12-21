@@ -13,6 +13,7 @@ export const routes = {
     classifieds: "/admin/classifieds",
     editClassified: (id: number | string) => `/admin/classifieds/edit/${id}`,
     customers: "/admin/customers",
+    reservations: "/admin/reservations",
     settings: "/admin/settings",
   },
 } as const;
