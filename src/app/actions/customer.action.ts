@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
+import { revalidatePath } from "next/cache";
 import {
   CustomerStatus,
   LifecycleActorType,
@@ -11,6 +12,9 @@ import {
 import { prisma } from "@/lib/prisma";
 import { ratelimit } from "@/lib/redis-store";
 import { normalizeEmail } from "@/lib/normalize-email";
+import { routes } from "@/config/routes";
+import { getPathname } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import {
   reserveServerSchema,
   type ReservationActionState,
@@ -107,6 +111,18 @@ const getClientIp = async () => {
   );
 };
 
+/**
+ * Revalida las vistas administrativas afectadas por una reserva nueva:
+ * clientes (timeline), reservas y métricas del panel, en cada locale.
+ */
+function revalidateReservationSurfaces(): void {
+  for (const locale of routing.locales) {
+    revalidatePath(getPathname({ href: routes.admin.customers, locale }));
+    revalidatePath(getPathname({ href: routes.admin.reservations, locale }));
+    revalidatePath(getPathname({ href: routes.admin.dashboard, locale }));
+  }
+}
+
 export async function createReservationAction(
   prevState: ReservationActionState,
   formData: FormData,
@@ -184,6 +200,8 @@ export async function createReservationAction(
 
           const customerWasCold =
             existingCustomer?.status === CustomerStatus.COLD;
+          const customerIsPurchased =
+            existingCustomer?.status === CustomerStatus.PURCHASED;
           let customerId: number;
 
           if (existingCustomer) {
@@ -316,10 +334,35 @@ export async function createReservationAction(
             },
           });
 
+          /*
+           * Cliente recurrente: un cliente ya comprado que abre una reserva
+           * nueva deja constancia en su timeline. El estado no cambia, así que
+           * el evento es `PURCHASED → PURCHASED` con un motivo específico y la
+           * misma correlación que el evento de la reserva. Al reprogramar no se
+           * duplica: esa rama retorna antes.
+           */
+          if (customerIsPurchased) {
+            await tx.customerLifeCycle.create({
+              data: {
+                customerId,
+                oldStatus: CustomerStatus.PURCHASED,
+                newStatus: CustomerStatus.PURCHASED,
+                actorType: LifecycleActorType.CUSTOMER,
+                source: "RESERVATION",
+                reason: "REPEAT_RESERVATION",
+                correlationId,
+              },
+            });
+          }
+
           return { success: true, message: "SUCCESS" } as const;
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       );
+
+      if (result.success && result.message === "SUCCESS") {
+        revalidateReservationSurfaces();
+      }
 
       return { success: result.success, message: result.message };
     } catch (error) {

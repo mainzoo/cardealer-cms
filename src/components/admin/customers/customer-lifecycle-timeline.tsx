@@ -12,6 +12,7 @@ export interface CustomerLifecycleRow {
   actorType: LifecycleActorType;
   actorId: string | null;
   source: string | null;
+  reason: string | null;
   correlationId: string | null;
   changedLabel: string;
 }
@@ -76,8 +77,11 @@ export function CustomerLifecycleTimeline({
 
               <div className="flex flex-wrap items-center gap-1 text-xs">
                 <span className="font-medium text-foreground">
-                  {statusLabels[event.oldStatus]} →{" "}
-                  {statusLabels[event.newStatus]}
+                  {event.reason === "REPEAT_RESERVATION"
+                    ? t("audit.repeatReservation")
+                    : `${statusLabels[event.oldStatus]} → ${
+                        statusLabels[event.newStatus]
+                      }`}
                 </span>
                 <span className="text-muted-foreground">
                   · {event.changedLabel}

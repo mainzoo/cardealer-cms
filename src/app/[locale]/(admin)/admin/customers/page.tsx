@@ -117,24 +117,6 @@ const customerSelect = {
   email: true,
   phone: true,
   status: true,
-  reservations: {
-    take: 1,
-    orderBy: [{ scheduledAt: "desc" }, { id: "desc" }],
-    select: {
-      id: true,
-      scheduledAt: true,
-      classified: {
-        select: {
-          id: true,
-          title: true,
-          year: true,
-          make: { select: { name: true } },
-          model: { select: { name: true } },
-        },
-      },
-      location: { select: { id: true, name: true } },
-    },
-  },
   lifecycle: {
     orderBy: [{ changedAt: "desc" }, { id: "desc" }],
     select: {
@@ -144,6 +126,7 @@ const customerSelect = {
       actorType: true,
       actorId: true,
       source: true,
+      reason: true,
       correlationId: true,
       changedAt: true,
     },
@@ -227,6 +210,60 @@ async function CustomersContent({
       ? requestedRows
       : await prisma.customer.findMany(listQuery(page));
 
+  /*
+   * Segunda consulta acotada a los clientes de la página: evita N+1 y permite
+   * separar la última reserva activa (PENDING/CONFIRMED) de la última
+   * completada (COMPLETED). La activa gana como contexto de la fila; si no hay,
+   * se conserva la completada como histórico.
+   */
+  const customerIds = customers.map((customer) => customer.id);
+  const reservationRows =
+    customerIds.length === 0
+      ? []
+      : await prisma.reservation.findMany({
+          where: {
+            customerId: { in: customerIds },
+            status: { in: ["PENDING", "CONFIRMED", "COMPLETED"] },
+          },
+          orderBy: [{ scheduledAt: "desc" }, { id: "desc" }],
+          select: {
+            customerId: true,
+            status: true,
+            createdAt: true,
+            scheduledAt: true,
+            classified: {
+              select: {
+                title: true,
+                year: true,
+                make: { select: { name: true } },
+                model: { select: { name: true } },
+              },
+            },
+            location: { select: { name: true } },
+          },
+        });
+
+  type ReservationRow = (typeof reservationRows)[number];
+
+  const activeReservationByCustomer = new Map<number, ReservationRow>();
+  const completedReservationByCustomer = new Map<number, ReservationRow>();
+
+  for (const reservation of reservationRows) {
+    if (
+      reservation.status === "PENDING" ||
+      reservation.status === "CONFIRMED"
+    ) {
+      if (!activeReservationByCustomer.has(reservation.customerId)) {
+        activeReservationByCustomer.set(reservation.customerId, reservation);
+      }
+      continue;
+    }
+
+    if (!completedReservationByCustomer.has(reservation.customerId)) {
+      completedReservationByCustomer.set(reservation.customerId, reservation);
+    }
+  }
+
   const dateFormatter = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
   });
@@ -236,7 +273,10 @@ async function CustomersContent({
   });
 
   const rows: CustomerTableRow[] = customers.map((customer) => {
-    const reservation = customer.reservations[0] ?? null;
+    const activeReservation =
+      activeReservationByCustomer.get(customer.id) ?? null;
+    const reservation =
+      activeReservation ?? completedReservationByCustomer.get(customer.id) ?? null;
     const classified = reservation?.classified ?? null;
     const vehicle =
       classified === null
@@ -255,7 +295,12 @@ async function CustomersContent({
         reservation === null
           ? null
           : dateFormatter.format(reservation.scheduledAt),
+      reservationCreatedLabel:
+        reservation === null
+          ? null
+          : dateFormatter.format(reservation.createdAt),
       status: customer.status,
+      activeReservationStatus: activeReservation?.status ?? null,
       history: customer.lifecycle.map((event) => ({
         id: event.id,
         oldStatus: event.oldStatus,
@@ -263,6 +308,7 @@ async function CustomersContent({
         actorType: event.actorType,
         actorId: event.actorId,
         source: event.source,
+        reason: event.reason,
         correlationId: event.correlationId,
         changedLabel: auditDateFormatter.format(event.changedAt),
       })),

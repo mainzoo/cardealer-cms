@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import type { CustomerStatus } from "@prisma/client";
+import type { CustomerStatus, ReservationStatus } from "@prisma/client";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { CustomerStatusControl } from "@/components/admin/customers/customer-status-control";
@@ -21,7 +21,11 @@ export interface CustomerTableRow {
   vehicle: string | null;
   location: string | null;
   bookingLabel: string | null;
+  /** `createdAt` de la reserva usada como contexto (activa o completada). */
+  reservationCreatedLabel: string | null;
   status: CustomerStatus;
+  /** Reserva PENDING/CONFIRMED vigente, si existe. */
+  activeReservationStatus: ReservationStatus | null;
   history: CustomerLifecycleRow[];
 }
 
@@ -165,13 +169,23 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                     <td
                       className={`${bodyCellClass} whitespace-nowrap text-muted-foreground`}
                     >
-                      {row.bookingLabel ?? t("values.noBookingDate")}
+                      <div className="flex flex-col gap-0.5">
+                        <span>{row.bookingLabel ?? t("values.noBookingDate")}</span>
+                        {row.reservationCreatedLabel !== null && (
+                          <span className="text-xs">
+                            {t("table.reservationCreated", {
+                              date: row.reservationCreatedLabel,
+                            })}
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className={`${bodyCellClass} min-w-[16rem]`}>
                       <CustomerStatusControl
                         id={row.id}
                         name={row.name}
                         status={row.status}
+                        activeReservationStatus={row.activeReservationStatus}
                       />
                     </td>
                   </tr>
