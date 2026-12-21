@@ -409,6 +409,7 @@
         "columnLabel": "History",
         "title": "Lifecycle history",
         "repeatReservation": "Repeat reservation while already purchased",
+        "repeatPurchase": "Additional purchase completed",
         "created": "Created",
         "reason": "Reason",
         "contextSummary": "Scheduled {scheduled} · {status}",
