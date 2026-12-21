@@ -33,8 +33,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { routes } from "@/config/routes";
 import { Link, useRouter } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 
-const STATUS_OPTIONS = ["LIVE", "DRAFT", "SOLD"] as const;
+const QUICK_STATUS_OPTIONS = ["LIVE", "DRAFT"] as const;
 
 type FeedbackCode =
   | ""
@@ -204,6 +205,39 @@ export function ClassifiedRowActions({
   return (
     <div className="flex flex-col items-end gap-1">
       <div aria-busy={isPending} className="flex items-center justify-end gap-1">
+        {QUICK_STATUS_OPTIONS.map((value) => {
+          const isCurrent = value === status;
+          const reason = blockReason(value);
+
+          return (
+            <Button
+              key={value}
+              type="button"
+              size="xs"
+              variant={isCurrent ? "default" : "outline"}
+              aria-pressed={isCurrent}
+              aria-current={isCurrent ? "true" : undefined}
+              disabled={isPending || isCurrent || reason !== null}
+              title={reason ?? undefined}
+              className={cn(
+                isCurrent
+                  ? "font-semibold shadow-sm ring-2 ring-ring/40"
+                  : "border-border text-muted-foreground hover:text-foreground",
+              )}
+              onClick={() => changeStatus(value)}
+            >
+              {pendingKind === "status" && pendingStatus === value ? (
+                <LoaderCircle
+                  className="size-3.5 animate-spin"
+                  aria-hidden="true"
+                />
+              ) : (
+                statusLabel(value)
+              )}
+            </Button>
+          );
+        })}
+
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -225,25 +259,23 @@ export function ClassifiedRowActions({
           </DropdownMenuTrigger>
 
           <DropdownMenuContent align="end" className="min-w-52">
-            {STATUS_OPTIONS.map((value) => {
-              const isCurrent = value === status;
-              const reason = blockReason(value);
-              const isBlocked = reason !== null;
+            {(() => {
+              const isCurrent = status === "SOLD";
+              const reason = blockReason("SOLD");
 
               return (
                 <DropdownMenuItem
-                  key={value}
-                  disabled={isPending || isCurrent || isBlocked}
+                  disabled={isPending || isCurrent || reason !== null}
                   title={reason ?? undefined}
-                  onClick={() => changeStatus(value)}
+                  onClick={() => changeStatus("SOLD")}
                 >
-                  {pendingKind === "status" && pendingStatus === value ? (
+                  {pendingKind === "status" && pendingStatus === "SOLD" ? (
                     <LoaderCircle
                       className="size-4 animate-spin"
                       aria-hidden="true"
                     />
                   ) : null}
-                  {statusLabel(value)}
+                  {statusLabel("SOLD")}
                   {isCurrent && (
                     <span className="ml-auto text-[11px] text-muted-foreground">
                       {t("actions.current")}
@@ -251,7 +283,7 @@ export function ClassifiedRowActions({
                   )}
                 </DropdownMenuItem>
               );
-            })}
+            })()}
 
             <DropdownMenuSeparator />
 

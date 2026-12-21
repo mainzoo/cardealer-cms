@@ -328,11 +328,6 @@ export async function createClassifiedAction(
 
   revalidateClassifiedPaths(data.slug);
 
-  // Un anuncio creado directamente como `SOLD` afecta a las métricas del panel.
-  if (data.status === "SOLD") {
-    revalidateSaleSurfaces();
-  }
-
   return { success: true, message: "SUCCESS" };
 }
 

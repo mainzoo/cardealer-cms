@@ -15,6 +15,15 @@ export const classifiedStatusValues = [
   "SOLD",
 ] as const satisfies readonly ClassifiedStatus[];
 
+/**
+ * Estados iniciales permitidos al crear un anuncio. `SOLD` solo se alcanza
+ * mediante el cierre transaccional de una reserva.
+ */
+export const createClassifiedStatusValues = [
+  "LIVE",
+  "DRAFT",
+] as const satisfies readonly ClassifiedStatus[];
+
 export const odoUnitValues = [
   "MILES",
   "KILOMETERS",
@@ -138,6 +147,7 @@ const classifiedScalarShape = {
 /** Contrato que valida el Server Action antes de escribir en Prisma. */
 export const createClassifiedSchema = z.object({
   ...classifiedScalarShape,
+  status: z.enum(createClassifiedStatusValues),
   features: z
     .array(z.string().trim().min(1).max(80))
     .max(40, { message: "INVALID_INPUT" }),
