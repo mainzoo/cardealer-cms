@@ -126,8 +126,7 @@ const customerSelect = {
     },
   },
   lifecycle: {
-    take: 3,
-    orderBy: { changedAt: "desc" },
+    orderBy: [{ changedAt: "desc" }, { id: "desc" }],
     select: {
       id: true,
       oldStatus: true,

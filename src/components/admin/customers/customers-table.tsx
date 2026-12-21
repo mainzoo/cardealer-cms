@@ -1,17 +1,12 @@
-import type { CustomerStatus, LifecycleActorType } from "@prisma/client";
+import type { CustomerStatus } from "@prisma/client";
 import { useTranslations } from "next-intl";
 import { CustomerStatusControl } from "@/components/admin/customers/customer-status-control";
+import {
+  CustomerLifecycleHistory,
+  type CustomerLifecycleRow,
+} from "@/components/admin/customers/customer-lifecycle-history";
 
-export interface CustomerLifecycleRow {
-  id: number;
-  oldStatus: CustomerStatus;
-  newStatus: CustomerStatus;
-  actorType: LifecycleActorType;
-  actorId: string | null;
-  source: string | null;
-  correlationId: string | null;
-  changedLabel: string;
-}
+export type { CustomerLifecycleRow };
 
 export interface CustomerTableRow {
   id: number;
@@ -35,27 +30,6 @@ const bodyCellClass = "px-3 py-3 align-middle text-sm text-foreground";
 
 export function CustomersTable({ rows }: CustomersTableProps) {
   const t = useTranslations("Admin.customers");
-
-  const statusLabels: Record<CustomerStatus, string> = {
-    INTERESTED: t("filters.INTERESTED"),
-    CONTACTED: t("filters.CONTACTED"),
-    PURCHASED: t("filters.PURCHASED"),
-    COLD: t("filters.COLD"),
-  };
-
-  const actorTypeLabels: Record<LifecycleActorType, string> = {
-    SYSTEM: t("audit.actorTypes.SYSTEM"),
-    ADMIN: t("audit.actorTypes.ADMIN"),
-    CUSTOMER: t("audit.actorTypes.CUSTOMER"),
-    MIGRATION: t("audit.actorTypes.MIGRATION"),
-  };
-
-  const sourceLabels: Record<string, string> = {
-    MANUAL: t("audit.sources.MANUAL"),
-    RESERVATION: t("audit.sources.RESERVATION"),
-    SYSTEM: t("audit.sources.SYSTEM"),
-    MIGRATION: t("audit.sources.MIGRATION"),
-  };
 
   return (
     <div className="overflow-x-auto rounded-xl border border-border bg-card">
@@ -81,7 +55,7 @@ export function CustomersTable({ rows }: CustomersTableProps) {
             <th scope="col" className={`${headCellClass} min-w-[19rem]`}>
               {t("table.status")}
             </th>
-            <th scope="col" className={`${headCellClass} min-w-[18rem]`}>
+            <th scope="col" className={`${headCellClass} min-w-[12rem]`}>
               {t("table.history")}
             </th>
           </tr>
@@ -156,52 +130,12 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                     status={row.status}
                   />
                 </td>
-                <td className={`${bodyCellClass} min-w-[18rem]`}>
-                  {row.history.length === 0 ? (
-                    <span className="text-xs text-muted-foreground">
-                      {t("audit.empty")}
-                    </span>
-                  ) : (
-                    <ul className="flex flex-col gap-1.5">
-                      {row.history.map((event) => (
-                        <li
-                          key={event.id}
-                          className="rounded-md border border-border/60 bg-muted/30 p-2 text-xs"
-                        >
-                          <div className="flex flex-wrap items-center gap-1">
-                            <span className="font-medium text-foreground">
-                              {statusLabels[event.oldStatus]} →{" "}
-                              {statusLabels[event.newStatus]}
-                            </span>
-                            <span className="text-muted-foreground">
-                              · {event.changedLabel}
-                            </span>
-                          </div>
-                          <div className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-muted-foreground">
-                            <span>
-                              {t("audit.source")}:{" "}
-                              {event.source !== null
-                                ? (sourceLabels[event.source] ?? event.source)
-                                : "—"}
-                            </span>
-                            <span>
-                              {t("audit.actor")}:{" "}
-                              {actorTypeLabels[event.actorType]}
-                              {event.actorId !== null
-                                ? ` · ${event.actorId.slice(0, 8)}`
-                                : ""}
-                            </span>
-                            {event.correlationId !== null && (
-                              <span title={event.correlationId}>
-                                {t("audit.correlation")}:{" "}
-                                {event.correlationId.slice(0, 8)}
-                              </span>
-                            )}
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                <td className={`${bodyCellClass} min-w-[12rem]`}>
+                  <CustomerLifecycleHistory
+                    customerName={row.name}
+                    customerEmail={row.email}
+                    events={row.history}
+                  />
                 </td>
               </tr>
             ))
