@@ -754,6 +754,12 @@ export function ClassifiedForm({
         return t("form.errors.SOLD_NOT_EDITABLE");
       case "HAS_RESERVATIONS":
         return t("form.errors.HAS_RESERVATIONS");
+      case "ACTIVE_RESERVATIONS":
+        return t("form.errors.ACTIVE_RESERVATIONS");
+      case "SOLD_LOCKED":
+        return t("form.errors.SOLD_LOCKED");
+      case "CONFLICT":
+        return t("form.errors.CONFLICT");
       case "UNAUTHORIZED":
         return t("form.errors.UNAUTHORIZED");
       case "FORBIDDEN":

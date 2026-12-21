@@ -9,6 +9,15 @@ import { ClassifiedRowActions } from "@/components/admin/classifieds/classified-
 import { ClassifiedImage } from "@/components/shared/classified-image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useRouter } from "@/i18n/navigation";
 
 export interface ClassifiedTableRow {
@@ -20,6 +29,10 @@ export interface ClassifiedTableRow {
   imageAlt: string;
   status: ClassifiedStatus;
   priceLabel: string;
+  /** Reservas PENDING/CONFIRMED del vehículo. */
+  activeReservations: number;
+  /** Reservas COMPLETED que respaldan una venta cerrada. */
+  completedReservations: number;
 }
 
 interface ClassifiedsTableProps {
@@ -49,6 +62,7 @@ export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
     "" | "HAS_RESERVATIONS" | "ERROR"
   >("");
   const [isPending, startTransition] = useTransition();
+  const [bulkConfirmOpen, setBulkConfirmOpen] = useState(false);
 
   const eligibleRows = rows.filter((row) =>
     DELETABLE_STATUSES.includes(row.status),
@@ -80,16 +94,22 @@ export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
   };
 
   const removeSelected = () => {
-    if (selectedIds.length === 0) return;
-    if (!window.confirm(t("bulk.confirmDelete", { count: selectedIds.length })))
-      return;
+    if (selectedIds.length === 0 || isPending) return;
 
     setFeedback("");
+    setBulkConfirmOpen(true);
+  };
+
+  const confirmRemoveSelected = () => {
+    if (selectedIds.length === 0) return;
+
     const formData = new FormData();
     formData.append("ids", JSON.stringify(selectedIds));
 
     startTransition(async () => {
       const result = await deleteClassifiedsBatchAction(formData);
+
+      setBulkConfirmOpen(false);
 
       if (!result.success) {
         setFeedback(
@@ -254,7 +274,12 @@ export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
                       {row.priceLabel}
                     </td>
                     <td className="px-3 py-3 align-middle">
-                      <ClassifiedRowActions id={row.id} status={row.status} />
+                      <ClassifiedRowActions
+                        id={row.id}
+                        status={row.status}
+                        activeReservations={row.activeReservations}
+                        completedReservations={row.completedReservations}
+                      />
                     </td>
                   </tr>
                 );
@@ -263,6 +288,44 @@ export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
           </tbody>
         </table>
       </div>
+
+      <Dialog
+        open={bulkConfirmOpen}
+        onOpenChange={(open) => {
+          if (!open && !isPending) {
+            setBulkConfirmOpen(false);
+          }
+        }}
+      >
+        <DialogContent showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>{t("bulk.confirmTitle")}</DialogTitle>
+            <DialogDescription>
+              {t("bulk.confirmDelete", { count: selectedIds.length })}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter showCloseButton={false}>
+            <DialogClose render={<Button type="button" variant="outline" />}>
+              {t("bulk.dismiss")}
+            </DialogClose>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={isPending}
+              onClick={confirmRemoveSelected}
+              className="gap-1.5"
+            >
+              {isPending && (
+                <LoaderCircle
+                  className="size-3.5 animate-spin"
+                  aria-hidden="true"
+                />
+              )}
+              {t("bulk.delete")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

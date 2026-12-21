@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { Prisma } from "@prisma/client";
+import { ClassifiedStatus, Prisma, ReservationStatus } from "@prisma/client";
 import { rgbaToThumbHash } from "thumbhash";
 import {
   batchDeleteStatusValues,
@@ -32,6 +32,8 @@ type ClassifiedActionMessageCode =
   | "SOLD_NOT_EDITABLE"
   | "HAS_RESERVATIONS"
   | "ACTIVE_RESERVATIONS"
+  | "SOLD_LOCKED"
+  | "CONFLICT"
   | "ERROR";
 
 export interface ClassifiedActionState {
@@ -127,6 +129,55 @@ function revalidateSaleSurfaces(): void {
     revalidatePath(getPathname({ href: routes.admin.customers, locale }));
     revalidatePath(getPathname({ href: routes.admin.dashboard, locale }));
   }
+}
+
+/**
+ * Invariantes de estado de venta de un vehículo:
+ * - Entrar en `SOLD` exige que no queden reservas activas
+ *   (`PENDING`/`CONFIRMED`).
+ * - Salir de `SOLD` exige que no existan reservas `COMPLETED` que respalden la
+ *   venta cerrada.
+ *
+ * Devuelve el código localizable del bloqueo o `null` si la transición es
+ * válida. Se ejecuta dentro de la transacción de la mutación.
+ */
+async function readStatusTransitionBlock(
+  tx: Prisma.TransactionClient,
+  params: {
+    id: number;
+    previousStatus: ClassifiedStatus;
+    nextStatus: ClassifiedStatus;
+  },
+): Promise<"ACTIVE_RESERVATIONS" | "SOLD_LOCKED" | null> {
+  if (params.nextStatus === "SOLD" && params.previousStatus !== "SOLD") {
+    const activeReservations = await tx.reservation.count({
+      where: {
+        classifiedId: params.id,
+        status: {
+          in: [ReservationStatus.PENDING, ReservationStatus.CONFIRMED],
+        },
+      },
+    });
+
+    if (activeReservations > 0) {
+      return "ACTIVE_RESERVATIONS";
+    }
+  }
+
+  if (params.previousStatus === "SOLD" && params.nextStatus !== "SOLD") {
+    const completedReservations = await tx.reservation.count({
+      where: {
+        classifiedId: params.id,
+        status: ReservationStatus.COMPLETED,
+      },
+    });
+
+    if (completedReservations > 0) {
+      return "SOLD_LOCKED";
+    }
+  }
+
+  return null;
 }
 
 function knownMutationError(error: unknown): ClassifiedActionState | null {
@@ -277,6 +328,11 @@ export async function createClassifiedAction(
 
   revalidateClassifiedPaths(data.slug);
 
+  // Un anuncio creado directamente como `SOLD` afecta a las métricas del panel.
+  if (data.status === "SOLD") {
+    revalidateSaleSurfaces();
+  }
+
   return { success: true, message: "SUCCESS" };
 }
 
@@ -379,9 +435,29 @@ export async function updateClassifiedAction(
   );
 
   try {
-    await prisma.$transaction(async (tx) => {
-      await tx.classified.update({
+    const result = await prisma.$transaction(async (tx) => {
+      const current = await tx.classified.findUnique({
         where: { id: data.id },
+        select: { status: true },
+      });
+
+      if (!current) {
+        return { kind: "NOT_FOUND" } as const;
+      }
+
+      // Guarda de transición de estado dentro de la misma transacción.
+      const blocked = await readStatusTransitionBlock(tx, {
+        id: data.id,
+        previousStatus: current.status,
+        nextStatus: data.status,
+      });
+
+      if (blocked !== null) {
+        return { kind: blocked } as const;
+      }
+
+      const updated = await tx.classified.updateMany({
+        where: { id: data.id, status: current.status },
         data: {
           slug: data.slug,
           title: data.title || null,
@@ -406,6 +482,10 @@ export async function updateClassifiedAction(
           features: data.features,
         },
       });
+
+      if (updated.count !== 1) {
+        return { kind: "CONFLICT" } as const;
+      }
 
       const keptIds = new Set(providedImageIds);
       const removedIds = existing.images
@@ -451,7 +531,14 @@ export async function updateClassifiedAction(
           });
         }
       }
+
+      return { kind: "UPDATED" } as const;
     });
+
+    if (result.kind === "NOT_FOUND") return fail("NOT_FOUND");
+    if (result.kind === "ACTIVE_RESERVATIONS") return fail("ACTIVE_RESERVATIONS");
+    if (result.kind === "SOLD_LOCKED") return fail("SOLD_LOCKED");
+    if (result.kind === "CONFLICT") return fail("CONFLICT");
   } catch (error) {
     const known = knownMutationError(error);
 
@@ -465,6 +552,12 @@ export async function updateClassifiedAction(
 
   if (existing.slug !== data.slug) {
     revalidateClassifiedPaths(existing.slug);
+  }
+
+  // Entrar en `SOLD` cambia reservas, clientes y métricas del panel. La salida
+  // de `SOLD` por edición está bloqueada antes, así que no aplica aquí.
+  if (data.status === "SOLD") {
+    revalidateSaleSurfaces();
   }
 
   return { success: true, message: "SUCCESS" };
@@ -515,17 +608,14 @@ export async function updateClassifiedStatusAction(
         return { kind: "UNCHANGED", slug: existing.slug } as const;
       }
 
-      if (status === "SOLD") {
-        const activeReservations = await tx.reservation.count({
-          where: {
-            classifiedId: id,
-            status: { in: ["PENDING", "CONFIRMED"] },
-          },
-        });
+      const blocked = await readStatusTransitionBlock(tx, {
+        id,
+        previousStatus: existing.status,
+        nextStatus: status,
+      });
 
-        if (activeReservations > 0) {
-          return { kind: "ACTIVE_RESERVATIONS" } as const;
-        }
+      if (blocked !== null) {
+        return { kind: blocked } as const;
       }
 
       await tx.classified.update({
@@ -534,16 +624,22 @@ export async function updateClassifiedStatusAction(
         select: { id: true },
       });
 
-      return { kind: "UPDATED", slug: existing.slug } as const;
+      return {
+        kind: "UPDATED",
+        slug: existing.slug,
+        previousStatus: existing.status,
+      } as const;
     });
 
     if (result.kind === "NOT_FOUND") return fail("NOT_FOUND");
     if (result.kind === "ACTIVE_RESERVATIONS") return fail("ACTIVE_RESERVATIONS");
+    if (result.kind === "SOLD_LOCKED") return fail("SOLD_LOCKED");
 
     if (result.kind === "UPDATED") {
       revalidateClassifiedPaths(result.slug);
 
-      if (status === "SOLD") {
+      // Entrar o salir de `SOLD` afecta a reservas, clientes y dashboard.
+      if (status === "SOLD" || result.previousStatus === "SOLD") {
         revalidateSaleSurfaces();
       }
     }

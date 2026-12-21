@@ -4,6 +4,14 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ClassifiedStatus, Prisma } from "@prisma/client";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { ClassifiedsFilter } from "@/components/admin/classifieds/classifieds-filter";
 import { ClassifiedsPagination } from "@/components/admin/classifieds/classifieds-pagination";
 import {
@@ -12,6 +20,8 @@ import {
 } from "@/components/admin/classifieds/classifieds-table";
 import { CreateClassifiedDialog } from "@/components/admin/classifieds/create-classified-dialog";
 import { prisma } from "@/lib/prisma";
+import { routes } from "@/config/routes";
+import { Link } from "@/i18n/navigation";
 
 interface ClassifiedsPageProps {
   params: Promise<{ locale: string }>;
@@ -132,6 +142,7 @@ async function ClassifiedsContent({
         take: 1,
         select: { src: true, alt: true },
       },
+      reservations: { select: { status: true } },
     },
   });
 
@@ -156,6 +167,13 @@ async function ClassifiedsContent({
       imageAlt: image?.alt ?? title,
       status: classified.status,
       priceLabel: priceFormatter.format(classified.price),
+      activeReservations: classified.reservations.filter(
+        (reservation) =>
+          reservation.status === "PENDING" || reservation.status === "CONFIRMED",
+      ).length,
+      completedReservations: classified.reservations.filter(
+        (reservation) => reservation.status === "COMPLETED",
+      ).length,
     };
   });
 
@@ -192,6 +210,19 @@ export default async function AdminClassifiedsPage({
   return (
     <section className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6 px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-2">
+        <Breadcrumb aria-label={t("breadcrumb.label")}>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink render={<Link href={routes.admin.dashboard} />}>
+                {t("breadcrumb.admin")}
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>{t("breadcrumb.current")}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
         <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
           {t("title")}
         </h1>

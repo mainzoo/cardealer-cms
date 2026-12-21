@@ -158,6 +158,11 @@
     "classifieds": {
       "title": "Anuncios",
       "subtitle": "Gestiona los vehículos publicados, su disponibilidad y estado de publicación.",
+      "breadcrumb": {
+        "label": "Ruta de navegación",
+        "admin": "Admin",
+        "current": "Anuncios"
+      },
       "search": {
         "label": "Buscar anuncios",
         "placeholder": "Busca por título, VIN, marca o modelo",
@@ -165,13 +170,20 @@
       },
       "actions": {
         "create": "Nuevo anuncio",
+        "label": "Acciones para {name}",
+        "menuLabel": "Acciones",
+        "current": "Actual",
         "delete": "Eliminar",
+        "dismiss": "Cancelar",
+        "deleteDialogTitle": "Eliminar anuncio",
         "confirmDelete": "¿Eliminar este anuncio? Esta acción no se puede deshacer.",
         "soldDeleteBlocked": "Los anuncios vendidos no se pueden eliminar.",
         "soldEditBlocked": "Los anuncios vendidos no se pueden editar.",
+        "soldLockedCompleted": "Este vehículo tiene una venta cerrada, por lo que no puede salir del estado SOLD.",
         "hasReservations": "Este anuncio tiene reservas y no se puede eliminar. Debe conservarse su historial de reservas.",
         "activeReservations": "Este vehículo tiene reservas pendientes o confirmadas. Cierra la venta desde Reservas o cancela esas reservas antes de marcarlo como vendido.",
         "edit": "Editar",
+        "saving": "Guardando...",
         "statusUpdated": "Estado actualizado."
       },
       "filters": {
@@ -198,6 +210,8 @@
         "selected": "{count} seleccionados",
         "onlyDraftOrLive": "Solo se pueden eliminar en lote anuncios en borrador o publicados.",
         "delete": "Eliminar seleccionados",
+        "confirmTitle": "Eliminar anuncios seleccionados",
+        "dismiss": "Cancelar",
         "confirmDelete": "¿Eliminar {count} anuncios? Esta acción no se puede deshacer.",
         "error": "No se pudieron eliminar los anuncios seleccionados.",
         "hasReservations": "Algunos anuncios seleccionados tienen reservas. No se eliminó nada; debe conservarse su historial de reservas."
@@ -276,6 +290,9 @@
           "NOT_FOUND": "Este anuncio ya no existe.",
           "SOLD_NOT_EDITABLE": "Los anuncios vendidos no se pueden editar. Cambia el estado a publicado o borrador primero.",
           "HAS_RESERVATIONS": "Este anuncio tiene reservas y no se puede eliminar. Debe conservarse su historial de reservas.",
+          "ACTIVE_RESERVATIONS": "Este vehículo tiene reservas pendientes o confirmadas. Cierra la venta desde Reservas o cancélalas antes de marcarlo como vendido.",
+          "SOLD_LOCKED": "Este vehículo tiene una venta cerrada, por lo que no puede salir del estado SOLD.",
+          "CONFLICT": "Otro cambio actualizó este anuncio antes. Recarga la lista e inténtalo de nuevo.",
           "ERROR": "No pudimos crear el anuncio. Inténtalo de nuevo."
         },
         "vin": {
