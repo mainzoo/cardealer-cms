@@ -12,10 +12,14 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-const STATUS_VALUES = [
+/**
+ * Estados asignables manualmente. `PURCHASED` se excluye a propósito: solo lo
+ * escribe el cierre transaccional de una reserva y el servidor rechaza
+ * cualquier intento manual.
+ */
+const MANUAL_STATUS_VALUES = [
   "INTERESTED",
   "CONTACTED",
-  "PURCHASED",
   "COLD",
 ] as const satisfies readonly CustomerStatus[];
 
@@ -68,6 +72,10 @@ export function CustomerStatusControl({
         return t("statusControl.errors.NOT_FOUND");
       case "CONFLICT":
         return t("statusControl.errors.CONFLICT");
+      case "MANUAL_PURCHASED_BLOCKED":
+        return t("statusControl.errors.MANUAL_PURCHASED_BLOCKED");
+      case "PURCHASED_LOCKED":
+        return t("statusControl.errors.PURCHASED_LOCKED");
       case "ERROR":
         return t("statusControl.errors.ERROR");
     }
@@ -108,47 +116,60 @@ export function CustomerStatusControl({
   };
 
   const isSuccess = feedback === "SUCCESS";
+  const isPurchased = status === "PURCHASED";
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <div
-        role="group"
-        aria-label={`${t("statusControl.label")}: ${name}`}
-        aria-busy={isPending}
-        className="flex flex-wrap items-center gap-1"
-      >
-        {STATUS_VALUES.map((value) => {
-          const isActive = value === selected;
+      {isPurchased ? (
+        <p
+          className="inline-flex w-fit items-center gap-1.5 rounded-full border border-transparent bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary"
+          title={t("statusControl.purchasedManaged")}
+        >
+          {statusLabels.PURCHASED}
+          <span className="text-[11px] font-normal text-muted-foreground">
+            · {t("statusControl.purchasedManaged")}
+          </span>
+        </p>
+      ) : (
+        <div
+          role="group"
+          aria-label={`${t("statusControl.label")}: ${name}`}
+          aria-busy={isPending}
+          className="flex flex-wrap items-center gap-1"
+        >
+          {MANUAL_STATUS_VALUES.map((value) => {
+            const isActive = value === selected;
 
-          return (
-            <Button
-              key={value}
-              type="button"
-              size="xs"
-              variant={isActive ? "default" : "outline"}
-              disabled={isPending}
-              aria-current={isActive ? "true" : undefined}
-              aria-pressed={isActive}
-              aria-label={statusLabels[value]}
-              className={cn(
-                isActive
-                  ? "font-semibold shadow-sm ring-2 ring-ring/40"
-                  : "border-border text-muted-foreground hover:text-foreground",
-              )}
-              onClick={() => handleChange(value)}
-            >
-              {pendingStatus === value ? (
-                <LoaderCircle
-                  className="size-3.5 animate-spin"
-                  aria-hidden="true"
-                />
-              ) : (
-                statusLabels[value]
-              )}
-            </Button>
-          );
-        })}
-      </div>
+            return (
+              <Button
+                key={value}
+                type="button"
+                size="xs"
+                variant={isActive ? "default" : "outline"}
+                disabled={isPending}
+                aria-current={isActive ? "true" : undefined}
+                aria-pressed={isActive}
+                aria-label={statusLabels[value]}
+                className={cn(
+                  isActive
+                    ? "font-semibold shadow-sm ring-2 ring-ring/40"
+                    : "border-border text-muted-foreground hover:text-foreground",
+                )}
+                onClick={() => handleChange(value)}
+              >
+                {pendingStatus === value ? (
+                  <LoaderCircle
+                    className="size-3.5 animate-spin"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  statusLabels[value]
+                )}
+              </Button>
+            );
+          })}
+        </div>
+      )}
 
       {isPending ? (
         <p

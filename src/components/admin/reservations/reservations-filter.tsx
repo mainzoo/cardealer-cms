@@ -163,7 +163,7 @@ export function ReservationsFilter({ locations }: ReservationsFilterProps) {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex w-full flex-wrap items-center justify-end gap-2 lg:w-auto lg:flex-1">
         <Select
           value={activeLocation}
           onValueChange={handleLocationChange}
@@ -220,30 +220,30 @@ export function ReservationsFilter({ locations }: ReservationsFilterProps) {
             <SelectItem value="created_asc">{t("sort.created_asc")}</SelectItem>
           </SelectContent>
         </Select>
-      </div>
 
-      <div
-        role="group"
-        aria-label={t("filters.label")}
-        className="flex flex-wrap items-center gap-1.5"
-      >
-        {options.map((option) => {
-          const isActive = activeStatus === option.value;
+        <div
+          role="group"
+          aria-label={t("filters.label")}
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          {options.map((option) => {
+            const isActive = activeStatus === option.value;
 
-          return (
-            <Button
-              key={option.value}
-              type="button"
-              size="sm"
-              variant={isActive ? "default" : "outline"}
-              aria-pressed={isActive}
-              className="border-border"
-              onClick={() => handleStatusChange(option.value)}
-            >
-              {option.label}
-            </Button>
-          );
-        })}
+            return (
+              <Button
+                key={option.value}
+                type="button"
+                size="sm"
+                variant={isActive ? "default" : "outline"}
+                aria-pressed={isActive}
+                className="border-border"
+                onClick={() => handleStatusChange(option.value)}
+              >
+                {option.label}
+              </Button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
