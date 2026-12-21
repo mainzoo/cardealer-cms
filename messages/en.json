@@ -389,6 +389,9 @@
         "updating": "Updating status...",
         "updated": "Customer status updated.",
         "purchasedManaged": "managed by sale closing",
+        "activeReservationLabel": "Active reservation status",
+        "repeatReservation": "Repeat reservation · {status}",
+        "newReservation": "New reservation · {status}",
         "errors": {
           "UNAUTHORIZED": "Your session is not authorized for this action.",
           "FORBIDDEN": "Your account does not have permission to change customer statuses.",
@@ -404,6 +407,9 @@
         "empty": "No lifecycle events recorded.",
         "columnLabel": "History",
         "title": "Lifecycle history",
+        "repeatReservation": "Repeat reservation while already purchased",
+        "created": "Created",
+        "reason": "Reason",
         "expand": "Show full history for {name}",
         "collapse": "Hide full history for {name}",
         "viewReservations": "View reservations",
@@ -432,6 +438,7 @@
         "vehicle": "Vehicle",
         "location": "Location",
         "bookingDate": "Booking date",
+        "reservationCreated": "Reserved {date}",
         "status": "Status",
         "history": "Recent activity",
         "empty": "No customers match this search."

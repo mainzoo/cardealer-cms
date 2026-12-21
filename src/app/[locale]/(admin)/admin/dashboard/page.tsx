@@ -3,7 +3,11 @@ export const instant = false;
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ClassifiedStatus, CustomerStatus } from "@prisma/client";
+import {
+  ClassifiedStatus,
+  CustomerStatus,
+  ReservationStatus,
+} from "@prisma/client";
 import {
   Car,
   DollarSign,
@@ -53,6 +57,31 @@ function getMonthRange(offset: number, now: Date = new Date()): MonthRange {
   return { start, end };
 }
 
+/**
+ * Compradores con una venta cerrada dentro de la ventana: reservas
+ * `COMPLETED` distintas por cliente.
+ *
+ * Contar `Customer.updatedAt` con estado `PURCHASED` inflaba el KPI cuando un
+ * cliente recurrente abría una reserva nueva (solo cambia actividad, no una
+ * compra). La evidencia real del cierre es la reserva completada, que escribe
+ * el mismo `correlationId` que `customer_lifecycle` (`SALE_CLOSING`).
+ */
+async function countPurchasingCustomers(
+  start: Date,
+  end: Date,
+): Promise<number> {
+  const rows = await prisma.reservation.findMany({
+    where: {
+      status: ReservationStatus.COMPLETED,
+      updatedAt: { gte: start, lt: end },
+    },
+    select: { customerId: true },
+    distinct: ["customerId"],
+  });
+
+  return rows.length;
+}
+
 async function getDashboardData() {
   await connection();
 
@@ -92,18 +121,8 @@ async function getDashboardData() {
         createdAt: { gte: previousMonth.start, lt: previousMonth.end },
       },
     }),
-    prisma.customer.count({
-      where: {
-        status: CustomerStatus.PURCHASED,
-        updatedAt: { gte: currentMonth.start, lt: currentMonth.end },
-      },
-    }),
-    prisma.customer.count({
-      where: {
-        status: CustomerStatus.PURCHASED,
-        updatedAt: { gte: previousMonth.start, lt: previousMonth.end },
-      },
-    }),
+    countPurchasingCustomers(currentMonth.start, currentMonth.end),
+    countPurchasingCustomers(previousMonth.start, previousMonth.end),
     prisma.classified.count({
       where: { status: ClassifiedStatus.LIVE },
     }),
