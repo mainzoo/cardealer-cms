@@ -31,6 +31,7 @@ type ClassifiedActionMessageCode =
   | "SOLD_NOT_DELETABLE"
   | "SOLD_NOT_EDITABLE"
   | "HAS_RESERVATIONS"
+  | "ACTIVE_RESERVATIONS"
   | "ERROR";
 
 export interface ClassifiedActionState {
@@ -113,6 +114,18 @@ function revalidateClassifiedPaths(slug?: string): void {
         getPathname({ href: routes.singleClassified(slug), locale }),
       );
     }
+  }
+}
+
+/**
+ * Vistas administrativas que dependen del estado de venta de un vehículo.
+ * Se revalidan cuando un clasificado pasa a `SOLD` desde inventario.
+ */
+function revalidateSaleSurfaces(): void {
+  for (const locale of routing.locales) {
+    revalidatePath(getPathname({ href: routes.admin.reservations, locale }));
+    revalidatePath(getPathname({ href: routes.admin.customers, locale }));
+    revalidatePath(getPathname({ href: routes.admin.dashboard, locale }));
   }
 }
 
@@ -457,7 +470,15 @@ export async function updateClassifiedAction(
   return { success: true, message: "SUCCESS" };
 }
 
-/** Cambio rápido de estado desde el listado. */
+/**
+ * Cambio rápido de estado desde el listado.
+ *
+ * Al marcar `SOLD` desde inventario se exige que no queden reservas activas
+ * (`PENDING`/`CONFIRMED`): la venta se cierra desde `/admin/reservations` para
+ * que vehículo, cliente y reservas queden coordinados en una transacción. Sin
+ * esta guarda, marcar el vehículo como vendido dejaría reservas abiertas y un
+ * cliente sin `PURCHASED`, es decir, una venta silenciosa contradictoria.
+ */
 export async function updateClassifiedStatusAction(
   formData: FormData,
 ): Promise<ClassifiedActionState> {
@@ -476,14 +497,56 @@ export async function updateClassifiedStatusAction(
     return fail("INVALID_INPUT");
   }
 
+  const { id, status } = parsed.data;
+
   try {
-    const updated = await prisma.classified.update({
-      where: { id: parsed.data.id },
-      data: { status: parsed.data.status },
-      select: { slug: true },
+    const result = await prisma.$transaction(async (tx) => {
+      const existing = await tx.classified.findUnique({
+        where: { id },
+        select: { status: true, slug: true },
+      });
+
+      if (!existing) {
+        return { kind: "NOT_FOUND" } as const;
+      }
+
+      // Mismo estado ⇒ éxito idempotente, sin escrituras ni revalidaciones.
+      if (existing.status === status) {
+        return { kind: "UNCHANGED", slug: existing.slug } as const;
+      }
+
+      if (status === "SOLD") {
+        const activeReservations = await tx.reservation.count({
+          where: {
+            classifiedId: id,
+            status: { in: ["PENDING", "CONFIRMED"] },
+          },
+        });
+
+        if (activeReservations > 0) {
+          return { kind: "ACTIVE_RESERVATIONS" } as const;
+        }
+      }
+
+      await tx.classified.update({
+        where: { id },
+        data: { status },
+        select: { id: true },
+      });
+
+      return { kind: "UPDATED", slug: existing.slug } as const;
     });
 
-    revalidateClassifiedPaths(updated.slug);
+    if (result.kind === "NOT_FOUND") return fail("NOT_FOUND");
+    if (result.kind === "ACTIVE_RESERVATIONS") return fail("ACTIVE_RESERVATIONS");
+
+    if (result.kind === "UPDATED") {
+      revalidateClassifiedPaths(result.slug);
+
+      if (status === "SOLD") {
+        revalidateSaleSurfaces();
+      }
+    }
   } catch (error) {
     const known = knownMutationError(error);
 

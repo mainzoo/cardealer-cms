@@ -2,7 +2,13 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { LifecycleActorType, Prisma } from "@prisma/client";
+import {
+  ClassifiedStatus,
+  CustomerStatus,
+  LifecycleActorType,
+  Prisma,
+  ReservationStatus,
+} from "@prisma/client";
 import {
   parseUtcLocalDateTime,
   rescheduleReservationSchema,
@@ -21,6 +27,7 @@ export type ReservationMessageCode =
   | "INVALID_INPUT"
   | "NOT_FOUND"
   | "CONFLICT"
+  | "CLASSIFIED_ALREADY_SOLD"
   | "ERROR";
 
 export interface ReservationActionState {
@@ -76,6 +83,7 @@ function revalidateReservationPaths(): void {
   for (const locale of routing.locales) {
     revalidatePath(getPathname({ href: routes.admin.reservations, locale }));
     revalidatePath(getPathname({ href: routes.admin.customers, locale }));
+    revalidatePath(getPathname({ href: routes.admin.classifieds, locale }));
     revalidatePath(getPathname({ href: routes.admin.dashboard, locale }));
   }
 }
@@ -97,6 +105,122 @@ async function requireAdminActor(): Promise<
   return {
     status: authorization.status === "FORBIDDEN" ? "FORBIDDEN" : "UNAUTHORIZED",
   };
+}
+
+interface CloseSaleParams {
+  reservationId: number;
+  customerId: number;
+  classifiedId: number;
+  actorId: string;
+  reason: string | undefined;
+  correlationId: string;
+  changedAt: Date;
+}
+
+/**
+ * Conflicto detectado al cerrar la venta (vehículo ya vendido o cliente
+ * modificado en paralelo). Se lanza dentro de la transacción para forzar el
+ * rollback completo antes de mapearse a un código localizable.
+ */
+class SaleConflictError extends Error {
+  constructor(readonly kind: "CLASSIFIED" | "CUSTOMER") {
+    super(`SALE_CONFLICT_${kind}`);
+    this.name = "SaleConflictError";
+  }
+}
+
+/**
+ * Cierre de venta atómico: el vehículo pasa a `SOLD`, el cliente a
+ * `PURCHASED` (con evento propio si cambió) y las demás reservas activas del
+ * mismo vehículo se cancelan. Todos los eventos comparten `correlationId`.
+ *
+ * Debe ejecutarse dentro de la transacción que marca la reserva como
+ * `COMPLETED`; cualquier conflicto lanza y revierte el conjunto.
+ */
+async function closeSale(
+  tx: Prisma.TransactionClient,
+  params: CloseSaleParams,
+): Promise<void> {
+  const sold = await tx.classified.updateMany({
+    where: {
+      id: params.classifiedId,
+      status: { not: ClassifiedStatus.SOLD },
+    },
+    data: { status: ClassifiedStatus.SOLD },
+  });
+
+  if (sold.count !== 1) {
+    throw new SaleConflictError("CLASSIFIED");
+  }
+
+  const customer = await tx.customer.findUnique({
+    where: { id: params.customerId },
+    select: { status: true },
+  });
+
+  if (!customer) {
+    throw new SaleConflictError("CUSTOMER");
+  }
+
+  // Idempotencia: un cliente ya comprado no genera evento redundante.
+  if (customer.status !== CustomerStatus.PURCHASED) {
+    const updatedCustomer = await tx.customer.updateMany({
+      where: { id: params.customerId, status: customer.status },
+      data: { status: CustomerStatus.PURCHASED },
+    });
+
+    if (updatedCustomer.count !== 1) {
+      throw new SaleConflictError("CUSTOMER");
+    }
+
+    await tx.customerLifeCycle.create({
+      data: {
+        customerId: params.customerId,
+        oldStatus: customer.status,
+        newStatus: CustomerStatus.PURCHASED,
+        actorType: LifecycleActorType.ADMIN,
+        actorId: params.actorId,
+        source: "SALE_CLOSING",
+        reason: params.reason ?? null,
+        correlationId: params.correlationId,
+        changedAt: params.changedAt,
+      },
+    });
+  }
+
+  const otherActive = await tx.reservation.findMany({
+    where: {
+      classifiedId: params.classifiedId,
+      id: { not: params.reservationId },
+      status: {
+        in: [ReservationStatus.PENDING, ReservationStatus.CONFIRMED],
+      },
+    },
+    select: { id: true, status: true },
+  });
+
+  for (const reservation of otherActive) {
+    const cancelled = await tx.reservation.updateMany({
+      where: { id: reservation.id, status: reservation.status },
+      data: { status: ReservationStatus.CANCELLED },
+    });
+
+    // Otra operación ya la movió: no se duplica el evento.
+    if (cancelled.count !== 1) continue;
+
+    await tx.reservationLifeCycle.create({
+      data: {
+        reservationId: reservation.id,
+        oldStatus: reservation.status,
+        newStatus: ReservationStatus.CANCELLED,
+        actorType: LifecycleActorType.ADMIN,
+        actorId: params.actorId,
+        reason: params.reason ?? null,
+        correlationId: params.correlationId,
+        changedAt: params.changedAt,
+      },
+    });
+  }
 }
 
 /**
@@ -132,7 +256,7 @@ export async function updateReservationStatusAction(
     const result = await prisma.$transaction(async (tx) => {
       const current = await tx.reservation.findUnique({
         where: { id },
-        select: { status: true },
+        select: { status: true, customerId: true, classifiedId: true },
       });
 
       if (!current) {
@@ -142,6 +266,28 @@ export async function updateReservationStatusAction(
       // Mismo estado ⇒ éxito sin evento de auditoría redundante.
       if (current.status === status) {
         return { success: true, message: "SUCCESS" } as const;
+      }
+
+      const correlationId = randomUUID();
+      const changedAt = new Date();
+
+      // Cierre de venta: se valida el vehículo antes de escribir nada.
+      if (status === "COMPLETED") {
+        const classified = await tx.classified.findUnique({
+          where: { id: current.classifiedId },
+          select: { status: true },
+        });
+
+        if (!classified) {
+          return { success: false, message: "NOT_FOUND" } as const;
+        }
+
+        if (classified.status === ClassifiedStatus.SOLD) {
+          return {
+            success: false,
+            message: "CLASSIFIED_ALREADY_SOLD",
+          } as const;
+        }
       }
 
       const updated = await tx.reservation.updateMany({
@@ -168,10 +314,22 @@ export async function updateReservationStatusAction(
           actorType: LifecycleActorType.ADMIN,
           actorId: actor.actorId,
           reason: reason ?? null,
-          correlationId: randomUUID(),
-          changedAt: new Date(),
+          correlationId,
+          changedAt,
         },
       });
+
+      if (status === "COMPLETED") {
+        await closeSale(tx, {
+          reservationId: id,
+          customerId: current.customerId,
+          classifiedId: current.classifiedId,
+          actorId: actor.actorId,
+          reason,
+          correlationId,
+          changedAt,
+        });
+      }
 
       return { success: true, message: "SUCCESS" } as const;
     });
@@ -182,6 +340,12 @@ export async function updateReservationStatusAction(
 
     return { success: result.success, message: result.message };
   } catch (error) {
+    if (error instanceof SaleConflictError) {
+      return fail(
+        error.kind === "CLASSIFIED" ? "CLASSIFIED_ALREADY_SOLD" : "CONFLICT",
+      );
+    }
+
     const knownError = knownMutationError(error);
 
     if (knownError !== null) {

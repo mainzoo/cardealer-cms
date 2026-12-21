@@ -170,6 +170,7 @@
         "soldDeleteBlocked": "Los anuncios vendidos no se pueden eliminar.",
         "soldEditBlocked": "Los anuncios vendidos no se pueden editar.",
         "hasReservations": "Este anuncio tiene reservas y no se puede eliminar. Debe conservarse su historial de reservas.",
+        "activeReservations": "Este vehículo tiene reservas pendientes o confirmadas. Cierra la venta desde Reservas o cancela esas reservas antes de marcarlo como vendido.",
         "edit": "Editar",
         "statusUpdated": "Estado actualizado."
       },
@@ -487,6 +488,7 @@
         "reasonLabel": "Motivo (opcional)",
         "reasonPlaceholder": "Añade contexto para la auditoría",
         "reasonHint": "Se guarda en el historial de la reserva.",
+        "completeWarning": "Completar la reserva cierra la venta: el vehículo pasa a SOLD, el cliente a PURCHASED y cualquier otra reserva pendiente o confirmada de este vehículo se cancela.",
         "submit": "Actualizar estado",
         "dismiss": "Cancelar"
       },
@@ -507,6 +509,7 @@
         "INVALID_INPUT": "Revisa los valores enviados e inténtalo de nuevo.",
         "NOT_FOUND": "Esta reserva ya no existe.",
         "CONFLICT": "Otro cambio actualizó esta reserva antes. La lista se ha refrescado; revísala e inténtalo de nuevo.",
+        "CLASSIFIED_ALREADY_SOLD": "Este vehículo ya fue vendido por otra operación. Revisa el inventario e inténtalo de nuevo.",
         "ERROR": "No pudimos actualizar la reserva. Inténtalo de nuevo."
       },
       "breadcrumb": {

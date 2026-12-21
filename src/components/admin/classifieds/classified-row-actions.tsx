@@ -32,6 +32,7 @@ export function ClassifiedRowActions({
     | "STATUS_UPDATED"
     | "SOLD_NOT_DELETABLE"
     | "HAS_RESERVATIONS"
+    | "ACTIVE_RESERVATIONS"
     | "FORBIDDEN"
     | "ERROR"
   >("");
@@ -71,7 +72,13 @@ export function ClassifiedRowActions({
       setPendingStatus(null);
 
       if (!result.success) {
-        setFeedback(result.message === "FORBIDDEN" ? "FORBIDDEN" : "ERROR");
+        setFeedback(
+          result.message === "FORBIDDEN"
+            ? "FORBIDDEN"
+            : result.message === "ACTIVE_RESERVATIONS"
+              ? "ACTIVE_RESERVATIONS"
+              : "ERROR",
+        );
         return;
       }
 
@@ -206,9 +213,11 @@ export function ClassifiedRowActions({
               ? t("actions.soldDeleteBlocked")
               : feedback === "HAS_RESERVATIONS"
                 ? t("actions.hasReservations")
-                : feedback === "FORBIDDEN"
-                  ? t("table.forbiddenError")
-                  : t("table.actionError")}
+                : feedback === "ACTIVE_RESERVATIONS"
+                  ? t("actions.activeReservations")
+                  : feedback === "FORBIDDEN"
+                    ? t("table.forbiddenError")
+                    : t("table.actionError")}
         </p>
       )}
     </div>

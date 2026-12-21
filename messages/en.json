@@ -170,6 +170,7 @@
         "soldDeleteBlocked": "Sold classifieds cannot be deleted.",
         "soldEditBlocked": "Sold classifieds cannot be edited.",
         "hasReservations": "This classified has reservations and cannot be deleted. Its reservation history must be preserved.",
+        "activeReservations": "This vehicle has pending or confirmed reservations. Close the sale from Reservations or cancel those reservations before marking it as sold.",
         "edit": "Edit",
         "statusUpdated": "Status updated."
       },
@@ -487,6 +488,7 @@
         "reasonLabel": "Reason (optional)",
         "reasonPlaceholder": "Add context for the audit trail",
         "reasonHint": "Stored in the reservation history.",
+        "completeWarning": "Completing the reservation closes the sale: the vehicle becomes SOLD, the customer becomes PURCHASED and any other pending or confirmed reservation for this vehicle is cancelled.",
         "submit": "Update status",
         "dismiss": "Cancel"
       },
@@ -507,6 +509,7 @@
         "INVALID_INPUT": "Check the submitted values and try again.",
         "NOT_FOUND": "This reservation no longer exists.",
         "CONFLICT": "Another change updated this reservation first. The list has been refreshed; review it and try again.",
+        "CLASSIFIED_ALREADY_SOLD": "This vehicle was already sold by another operation. Review the inventory and try again.",
         "ERROR": "We could not update the reservation. Please try again."
       },
       "breadcrumb": {
