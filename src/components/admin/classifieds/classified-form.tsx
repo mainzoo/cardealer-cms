@@ -31,6 +31,7 @@ import {
   classifiedFormSchema,
   classifiedStatusValues,
   colorValues,
+  createClassifiedStatusValues,
   drivetrainValues,
   fuelTypeValues,
   odoUnitValues,
@@ -247,6 +248,10 @@ export function ClassifiedForm({
     initialState,
   );
   const [slugTouched, setSlugTouched] = useState(mode === "edit");
+
+  // El alta solo puede nacer en LIVE o DRAFT; SOLD se alcanza al cerrar venta.
+  const statusOptions =
+    mode === "create" ? createClassifiedStatusValues : classifiedStatusValues;
 
   const {
     control,
@@ -754,6 +759,12 @@ export function ClassifiedForm({
         return t("form.errors.SOLD_NOT_EDITABLE");
       case "HAS_RESERVATIONS":
         return t("form.errors.HAS_RESERVATIONS");
+      case "ACTIVE_RESERVATIONS":
+        return t("form.errors.ACTIVE_RESERVATIONS");
+      case "SOLD_LOCKED":
+        return t("form.errors.SOLD_LOCKED");
+      case "CONFLICT":
+        return t("form.errors.CONFLICT");
       case "UNAUTHORIZED":
         return t("form.errors.UNAUTHORIZED");
       case "FORBIDDEN":
@@ -1326,7 +1337,7 @@ export function ClassifiedForm({
                   className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                   {...register("status")}
                 >
-                  {classifiedStatusValues.map((value) => (
+                  {statusOptions.map((value) => (
                     <option key={value} value={value}>
                       {value === "LIVE"
                         ? t("filters.live")
