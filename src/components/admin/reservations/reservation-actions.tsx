@@ -17,6 +17,7 @@ import {
   type ReservationMessageCode,
 } from "@/app/actions/reservation.action";
 import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
 import {
   Dialog,
   DialogClose,
@@ -187,11 +188,10 @@ export function ReservationActions({
 
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <div
-        role="group"
+      <ButtonGroup
         aria-label={t("actions.label", { name: customerName })}
         aria-busy={isPending}
-        className="flex flex-wrap items-center gap-1"
+        className="flex-wrap"
       >
         {statusActions.map((action) => {
           const Icon = action.icon;
@@ -225,7 +225,7 @@ export function ReservationActions({
           <CalendarClock className="size-3" aria-hidden="true" />
           {t("actions.reschedule")}
         </Button>
-      </div>
+      </ButtonGroup>
 
       {isPending ? (
         <p

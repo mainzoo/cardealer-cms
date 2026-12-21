@@ -507,8 +507,16 @@
         "CONFLICT": "Otro cambio actualizó esta reserva antes. La lista se ha refrescado; revísala e inténtalo de nuevo.",
         "ERROR": "No pudimos actualizar la reserva. Inténtalo de nuevo."
       },
+      "breadcrumb": {
+        "label": "Ruta de navegación",
+        "admin": "Admin",
+        "current": "Reservas"
+      },
       "history": {
-        "trigger": "Historial ({count})",
+        "columnLabel": "Historial",
+        "title": "Historial de ciclo de vida",
+        "expand": "Mostrar historial de {name}",
+        "collapse": "Ocultar historial de {name}",
         "empty": "No hay eventos de ciclo de vida registrados.",
         "created": "Creada",
         "scheduledChange": "Entrega: {oldValue} → {newValue}",

@@ -507,8 +507,16 @@
         "CONFLICT": "Another change updated this reservation first. The list has been refreshed; review it and try again.",
         "ERROR": "We could not update the reservation. Please try again."
       },
+      "breadcrumb": {
+        "label": "Breadcrumb",
+        "admin": "Admin",
+        "current": "Reservations"
+      },
       "history": {
-        "trigger": "History ({count})",
+        "columnLabel": "History",
+        "title": "Lifecycle history",
+        "expand": "Show history for {name}",
+        "collapse": "Hide history for {name}",
         "empty": "No lifecycle events recorded.",
         "created": "Created",
         "scheduledChange": "Handover: {oldValue} → {newValue}",
