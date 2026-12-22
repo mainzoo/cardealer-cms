@@ -68,6 +68,10 @@ export function CustomerLifecycleTimeline({
   };
 
   const transitionLabel = (event: CustomerLifecycleRow): string => {
+    if (event.reason === "REPEAT_PURCHASE") {
+      return t("audit.repeatPurchase");
+    }
+
     if (event.reason === "REPEAT_RESERVATION") {
       return t("audit.repeatReservation");
     }

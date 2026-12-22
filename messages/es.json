@@ -409,6 +409,7 @@
         "columnLabel": "Historial",
         "title": "Historial de ciclo de vida",
         "repeatReservation": "Reserva repetida estando ya comprado",
+        "repeatPurchase": "Compra adicional completada",
         "created": "Creado",
         "reason": "Motivo",
         "contextSummary": "Programada {scheduled} · {status}",

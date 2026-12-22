@@ -162,8 +162,25 @@ async function closeSale(
     throw new SaleConflictError("CUSTOMER");
   }
 
-  // Idempotencia: un cliente ya comprado no genera evento redundante.
-  if (customer.status !== CustomerStatus.PURCHASED) {
+  // Un cliente ya comprado que cierra otra reserva deja un hito de compra
+  // adicional. El estado no cambia, pero la operación queda auditada con la
+  // misma correlación del cierre. No se toca `Customer`, así que los KPI de
+  // compradores (reservas COMPLETED distintas) no se alteran.
+  if (customer.status === CustomerStatus.PURCHASED) {
+    await tx.customerLifeCycle.create({
+      data: {
+        customerId: params.customerId,
+        oldStatus: CustomerStatus.PURCHASED,
+        newStatus: CustomerStatus.PURCHASED,
+        actorType: LifecycleActorType.ADMIN,
+        actorId: params.actorId,
+        source: "SALE_CLOSING",
+        reason: "REPEAT_PURCHASE",
+        correlationId: params.correlationId,
+        changedAt: params.changedAt,
+      },
+    });
+  } else {
     const updatedCustomer = await tx.customer.updateMany({
       where: { id: params.customerId, status: customer.status },
       data: { status: CustomerStatus.PURCHASED },
