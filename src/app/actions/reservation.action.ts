@@ -162,25 +162,9 @@ async function closeSale(
     throw new SaleConflictError("CUSTOMER");
   }
 
-  // Un cliente ya comprado que cierra otra reserva deja un hito de compra
-  // adicional. El estado no cambia, pero la operación queda auditada con la
-  // misma correlación del cierre. No se toca `Customer`, así que los KPI de
-  // compradores (reservas COMPLETED distintas) no se alteran.
-  if (customer.status === CustomerStatus.PURCHASED) {
-    await tx.customerLifeCycle.create({
-      data: {
-        customerId: params.customerId,
-        oldStatus: CustomerStatus.PURCHASED,
-        newStatus: CustomerStatus.PURCHASED,
-        actorType: LifecycleActorType.ADMIN,
-        actorId: params.actorId,
-        source: "SALE_CLOSING",
-        reason: "REPEAT_PURCHASE",
-        correlationId: params.correlationId,
-        changedAt: params.changedAt,
-      },
-    });
-  } else {
+  // El estado del cliente se alinea con la venta; la auditoría del cierre queda
+  // en `reservation_lifecycle`, ya que `customer_lifecycle` fue podado.
+  if (customer.status !== CustomerStatus.PURCHASED) {
     const updatedCustomer = await tx.customer.updateMany({
       where: { id: params.customerId, status: customer.status },
       data: { status: CustomerStatus.PURCHASED },
@@ -189,20 +173,6 @@ async function closeSale(
     if (updatedCustomer.count !== 1) {
       throw new SaleConflictError("CUSTOMER");
     }
-
-    await tx.customerLifeCycle.create({
-      data: {
-        customerId: params.customerId,
-        oldStatus: customer.status,
-        newStatus: CustomerStatus.PURCHASED,
-        actorType: LifecycleActorType.ADMIN,
-        actorId: params.actorId,
-        source: "SALE_CLOSING",
-        reason: params.reason ?? null,
-        correlationId: params.correlationId,
-        changedAt: params.changedAt,
-      },
-    });
   }
 
   const otherActive = await tx.reservation.findMany({

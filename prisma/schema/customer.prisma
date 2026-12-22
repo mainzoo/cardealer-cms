@@ -14,7 +14,6 @@ model Customer {
   normalizedEmail        String?                 @map("normalized_email")
   phone                  String?
   status                 CustomerStatus          @default(INTERESTED)
-  lifecycle              CustomerLifeCycle[]
   reservations           Reservation[]
   newsletterSubscription NewsletterSubscription?
   createdAt              DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)

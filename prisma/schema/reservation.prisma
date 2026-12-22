@@ -47,3 +47,11 @@ model ReservationLifeCycle {
   @@index([correlationId])
   @@map("reservation_lifecycle")
 }
+
+/** Actor que origina un cambio auditado en el ciclo de vida de reservas. */
+enum LifecycleActorType {
+  SYSTEM
+  ADMIN
+  CUSTOMER
+  MIGRATION
+}

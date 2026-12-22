@@ -404,36 +404,6 @@
           "ERROR": "No pudimos actualizar el estado del cliente. Inténtalo de nuevo."
         }
       },
-      "audit": {
-        "empty": "No hay eventos de ciclo de vida registrados.",
-        "columnLabel": "Historial",
-        "title": "Historial de ciclo de vida",
-        "repeatReservation": "Reserva repetida estando ya comprado",
-        "repeatPurchase": "Compra adicional completada",
-        "created": "Creado",
-        "reason": "Motivo",
-        "contextSummary": "Programada {scheduled} · {status}",
-        "contextUnavailable": "El contexto de la reserva vinculada no está disponible.",
-        "expand": "Mostrar historial completo de {name}",
-        "collapse": "Ocultar historial completo de {name}",
-        "viewReservations": "Ver reservas",
-        "source": "Origen",
-        "actor": "Actor",
-        "correlation": "Correlación",
-        "sources": {
-          "MANUAL": "Manual",
-          "RESERVATION": "Reserva",
-          "SALE_CLOSING": "Cierre de venta",
-          "SYSTEM": "Sistema",
-          "MIGRATION": "Migración"
-        },
-        "actorTypes": {
-          "SYSTEM": "Sistema",
-          "ADMIN": "Administrador",
-          "CUSTOMER": "Cliente",
-          "MIGRATION": "Migración"
-        }
-      },
       "table": {
         "caption": "Lista de clientes",
         "results": "{count, plural, one {# cliente} other {# clientes}}",
@@ -445,7 +415,6 @@
         "reservationCreated": "Reservada {date}",
         "reservationCount": "{completed} de {total} reservas completadas",
         "status": "Estado",
-        "history": "Actividad reciente",
         "empty": "Ningún cliente coincide con esta búsqueda."
       },
       "values": {

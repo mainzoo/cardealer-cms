@@ -64,7 +64,8 @@ function getMonthRange(offset: number, now: Date = new Date()): MonthRange {
  * Contar `Customer.updatedAt` con estado `PURCHASED` inflaba el KPI cuando un
  * cliente recurrente abría una reserva nueva (solo cambia actividad, no una
  * compra). La evidencia real del cierre es la reserva completada, que escribe
- * el mismo `correlationId` que `customer_lifecycle` (`SALE_CLOSING`).
+ * el mismo `correlationId` que el `reservation_lifecycle` del cierre
+ * (`COMPLETED`).
  */
 async function countPurchasingCustomers(
   start: Date,
