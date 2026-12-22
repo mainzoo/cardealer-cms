@@ -15,7 +15,6 @@ export interface RecentCustomerRow {
   id: number;
   name: string;
   email: string;
-  vehicleTitle: string | null;
   status: CustomerStatus;
   statusLabel: string;
   /** Fecha ya formateada con el locale. */
@@ -26,12 +25,9 @@ interface RecentCustomersCardProps {
   title: string;
   description: string;
   viewAllLabel: string;
-  viewClassifiedsLabel: string;
   emptyLabel: string;
-  unassignedVehicleLabel: string;
   headers: {
     customer: string;
-    vehicle: string;
     status: string;
     date: string;
   };
@@ -57,9 +53,7 @@ export function RecentCustomersCard({
   title,
   description,
   viewAllLabel,
-  viewClassifiedsLabel,
   emptyLabel,
-  unassignedVehicleLabel,
   headers,
   rows,
   className,
@@ -93,9 +87,6 @@ export function RecentCustomersCard({
                     {headers.customer}
                   </th>
                   <th scope="col" className={headCellClass}>
-                    {headers.vehicle}
-                  </th>
-                  <th scope="col" className={headCellClass}>
                     {headers.status}
                   </th>
                   <th scope="col" className={headCellClass}>
@@ -118,21 +109,6 @@ export function RecentCustomersCard({
                           {row.email}
                         </span>
                       </div>
-                    </td>
-                    <td className={bodyCellClass}>
-                      {row.vehicleTitle ? (
-                        <Link
-                          href={routes.admin.classifieds}
-                          aria-label={viewClassifiedsLabel}
-                          className="text-primary underline-offset-4 hover:underline"
-                        >
-                          {row.vehicleTitle}
-                        </Link>
-                      ) : (
-                        <span className="text-muted-foreground">
-                          {unassignedVehicleLabel}
-                        </span>
-                      )}
                     </td>
                     <td className={bodyCellClass}>
                       <Badge variant={statusVariant[row.status]}>

@@ -80,6 +80,18 @@ function readLocationFilter(
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
 }
 
+function readCustomerFilter(
+  value: string | string[] | undefined,
+): number | null {
+  const raw = readFirst(value);
+
+  if (raw === null || !/^\d+$/.test(raw)) return null;
+
+  const parsed = Number(raw);
+
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
 function readSort(value: string | string[] | undefined): ReservationSort {
   const raw = readFirst(value);
 
@@ -175,6 +187,7 @@ async function ReservationsContent({
   const resolved = await searchParams;
   const status = readStatus(resolved.status);
   const locationFilter = readLocationFilter(resolved.locationId);
+  const customerFilter = readCustomerFilter(resolved.customerId);
   const sort = readSort(resolved.sort);
   const query =
     readFirst(resolved.q)?.slice(0, RESERVATIONS_QUERY_MAX_LENGTH) ?? null;
@@ -188,6 +201,11 @@ async function ReservationsContent({
 
   if (locationFilter !== null) {
     where.locationId = locationFilter;
+  }
+
+  // Filtro exacto por cliente (enlace desde Clientes), compatible con `q`.
+  if (customerFilter !== null) {
+    where.customerId = customerFilter;
   }
 
   if (query !== null) {
