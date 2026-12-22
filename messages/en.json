@@ -404,36 +404,6 @@
           "ERROR": "We could not update the customer status. Please try again."
         }
       },
-      "audit": {
-        "empty": "No lifecycle events recorded.",
-        "columnLabel": "History",
-        "title": "Lifecycle history",
-        "repeatReservation": "Repeat reservation while already purchased",
-        "repeatPurchase": "Additional purchase completed",
-        "created": "Created",
-        "reason": "Reason",
-        "contextSummary": "Scheduled {scheduled} · {status}",
-        "contextUnavailable": "Linked reservation context is not available.",
-        "expand": "Show full history for {name}",
-        "collapse": "Hide full history for {name}",
-        "viewReservations": "View reservations",
-        "source": "Source",
-        "actor": "Actor",
-        "correlation": "Correlation",
-        "sources": {
-          "MANUAL": "Manual",
-          "RESERVATION": "Reservation",
-          "SALE_CLOSING": "Sale closing",
-          "SYSTEM": "System",
-          "MIGRATION": "Migration"
-        },
-        "actorTypes": {
-          "SYSTEM": "System",
-          "ADMIN": "Admin",
-          "CUSTOMER": "Customer",
-          "MIGRATION": "Migration"
-        }
-      },
       "table": {
         "caption": "Customers list",
         "results": "{count, plural, one {# customer} other {# customers}}",
@@ -445,7 +415,6 @@
         "reservationCreated": "Reserved {date}",
         "reservationCount": "{completed} of {total} reservations completed",
         "status": "Status",
-        "history": "Recent activity",
         "empty": "No customers match this search."
       },
       "values": {

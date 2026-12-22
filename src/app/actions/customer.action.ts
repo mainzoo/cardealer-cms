@@ -200,8 +200,6 @@ export async function createReservationAction(
 
           const customerWasCold =
             existingCustomer?.status === CustomerStatus.COLD;
-          const customerIsPurchased =
-            existingCustomer?.status === CustomerStatus.PURCHASED;
           let customerId: number;
 
           if (existingCustomer) {
@@ -236,38 +234,6 @@ export async function createReservationAction(
             });
 
             customerId = createdCustomer.id;
-
-            /*
-             * Primer evento del cliente nuevo: estado inicial `INTERESTED`
-             * (sin transición real) para que el timeline tenga un origen con la
-             * misma correlación que la reserva. No se emite para clientes
-             * existentes ni al reprogramar.
-             */
-            await tx.customerLifeCycle.create({
-              data: {
-                customerId,
-                oldStatus: CustomerStatus.INTERESTED,
-                newStatus: CustomerStatus.INTERESTED,
-                actorType: LifecycleActorType.CUSTOMER,
-                source: "RESERVATION",
-                reason: "CREATED",
-                correlationId,
-              },
-            });
-          }
-
-          if (customerWasCold) {
-            await tx.customerLifeCycle.create({
-              data: {
-                customerId,
-                oldStatus: CustomerStatus.COLD,
-                newStatus: CustomerStatus.INTERESTED,
-                actorType: LifecycleActorType.CUSTOMER,
-                source: "RESERVATION",
-                reason: "RESERVATION",
-                correlationId,
-              },
-            });
           }
 
           const activeReservation = await tx.reservation.findFirst({
@@ -351,27 +317,6 @@ export async function createReservationAction(
               correlationId,
             },
           });
-
-          /*
-           * Cliente recurrente: un cliente ya comprado que abre una reserva
-           * nueva deja constancia en su timeline. El estado no cambia, así que
-           * el evento es `PURCHASED → PURCHASED` con un motivo específico y la
-           * misma correlación que el evento de la reserva. Al reprogramar no se
-           * duplica: esa rama retorna antes.
-           */
-          if (customerIsPurchased) {
-            await tx.customerLifeCycle.create({
-              data: {
-                customerId,
-                oldStatus: CustomerStatus.PURCHASED,
-                newStatus: CustomerStatus.PURCHASED,
-                actorType: LifecycleActorType.CUSTOMER,
-                source: "RESERVATION",
-                reason: "REPEAT_RESERVATION",
-                correlationId,
-              },
-            });
-          }
 
           return { success: true, message: "SUCCESS" } as const;
         },

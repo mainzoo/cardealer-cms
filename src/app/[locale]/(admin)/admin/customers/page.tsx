@@ -117,20 +117,6 @@ const customerSelect = {
   email: true,
   phone: true,
   status: true,
-  lifecycle: {
-    orderBy: [{ changedAt: "desc" }, { id: "desc" }],
-    select: {
-      id: true,
-      oldStatus: true,
-      newStatus: true,
-      actorType: true,
-      actorId: true,
-      source: true,
-      reason: true,
-      correlationId: true,
-      changedAt: true,
-    },
-  },
 } satisfies Prisma.CustomerSelect;
 
 function CustomersSkeleton() {
@@ -218,84 +204,39 @@ async function CustomersContent({
    */
   const customerIds = customers.map((customer) => customer.id);
 
-  const correlationIds = [
-    ...new Set(
-      customers.flatMap((customer) =>
-        customer.lifecycle
-          .map((event) => event.correlationId)
-          .filter((value): value is string => value !== null),
-      ),
-    ),
-  ];
-
-  /*
-   * Consultas por lote acotadas a la página (sin N+1):
-   * - reservas de contexto de fila (activa/completada),
-   * - eventos de `reservation_lifecycle` para los correlationId del timeline,
-   * - conteos por cliente para el apoyo secundario de la fila.
-   */
-  const [reservationRows, correlatedLifecycle, reservationCounts] =
-    await Promise.all([
-      customerIds.length === 0
-        ? Promise.resolve([])
-        : prisma.reservation.findMany({
-            where: {
-              customerId: { in: customerIds },
-              status: { in: ["PENDING", "CONFIRMED", "COMPLETED"] },
-            },
-            orderBy: [{ scheduledAt: "desc" }, { id: "desc" }],
-            select: {
-              customerId: true,
-              status: true,
-              createdAt: true,
-              scheduledAt: true,
-              classified: {
-                select: {
-                  title: true,
-                  year: true,
-                  make: { select: { name: true } },
-                  model: { select: { name: true } },
-                },
-              },
-              location: { select: { name: true } },
-            },
-          }),
-      correlationIds.length === 0
-        ? Promise.resolve([])
-        : prisma.reservationLifeCycle.findMany({
-            where: { correlationId: { in: correlationIds } },
-            orderBy: [{ changedAt: "asc" }, { id: "asc" }],
-            select: {
-              correlationId: true,
-              newStatus: true,
-              oldScheduledAt: true,
-              newScheduledAt: true,
-              changedAt: true,
-              reservation: {
-                select: {
-                  id: true,
-                  status: true,
-                  scheduledAt: true,
-                  classified: {
-                    select: {
-                      title: true,
-                      year: true,
-                      make: { select: { name: true } },
-                      model: { select: { name: true } },
-                    },
-                  },
-                },
+  const [reservationRows, reservationCounts] = await Promise.all([
+    customerIds.length === 0
+      ? Promise.resolve([])
+      : prisma.reservation.findMany({
+          where: {
+            customerId: { in: customerIds },
+            status: { in: ["PENDING", "CONFIRMED", "COMPLETED"] },
+          },
+          orderBy: [{ scheduledAt: "desc" }, { id: "desc" }],
+          select: {
+            customerId: true,
+            status: true,
+            createdAt: true,
+            scheduledAt: true,
+            classified: {
+              select: {
+                title: true,
+                year: true,
+                make: { select: { name: true } },
+                model: { select: { name: true } },
               },
             },
-          }),
-      customerIds.length === 0
-        ? Promise.resolve([])
-        : prisma.reservation.groupBy({
-            by: ["customerId", "status"],
-            where: { customerId: { in: customerIds } },
-            _count: { _all: true },
-          }),
-    ]);
+            location: { select: { name: true } },
+          },
+        }),
+    customerIds.length === 0
+      ? Promise.resolve([])
+      : prisma.reservation.groupBy({
+          by: ["customerId", "status"],
+          where: { customerId: { in: customerIds } },
+          _count: { _all: true },
+        }),
+  ]);
 
   type ReservationRow = (typeof reservationRows)[number];
 
@@ -316,21 +257,6 @@ async function CustomersContent({
     if (!completedReservationByCustomer.has(reservation.customerId)) {
       completedReservationByCustomer.set(reservation.customerId, reservation);
     }
-  }
-
-  type CorrelatedLifecycleRow = (typeof correlatedLifecycle)[number];
-
-  const correlatedByCorrelationId = new Map<
-    string,
-    CorrelatedLifecycleRow[]
-  >();
-
-  for (const event of correlatedLifecycle) {
-    if (event.correlationId === null) continue;
-
-    const bucket = correlatedByCorrelationId.get(event.correlationId) ?? [];
-    bucket.push(event);
-    correlatedByCorrelationId.set(event.correlationId, bucket);
   }
 
   // Apoyo secundario de la fila: totales de reserva sin sustituir el estado.
@@ -357,46 +283,6 @@ async function CustomersContent({
   const dateFormatter = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
   });
-  const auditDateFormatter = new Intl.DateTimeFormat(locale, {
-    dateStyle: "short",
-    timeStyle: "short",
-  });
-
-  /**
-   * Contexto de reserva para un hito del timeline a partir de su
-   * `correlationId`. En un cierre de venta, la misma correlación agrupa el
-   * evento `COMPLETED` y las cancelaciones en cascada de otras reservas: se
-   * prioriza `COMPLETED` y se descartan las cancelaciones si existe otra
-   * contraparte. Sin correlación ni contraparte devuelve `null`.
-   */
-  const resolveReservationContext = (correlationId: string | null) => {
-    if (correlationId === null) return null;
-
-    const events = correlatedByCorrelationId.get(correlationId);
-
-    if (events === undefined || events.length === 0) return null;
-
-    const nonCancelled = events.filter(
-      (event) => event.newStatus !== "CANCELLED",
-    );
-    const pool = nonCancelled.length > 0 ? nonCancelled : events;
-    const chosen =
-      pool.find((event) => event.newStatus === "COMPLETED") ?? pool[0];
-
-    const classified = chosen.reservation.classified;
-    const scheduledAt =
-      chosen.newScheduledAt ??
-      chosen.oldScheduledAt ??
-      chosen.reservation.scheduledAt;
-
-    return {
-      vehicle:
-        classified.title ??
-        `${classified.year} ${classified.make.name} ${classified.model.name}`,
-      scheduledLabel: dateFormatter.format(scheduledAt),
-      status: chosen.newStatus,
-    };
-  };
 
   const rows: CustomerTableRow[] = customers.map((customer) => {
     const activeReservation =
@@ -431,21 +317,6 @@ async function CustomersContent({
         reservationTotalsByCustomer.get(customer.id)?.total ?? 0,
       reservationsCompleted:
         reservationTotalsByCustomer.get(customer.id)?.completed ?? 0,
-      history: customer.lifecycle.map((event) => ({
-        id: event.id,
-        oldStatus: event.oldStatus,
-        newStatus: event.newStatus,
-        actorType: event.actorType,
-        actorId: event.actorId,
-        source: event.source,
-        reason: event.reason,
-        correlationId: event.correlationId,
-        changedLabel: auditDateFormatter.format(event.changedAt),
-        reservationContext:
-          event.source === "RESERVATION" || event.source === "SALE_CLOSING"
-            ? resolveReservationContext(event.correlationId)
-            : null,
-      })),
     };
   });
 

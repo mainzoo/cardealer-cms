@@ -1,11 +1,9 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import {
   ClassifiedStatus,
   CustomerStatus,
-  LifecycleActorType,
   Prisma,
   ReservationStatus,
 } from "@prisma/client";
@@ -102,8 +100,6 @@ export async function updateCustomerStatusAction(
     return fail("FORBIDDEN");
   }
 
-  const actorId = authorization.actor.userId;
-
   const parsed = updateCustomerStatusSchema.safeParse({
     id: readNumber(formData.get("id")),
     status: formData.get("status"),
@@ -171,19 +167,6 @@ export async function updateCustomerStatusAction(
           ? ({ success: false, message: "CONFLICT" } as const)
           : ({ success: false, message: "NOT_FOUND" } as const);
       }
-
-      await tx.customerLifeCycle.create({
-        data: {
-          customerId: parsed.data.id,
-          oldStatus: current.status,
-          newStatus: parsed.data.status,
-          actorType: LifecycleActorType.ADMIN,
-          actorId,
-          source: "MANUAL",
-          correlationId: randomUUID(),
-          changedAt: new Date(),
-        },
-      });
 
       return { success: true, message: "SUCCESS" } as const;
     });
