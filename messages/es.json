@@ -138,14 +138,11 @@
         "title": "Clientes recientes",
         "description": "Últimas consultas y reservas.",
         "viewAll": "Ver todos los clientes",
-        "viewClassifieds": "Ver anuncios",
         "empty": "Todavía no hay clientes registrados.",
-        "unassignedVehicle": "Sin vehículo asignado",
         "headers": {
           "customer": "Cliente",
-          "vehicle": "Vehículo",
           "status": "Estado",
-          "date": "Fecha"
+          "registered": "Registro"
         },
         "statuses": {
           "INTERESTED": "Interesado",
@@ -353,7 +350,7 @@
     },
     "customers": {
       "title": "Clientes",
-      "subtitle": "Revisa consultas, reservas y el estado del ciclo de vida de los clientes.",
+      "subtitle": "Revisa consultas, reservas y datos de contacto de los clientes.",
       "breadcrumb": {
         "label": "Ruta de navegación",
         "admin": "Admin",
@@ -390,9 +387,6 @@
         "updated": "Estado del cliente actualizado.",
         "purchasedManaged": "definido por un cierre de venta",
         "purchasedHint": "Indica un cierre de venta, no un conteo de compras.",
-        "activeReservationLabel": "Estado de la reserva activa",
-        "repeatReservation": "Reserva recurrente · {status}",
-        "newReservation": "Nueva reserva · {status}",
         "errors": {
           "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
           "FORBIDDEN": "Tu cuenta no tiene permiso para cambiar el estado de los clientes.",
@@ -408,20 +402,15 @@
         "caption": "Lista de clientes",
         "results": "{count, plural, one {# cliente} other {# clientes}}",
         "customer": "Cliente",
-        "phone": "Teléfono",
-        "vehicle": "Vehículo",
-        "location": "Sucursal",
-        "bookingDate": "Fecha de reserva",
-        "reservationCreated": "Reservada {date}",
-        "reservationCount": "{completed} de {total} reservas completadas",
+        "activeReservations": "Activas",
+        "completedReservations": "Completadas",
         "status": "Estado",
+        "actions": "Acciones",
+        "viewReservations": "Ver reservas",
         "empty": "Ningún cliente coincide con esta búsqueda."
       },
       "values": {
-        "noPhone": "Sin teléfono",
-        "noVehicle": "Sin vehículo asignado",
-        "noBookingDate": "Sin fecha programada",
-        "noLocation": "Sin sucursal"
+        "noPhone": "Sin teléfono"
       },
       "pagination": {
         "label": "Paginación de clientes",

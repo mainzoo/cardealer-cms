@@ -138,14 +138,11 @@
         "title": "Recent customers",
         "description": "Latest enquiries and reservations.",
         "viewAll": "View all customers",
-        "viewClassifieds": "View classifieds",
         "empty": "No customer records yet.",
-        "unassignedVehicle": "No vehicle assigned",
         "headers": {
           "customer": "Customer",
-          "vehicle": "Vehicle",
           "status": "Status",
-          "date": "Date"
+          "registered": "Registered"
         },
         "statuses": {
           "INTERESTED": "Interested",
@@ -353,7 +350,7 @@
     },
     "customers": {
       "title": "Customers",
-      "subtitle": "Review customer enquiries, reservations and lifecycle status.",
+      "subtitle": "Review customer enquiries, reservations and contact details.",
       "breadcrumb": {
         "label": "Breadcrumb",
         "admin": "Admin",
@@ -390,9 +387,6 @@
         "updated": "Customer status updated.",
         "purchasedManaged": "set by a closed sale",
         "purchasedHint": "Indicates a closed sale, not a purchase count.",
-        "activeReservationLabel": "Active reservation status",
-        "repeatReservation": "Repeat reservation · {status}",
-        "newReservation": "New reservation · {status}",
         "errors": {
           "UNAUTHORIZED": "Your session is not authorized for this action.",
           "FORBIDDEN": "Your account does not have permission to change customer statuses.",
@@ -408,20 +402,15 @@
         "caption": "Customers list",
         "results": "{count, plural, one {# customer} other {# customers}}",
         "customer": "Customer",
-        "phone": "Phone",
-        "vehicle": "Vehicle",
-        "location": "Location",
-        "bookingDate": "Booking date",
-        "reservationCreated": "Reserved {date}",
-        "reservationCount": "{completed} of {total} reservations completed",
+        "activeReservations": "Active",
+        "completedReservations": "Completed",
         "status": "Status",
+        "actions": "Actions",
+        "viewReservations": "View reservations",
         "empty": "No customers match this search."
       },
       "values": {
-        "noPhone": "No phone",
-        "noVehicle": "No vehicle assigned",
-        "noBookingDate": "Not scheduled",
-        "noLocation": "No location"
+        "noPhone": "No phone"
       },
       "pagination": {
         "label": "Customers pagination",

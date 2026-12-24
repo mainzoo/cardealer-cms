@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { CustomerStatus, ReservationStatus } from "@prisma/client";
+import type { CustomerStatus } from "@prisma/client";
 import { LoaderCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
@@ -27,18 +27,14 @@ interface CustomerStatusControlProps {
   id: number;
   name: string;
   status: CustomerStatus;
-  /** Reserva PENDING/CONFIRMED vigente, si existe. */
-  activeReservationStatus: ReservationStatus | null;
 }
 
 export function CustomerStatusControl({
   id,
   name,
   status,
-  activeReservationStatus,
 }: CustomerStatusControlProps) {
   const t = useTranslations("Admin.customers");
-  const tReservations = useTranslations("Admin.reservations");
   const router = useRouter();
   const [selected, setSelected] = useState<CustomerStatus>(status);
   const [lastStatus, setLastStatus] = useState<CustomerStatus>(status);
@@ -122,21 +118,6 @@ export function CustomerStatusControl({
   const isSuccess = feedback === "SUCCESS";
   const isPurchased = status === "PURCHASED";
 
-  const reservationStatusLabel = (value: ReservationStatus): string => {
-    switch (value) {
-      case "PENDING":
-        return tReservations("statuses.PENDING");
-      case "CONFIRMED":
-        return tReservations("statuses.CONFIRMED");
-      case "COMPLETED":
-        return tReservations("statuses.COMPLETED");
-      case "CANCELLED":
-        return tReservations("statuses.CANCELLED");
-      case "NO_SHOW":
-        return tReservations("statuses.NO_SHOW");
-    }
-  };
-
   return (
     <div className="flex min-w-0 flex-col gap-1">
       {isPurchased ? (
@@ -188,21 +169,6 @@ export function CustomerStatusControl({
             );
           })}
         </div>
-      )}
-
-      {activeReservationStatus !== null && (
-        <p
-          aria-label={t("statusControl.activeReservationLabel")}
-          className="text-[11px] text-muted-foreground"
-        >
-          {isPurchased
-            ? t("statusControl.repeatReservation", {
-                status: reservationStatusLabel(activeReservationStatus),
-              })
-            : t("statusControl.newReservation", {
-                status: reservationStatusLabel(activeReservationStatus),
-              })}
-        </p>
       )}
 
       {isPending ? (

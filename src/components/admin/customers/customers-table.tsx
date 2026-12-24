@@ -1,30 +1,27 @@
-import type { CustomerStatus, ReservationStatus } from "@prisma/client";
+import type { CustomerStatus } from "@prisma/client";
 import { useTranslations } from "next-intl";
 import { CustomerStatusControl } from "@/components/admin/customers/customer-status-control";
+import { Button } from "@/components/ui/button";
+import { routes } from "@/config/routes";
+import { Link } from "@/i18n/navigation";
 
 export interface CustomerTableRow {
   id: number;
   name: string;
   email: string;
   phone: string | null;
-  vehicle: string | null;
-  location: string | null;
-  bookingLabel: string | null;
-  /** `createdAt` de la reserva usada como contexto (activa o completada). */
-  reservationCreatedLabel: string | null;
   status: CustomerStatus;
-  /** Reserva PENDING/CONFIRMED vigente, si existe. */
-  activeReservationStatus: ReservationStatus | null;
-  /** Total de reservas del cliente (apoyo, no sustituye `Customer.status`). */
-  reservationsTotal: number;
-  reservationsCompleted: number;
+  /** Reservas PENDING/CONFIRMED del cliente. */
+  activeReservations: number;
+  /** Reservas COMPLETED del cliente. */
+  completedReservations: number;
 }
 
 interface CustomersTableProps {
   rows: CustomerTableRow[];
 }
 
-const COLUMN_COUNT = 6;
+const COLUMN_COUNT = 5;
 
 const headCellClass =
   "h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground";
@@ -42,20 +39,17 @@ export function CustomersTable({ rows }: CustomersTableProps) {
             <th scope="col" className={headCellClass}>
               {t("table.customer")}
             </th>
-            <th scope="col" className={headCellClass}>
-              {t("table.phone")}
+            <th scope="col" className={`${headCellClass} w-28 text-center`}>
+              {t("table.activeReservations")}
             </th>
-            <th scope="col" className={headCellClass}>
-              {t("table.vehicle")}
-            </th>
-            <th scope="col" className={headCellClass}>
-              {t("table.location")}
-            </th>
-            <th scope="col" className={headCellClass}>
-              {t("table.bookingDate")}
+            <th scope="col" className={`${headCellClass} w-28 text-center`}>
+              {t("table.completedReservations")}
             </th>
             <th scope="col" className={`${headCellClass} min-w-[16rem]`}>
               {t("table.status")}
+            </th>
+            <th scope="col" className={`${headCellClass} text-right`}>
+              {t("table.actions")}
             </th>
           </tr>
         </thead>
@@ -83,69 +77,42 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                     <span className="truncate text-xs text-muted-foreground">
                       {row.email}
                     </span>
-                    {row.reservationsTotal > 0 && (
-                      <span className="text-xs text-muted-foreground">
-                        {t("table.reservationCount", {
-                          completed: row.reservationsCompleted,
-                          total: row.reservationsTotal,
-                        })}
-                      </span>
-                    )}
+                    <span className="text-xs text-muted-foreground">
+                      {row.phone ?? t("values.noPhone")}
+                    </span>
                   </div>
-                </td>
-                <td className={bodyCellClass}>
-                  {row.phone !== null ? (
-                    <a
-                      href={`tel:${row.phone}`}
-                      className="text-primary underline-offset-4 hover:underline"
-                    >
-                      {row.phone}
-                    </a>
-                  ) : (
-                    <span className="text-muted-foreground">
-                      {t("values.noPhone")}
-                    </span>
-                  )}
-                </td>
-                <td className={bodyCellClass}>
-                  {row.vehicle !== null ? (
-                    <span className="line-clamp-2">{row.vehicle}</span>
-                  ) : (
-                    <span className="text-muted-foreground">
-                      {t("values.noVehicle")}
-                    </span>
-                  )}
-                </td>
-                <td className={bodyCellClass}>
-                  {row.location !== null ? (
-                    row.location
-                  ) : (
-                    <span className="text-muted-foreground">
-                      {t("values.noLocation")}
-                    </span>
-                  )}
                 </td>
                 <td
-                  className={`${bodyCellClass} whitespace-nowrap text-muted-foreground`}
+                  className={`${bodyCellClass} text-center tabular-nums text-muted-foreground`}
                 >
-                  <div className="flex flex-col gap-0.5">
-                    <span>{row.bookingLabel ?? t("values.noBookingDate")}</span>
-                    {row.reservationCreatedLabel !== null && (
-                      <span className="text-xs">
-                        {t("table.reservationCreated", {
-                          date: row.reservationCreatedLabel,
-                        })}
-                      </span>
-                    )}
-                  </div>
+                  {row.activeReservations}
+                </td>
+                <td
+                  className={`${bodyCellClass} text-center tabular-nums text-muted-foreground`}
+                >
+                  {row.completedReservations}
                 </td>
                 <td className={`${bodyCellClass} min-w-[16rem]`}>
                   <CustomerStatusControl
                     id={row.id}
                     name={row.name}
                     status={row.status}
-                    activeReservationStatus={row.activeReservationStatus}
                   />
+                </td>
+                <td className={`${bodyCellClass} text-right`}>
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    nativeButton={false}
+                    render={
+                      <Link
+                        href={`${routes.admin.reservations}?customerId=${row.id}`}
+                      />
+                    }
+                    className="border-border"
+                  >
+                    {t("table.viewReservations")}
+                  </Button>
                 </td>
               </tr>
             ))

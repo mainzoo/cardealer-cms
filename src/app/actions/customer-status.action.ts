@@ -82,7 +82,9 @@ function revalidateCustomerPaths(): void {
  * - Un cliente con ventas cerradas (reserva `COMPLETED` o vehículo `SOLD`
  *   vinculado) no puede volver a otro estado desde el panel.
  *
- * El cambio y su evento de auditoría se escriben en la misma transacción.
+ * El cambio se aplica con compare-and-set dentro de una transacción. No se
+ * escribe auditoría de cliente: `customer_lifecycle` fue podado y el rastro de
+ * ventas vive en `reservation_lifecycle`.
  */
 export async function updateCustomerStatusAction(
   formData: FormData,

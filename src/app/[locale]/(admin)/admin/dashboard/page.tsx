@@ -239,14 +239,6 @@ async function getDashboardOperationsData() {
         email: true,
         status: true,
         createdAt: true,
-        reservations: {
-          take: 1,
-          orderBy: [{ scheduledAt: "desc" }, { id: "desc" }],
-          select: {
-            scheduledAt: true,
-            classified: { select: { title: true } },
-          },
-        },
       },
     }),
   ]);
@@ -463,21 +455,14 @@ async function DashboardOperations({ locale }: { locale: string }) {
   });
 
   const recentRows: RecentCustomerRow[] = operations.recentCustomers.map(
-    (customer) => {
-      const reservation = customer.reservations[0] ?? null;
-
-      return {
-        id: customer.id,
-        name: `${customer.firstname} ${customer.lastname}`.trim(),
-        email: customer.email,
-        vehicleTitle: reservation?.classified?.title ?? null,
-        status: customer.status,
-        statusLabel: customerStatusLabels[customer.status],
-        dateLabel: dateFormatter.format(
-          reservation?.scheduledAt ?? customer.createdAt,
-        ),
-      };
-    },
+    (customer) => ({
+      id: customer.id,
+      name: `${customer.firstname} ${customer.lastname}`.trim(),
+      email: customer.email,
+      status: customer.status,
+      statusLabel: customerStatusLabels[customer.status],
+      dateLabel: dateFormatter.format(customer.createdAt),
+    }),
   );
 
   return (
@@ -506,14 +491,11 @@ async function DashboardOperations({ locale }: { locale: string }) {
         title={t("recentCustomers.title")}
         description={t("recentCustomers.description")}
         viewAllLabel={t("recentCustomers.viewAll")}
-        viewClassifiedsLabel={t("recentCustomers.viewClassifieds")}
         emptyLabel={t("recentCustomers.empty")}
-        unassignedVehicleLabel={t("recentCustomers.unassignedVehicle")}
         headers={{
           customer: t("recentCustomers.headers.customer"),
-          vehicle: t("recentCustomers.headers.vehicle"),
           status: t("recentCustomers.headers.status"),
-          date: t("recentCustomers.headers.date"),
+          date: t("recentCustomers.headers.registered"),
         }}
         rows={recentRows}
       />
