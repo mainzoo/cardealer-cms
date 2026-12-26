@@ -145,10 +145,8 @@
           "registered": "Registro"
         },
         "statuses": {
-          "INTERESTED": "Interesado",
-          "CONTACTED": "Contactado",
-          "PURCHASED": "Comprado",
-          "COLD": "Frío"
+          "ACTIVE": "Activo",
+          "INACTIVE": "Inactivo"
         }
       }
     },
@@ -364,10 +362,8 @@
       "filters": {
         "label": "Filtrar por estado",
         "all": "Todos",
-        "INTERESTED": "Interesado",
-        "CONTACTED": "Contactado",
-        "PURCHASED": "Comprado",
-        "COLD": "Frío",
+        "ACTIVE": "Activo",
+        "INACTIVE": "Inactivo",
         "location": {
           "label": "Filtrar por sucursal",
           "all": "Todas las sucursales",
@@ -385,28 +381,33 @@
         "label": "Estado del cliente",
         "updating": "Actualizando estado...",
         "updated": "Estado del cliente actualizado.",
-        "purchasedManaged": "definido por un cierre de venta",
-        "purchasedHint": "Indica un cierre de venta, no un conteo de compras.",
         "errors": {
           "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
           "FORBIDDEN": "Tu cuenta no tiene permiso para cambiar el estado de los clientes.",
           "INVALID_INPUT": "El estado seleccionado no es válido.",
           "NOT_FOUND": "Este cliente ya no existe.",
           "CONFLICT": "Otro cambio actualizó este cliente antes. La lista se ha refrescado; revisa el estado actual e inténtalo de nuevo.",
-          "MANUAL_PURCHASED_BLOCKED": "El estado Comprado se asigna automáticamente al cerrar la venta desde una reserva y no puede forzarse manualmente.",
-          "PURCHASED_LOCKED": "Este cliente tiene una venta cerrada, por lo que el estado no puede cambiarse desde este panel.",
           "ERROR": "No pudimos actualizar el estado del cliente. Inténtalo de nuevo."
         }
       },
       "table": {
         "caption": "Lista de clientes",
         "results": "{count, plural, one {# cliente} other {# clientes}}",
+        "expandColumn": "Expandir",
+        "expand": "Mostrar reservas activas de {name}",
+        "collapse": "Ocultar reservas activas de {name}",
         "customer": "Cliente",
         "activeReservations": "Activas",
         "completedReservations": "Completadas",
         "status": "Estado",
-        "actions": "Acciones",
-        "viewReservations": "Ver reservas",
+        "activeReservationsTitle": "Reservas activas",
+        "noActiveReservations": "Este cliente no tiene reservas pendientes ni confirmadas.",
+        "viewAllReservations": "Ver todas las reservas",
+        "reservationStatuses": {
+          "PENDING": "Pendiente",
+          "CONFIRMED": "Confirmada"
+        },
+        "scheduled": "Programada: {date}",
         "empty": "Ningún cliente coincide con esta búsqueda."
       },
       "values": {
@@ -489,7 +490,7 @@
         "reasonLabel": "Motivo (opcional)",
         "reasonPlaceholder": "Añade contexto para la auditoría",
         "reasonHint": "Se guarda en el historial de la reserva.",
-        "completeWarning": "Completar la reserva cierra la venta: el vehículo pasa a SOLD, el cliente a PURCHASED y cualquier otra reserva pendiente o confirmada de este vehículo se cancela.",
+        "completeWarning": "Completar la reserva cierra la venta: la reserva pasa a COMPLETED, el vehículo a SOLD y cualquier otra reserva pendiente o confirmada de este vehículo se cancela.",
         "submit": "Actualizar estado",
         "dismiss": "Cancelar"
       },
@@ -576,7 +577,7 @@
         "title": "Reglas operativas",
         "description": "Garantías que aplican las acciones del panel para mantener consistentes inventario, reservas y clientes.",
         "soldGuard": "Un vehículo no puede marcarse como SOLD desde inventario mientras tenga reservas pendientes o confirmadas; la venta debe cerrarse desde Reservas.",
-        "saleClosing": "Completar una reserva cierra la venta de forma atómica: la reserva pasa a COMPLETED, el vehículo a SOLD, el cliente a PURCHASED y se cancelan las demás reservas activas de ese vehículo.",
+        "saleClosing": "Completar una reserva cierra la venta de forma atómica: la reserva pasa a COMPLETED, el vehículo a SOLD y se cancelan las demás reservas activas de ese vehículo.",
         "utcStorage": "Las marcas de tiempo se almacenan en UTC (TIMESTAMPTZ). La zona horaria de cada sede se usa solo para la visualización."
       },
       "values": {

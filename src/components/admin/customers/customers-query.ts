@@ -5,10 +5,8 @@ import type { CustomerStatus } from "@prisma/client";
  * `ALL` no se envía a Prisma: representa la ausencia del parámetro `status`.
  */
 export const CUSTOMER_STATUS_VALUES = [
-  "INTERESTED",
-  "CONTACTED",
-  "PURCHASED",
-  "COLD",
+  "ACTIVE",
+  "INACTIVE",
 ] as const satisfies readonly CustomerStatus[];
 
 export type CustomerStatusFilter = CustomerStatus | "ALL";

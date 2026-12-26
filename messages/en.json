@@ -145,10 +145,8 @@
           "registered": "Registered"
         },
         "statuses": {
-          "INTERESTED": "Interested",
-          "CONTACTED": "Contacted",
-          "PURCHASED": "Purchased",
-          "COLD": "Cold"
+          "ACTIVE": "Active",
+          "INACTIVE": "Inactive"
         }
       }
     },
@@ -364,10 +362,8 @@
       "filters": {
         "label": "Filter by status",
         "all": "All",
-        "INTERESTED": "Interested",
-        "CONTACTED": "Contacted",
-        "PURCHASED": "Purchased",
-        "COLD": "Cold",
+        "ACTIVE": "Active",
+        "INACTIVE": "Inactive",
         "location": {
           "label": "Filter by location",
           "all": "All locations",
@@ -385,28 +381,33 @@
         "label": "Customer status",
         "updating": "Updating status...",
         "updated": "Customer status updated.",
-        "purchasedManaged": "set by a closed sale",
-        "purchasedHint": "Indicates a closed sale, not a purchase count.",
         "errors": {
           "UNAUTHORIZED": "Your session is not authorized for this action.",
           "FORBIDDEN": "Your account does not have permission to change customer statuses.",
           "INVALID_INPUT": "The selected status is not valid.",
           "NOT_FOUND": "This customer no longer exists.",
           "CONFLICT": "Another change updated this customer first. The list has been refreshed; review the current status and try again.",
-          "MANUAL_PURCHASED_BLOCKED": "Purchased status is set automatically when a reservation closes the sale and cannot be assigned manually.",
-          "PURCHASED_LOCKED": "This customer has a closed sale, so the status cannot be changed from this panel.",
           "ERROR": "We could not update the customer status. Please try again."
         }
       },
       "table": {
         "caption": "Customers list",
         "results": "{count, plural, one {# customer} other {# customers}}",
+        "expandColumn": "Expand",
+        "expand": "Show active reservations for {name}",
+        "collapse": "Hide active reservations for {name}",
         "customer": "Customer",
         "activeReservations": "Active",
         "completedReservations": "Completed",
         "status": "Status",
-        "actions": "Actions",
-        "viewReservations": "View reservations",
+        "activeReservationsTitle": "Active reservations",
+        "noActiveReservations": "This customer has no pending or confirmed reservations.",
+        "viewAllReservations": "View all reservations",
+        "reservationStatuses": {
+          "PENDING": "Pending",
+          "CONFIRMED": "Confirmed"
+        },
+        "scheduled": "Scheduled: {date}",
         "empty": "No customers match this search."
       },
       "values": {
@@ -489,7 +490,7 @@
         "reasonLabel": "Reason (optional)",
         "reasonPlaceholder": "Add context for the audit trail",
         "reasonHint": "Stored in the reservation history.",
-        "completeWarning": "Completing the reservation closes the sale: the vehicle becomes SOLD, the customer becomes PURCHASED and any other pending or confirmed reservation for this vehicle is cancelled.",
+        "completeWarning": "Completing the reservation closes the sale: the reservation becomes COMPLETED, the vehicle SOLD and any other pending or confirmed reservation for this vehicle is cancelled.",
         "submit": "Update status",
         "dismiss": "Cancel"
       },
@@ -576,7 +577,7 @@
         "title": "Operational rules",
         "description": "Guarantees enforced by the admin actions that keep inventory, reservations and customers consistent.",
         "soldGuard": "A vehicle cannot be marked as SOLD from inventory while it has pending or confirmed reservations; the sale must be closed from Reservations.",
-        "saleClosing": "Completing a reservation closes the sale atomically: the reservation becomes COMPLETED, the vehicle SOLD, the customer PURCHASED and any other active reservation for that vehicle is cancelled.",
+        "saleClosing": "Completing a reservation closes the sale atomically: the reservation becomes COMPLETED, the vehicle SOLD and any other active reservation for that vehicle is cancelled.",
         "utcStorage": "Timestamps are stored in UTC (TIMESTAMPTZ). Each location's timezone is used only for display."
       },
       "values": {

@@ -103,10 +103,8 @@ export function CustomersFilter({ locations }: CustomersFilterProps) {
 
   const options: { value: CustomerStatusFilter; label: string }[] = [
     { value: ALL_FILTER, label: t("filters.all") },
-    { value: "INTERESTED", label: t("filters.INTERESTED") },
-    { value: "CONTACTED", label: t("filters.CONTACTED") },
-    { value: "PURCHASED", label: t("filters.PURCHASED") },
-    { value: "COLD", label: t("filters.COLD") },
+    { value: "ACTIVE", label: t("filters.ACTIVE") },
+    { value: "INACTIVE", label: t("filters.INACTIVE") },
   ];
 
   const handleStatusChange = (value: CustomerStatusFilter) => {

@@ -1,12 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import {
-  ClassifiedStatus,
-  CustomerStatus,
-  Prisma,
-  ReservationStatus,
-} from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { updateCustomerStatusSchema } from "@/app/schemas/customer.schema";
 import { routes } from "@/config/routes";
 import { getPathname } from "@/i18n/navigation";
@@ -21,8 +16,6 @@ export type CustomerStatusMessageCode =
   | "INVALID_INPUT"
   | "NOT_FOUND"
   | "CONFLICT"
-  | "MANUAL_PURCHASED_BLOCKED"
-  | "PURCHASED_LOCKED"
   | "ERROR";
 
 export interface CustomerStatusActionState {
@@ -69,18 +62,17 @@ function revalidateCustomerPaths(): void {
   for (const locale of routing.locales) {
     revalidatePath(getPathname({ href: routes.admin.customers, locale }));
     revalidatePath(getPathname({ href: routes.admin.dashboard, locale }));
-    revalidatePath(getPathname({ href: routes.admin.reservations, locale }));
   }
 }
 
 /**
- * Actualiza el estado de un cliente desde el listado administrativo.
+ * Actualiza el estado de agenda de un cliente desde el listado administrativo.
  *
  * Invariantes de dominio:
- * - `PURCHASED` no se asigna manualmente: solo lo escribe el cierre
- *   transaccional de una reserva (`COMPLETED`).
- * - Un cliente con ventas cerradas (reserva `COMPLETED` o vehículo `SOLD`
- *   vinculado) no puede volver a otro estado desde el panel.
+ * - `ACTIVE`/`INACTIVE` describen solo si el cliente sigue en la agenda; no
+ *   representan el resultado de una venta ni el estado de sus reservas.
+ * - El cierre de venta vive en `ReservationStatus.COMPLETED`,
+ *   `ClassifiedStatus.SOLD` y `reservation_lifecycle`; no se escribe aquí.
  *
  * El cambio se aplica con compare-and-set dentro de una transacción. No se
  * escribe auditoría de cliente: `customer_lifecycle` fue podado y el rastro de
@@ -111,11 +103,6 @@ export async function updateCustomerStatusAction(
     return fail("INVALID_INPUT");
   }
 
-  // Se rechaza en servidor, no solo ocultando el botón en la UI.
-  if (parsed.data.status === CustomerStatus.PURCHASED) {
-    return fail("MANUAL_PURCHASED_BLOCKED");
-  }
-
   try {
     const result = await prisma.$transaction(async (tx) => {
       const current = await tx.customer.findUnique({
@@ -127,25 +114,9 @@ export async function updateCustomerStatusAction(
         return { success: false, message: "NOT_FOUND" } as const;
       }
 
-      // Idempotencia: mismo estado ⇒ éxito sin evento de auditoría redundante.
+      // Idempotencia: mismo estado ⇒ éxito sin escritura redundante.
       if (current.status === parsed.data.status) {
         return { success: true, message: "SUCCESS" } as const;
-      }
-
-      if (current.status === CustomerStatus.PURCHASED) {
-        const closedSales = await tx.reservation.count({
-          where: {
-            customerId: parsed.data.id,
-            OR: [
-              { status: ReservationStatus.COMPLETED },
-              { classified: { status: ClassifiedStatus.SOLD } },
-            ],
-          },
-        });
-
-        if (closedSales > 0) {
-          return { success: false, message: "PURCHASED_LOCKED" } as const;
-        }
       }
 
       /*

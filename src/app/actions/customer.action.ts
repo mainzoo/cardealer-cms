@@ -4,7 +4,6 @@ import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import {
-  CustomerStatus,
   LifecycleActorType,
   Prisma,
   ReservationStatus,
@@ -195,11 +194,9 @@ export async function createReservationAction(
                 },
               ],
             },
-            select: { id: true, status: true },
+            select: { id: true },
           });
 
-          const customerWasCold =
-            existingCustomer?.status === CustomerStatus.COLD;
           let customerId: number;
 
           if (existingCustomer) {
@@ -209,10 +206,6 @@ export async function createReservationAction(
               phone,
               normalizedEmail,
             };
-
-            if (customerWasCold) {
-              customerUpdateData.status = CustomerStatus.INTERESTED;
-            }
 
             await tx.customer.update({
               where: { id: existingCustomer.id },
