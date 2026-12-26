@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from "react";
 import type { CustomerStatus } from "@prisma/client";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { CustomerStatusControl } from "@/components/admin/customers/customer-status-control";
 import { Badge } from "@/components/ui/badge";
@@ -63,16 +63,16 @@ export function CustomersTable({ rows }: CustomersTableProps) {
         <caption className="sr-only">{t("table.caption")}</caption>
         <thead>
           <tr className="border-b border-border">
-            <th scope="col" className={`${headCellClass} w-10`}>
+            <th scope="col" className="h-9 w-10 px-3 text-left align-middle">
               <span className="sr-only">{t("table.expandColumn")}</span>
             </th>
             <th scope="col" className={headCellClass}>
               {t("table.customer")}
             </th>
-            <th scope="col" className={`${headCellClass} w-28 text-center`}>
+            <th scope="col" className={`${headCellClass} w-36 text-center`}>
               {t("table.activeReservations")}
             </th>
-            <th scope="col" className={`${headCellClass} w-28 text-center`}>
+            <th scope="col" className={`${headCellClass} w-36 text-center`}>
               {t("table.completedReservations")}
             </th>
             <th scope="col" className={`${headCellClass} min-w-[16rem]`}>
@@ -99,14 +99,19 @@ export function CustomersTable({ rows }: CustomersTableProps) {
               return (
                 <Fragment key={row.id}>
                   <tr className="border-b border-border transition-colors last:border-0 hover:bg-muted/50">
-                    <td className={`${bodyCellClass} w-10`}>
+                    <td className="w-10 px-3 py-3 align-top">
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon-xs"
                         aria-expanded={isExpanded}
-                        aria-controls={isExpanded ? detailsId : undefined}
+                        aria-controls={detailsId}
                         aria-label={
+                          isExpanded
+                            ? t("table.collapse", { name: row.name })
+                            : t("table.expand", { name: row.name })
+                        }
+                        title={
                           isExpanded
                             ? t("table.collapse", { name: row.name })
                             : t("table.expand", { name: row.name })
@@ -119,9 +124,12 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                         }
                       >
                         {isExpanded ? (
-                          <ChevronDown aria-hidden="true" />
+                          <ChevronUp className="size-3.5" aria-hidden="true" />
                         ) : (
-                          <ChevronRight aria-hidden="true" />
+                          <ChevronDown
+                            className="size-3.5"
+                            aria-hidden="true"
+                          />
                         )}
                       </Button>
                     </td>
@@ -139,7 +147,13 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                       </div>
                     </td>
                     <td className={`${bodyCellClass} text-center tabular-nums text-muted-foreground`}>
-                      {row.activeReservations}
+                      {row.activeReservations === 0 ? (
+                        <span className="text-xs text-muted-foreground">
+                          {t("table.noActiveBookings")}
+                        </span>
+                      ) : (
+                        row.activeReservations
+                      )}
                     </td>
                     <td className={`${bodyCellClass} text-center tabular-nums text-muted-foreground`}>
                       {row.completedReservations}

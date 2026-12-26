@@ -397,10 +397,11 @@
         "expand": "Mostrar reservas activas de {name}",
         "collapse": "Ocultar reservas activas de {name}",
         "customer": "Cliente",
-        "activeReservations": "Activas",
-        "completedReservations": "Completadas",
+        "activeReservations": "Reservas activas",
+        "completedReservations": "Reservas completadas",
         "status": "Estado",
         "activeReservationsTitle": "Reservas activas",
+        "noActiveBookings": "Sin reservas",
         "noActiveReservations": "Este cliente no tiene reservas pendientes ni confirmadas.",
         "viewAllReservations": "Ver todas las reservas",
         "reservationStatuses": {

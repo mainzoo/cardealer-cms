@@ -397,10 +397,11 @@
         "expand": "Show active reservations for {name}",
         "collapse": "Hide active reservations for {name}",
         "customer": "Customer",
-        "activeReservations": "Active",
-        "completedReservations": "Completed",
+        "activeReservations": "Active bookings",
+        "completedReservations": "Completed bookings",
         "status": "Status",
         "activeReservationsTitle": "Active reservations",
+        "noActiveBookings": "No bookings",
         "noActiveReservations": "This customer has no pending or confirmed reservations.",
         "viewAllReservations": "View all reservations",
         "reservationStatuses": {
