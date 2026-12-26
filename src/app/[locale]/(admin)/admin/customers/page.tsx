@@ -116,6 +116,7 @@ const customerSelect = {
   firstname: true,
   lastname: true,
   email: true,
+  phone: true,
   status: true,
   createdAt: true,
 } satisfies Prisma.CustomerSelect;
@@ -298,6 +299,7 @@ async function CustomersContent({
       id: customer.id,
       name: `${customer.firstname} ${customer.lastname}`.trim(),
       email: customer.email,
+      phone: customer.phone?.trim() || null,
       registeredAtLabel: registeredAtFormatter.format(customer.createdAt),
       status: customer.status,
       activeReservations: activeReservationDetails.length,

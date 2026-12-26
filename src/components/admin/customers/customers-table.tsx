@@ -25,6 +25,7 @@ export interface CustomerTableRow {
   id: number;
   name: string;
   email: string;
+  phone: string | null;
   /** Fecha de alta ya formateada con el locale. */
   registeredAtLabel: string;
   status: CustomerStatus;
@@ -40,7 +41,7 @@ interface CustomersTableProps {
   rows: CustomerTableRow[];
 }
 
-const COLUMN_COUNT = 6;
+const COLUMN_COUNT = 7;
 
 const headCellClass =
   "h-9 whitespace-nowrap px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground";
@@ -69,6 +70,9 @@ export function CustomersTable({ rows }: CustomersTableProps) {
             </th>
             <th scope="col" className={headCellClass}>
               {t("table.customer")}
+            </th>
+            <th scope="col" className={`${headCellClass} w-40`}>
+              {t("table.phone")}
             </th>
             <th scope="col" className={`${headCellClass} w-32`}>
               {t("table.registered")}
@@ -148,19 +152,20 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                       </div>
                     </td>
                     <td className={`${bodyCellClass} whitespace-nowrap text-muted-foreground`}>
+                      {row.phone ?? t("table.noPhone")}
+                    </td>
+                    <td className={`${bodyCellClass} whitespace-nowrap text-muted-foreground`}>
                       {row.registeredAtLabel}
                     </td>
-                    <td className={`${bodyCellClass} text-center tabular-nums text-muted-foreground`}>
-                      {row.activeReservations === 0 ? (
-                        <span className="text-xs text-muted-foreground">
-                          {t("table.noActiveBookings")}
-                        </span>
-                      ) : (
-                        row.activeReservations
-                      )}
+                    <td className={`${bodyCellClass} whitespace-nowrap text-center tabular-nums text-muted-foreground`}>
+                      {t("table.activeBookings", {
+                        count: row.activeReservations,
+                      })}
                     </td>
-                    <td className={`${bodyCellClass} text-center tabular-nums text-muted-foreground`}>
-                      {row.completedReservations}
+                    <td className={`${bodyCellClass} whitespace-nowrap text-center tabular-nums text-muted-foreground`}>
+                      {t("table.completedBookings", {
+                        count: row.completedReservations,
+                      })}
                     </td>
                     <td className={`${bodyCellClass} pr-4 text-right`}>
                       <div className="flex justify-end">
