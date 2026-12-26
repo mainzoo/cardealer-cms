@@ -61,11 +61,8 @@ function getMonthRange(offset: number, now: Date = new Date()): MonthRange {
  * Compradores con una venta cerrada dentro de la ventana: reservas
  * `COMPLETED` distintas por cliente.
  *
- * Contar `Customer.updatedAt` con estado `PURCHASED` inflaba el KPI cuando un
- * cliente recurrente abría una reserva nueva (solo cambia actividad, no una
- * compra). La evidencia real del cierre es la reserva completada, que escribe
- * el mismo `correlationId` que el `reservation_lifecycle` del cierre
- * (`COMPLETED`).
+ * La evidencia real del cierre es la reserva completada, que escribe el mismo
+ * `correlationId` que el `reservation_lifecycle` del cierre (`COMPLETED`).
  */
 async function countPurchasingCustomers(
   start: Date,
@@ -444,10 +441,8 @@ async function DashboardOperations({ locale }: { locale: string }) {
   );
 
   const customerStatusLabels: Record<CustomerStatus, string> = {
-    INTERESTED: t("recentCustomers.statuses.INTERESTED"),
-    CONTACTED: t("recentCustomers.statuses.CONTACTED"),
-    PURCHASED: t("recentCustomers.statuses.PURCHASED"),
-    COLD: t("recentCustomers.statuses.COLD"),
+    ACTIVE: t("recentCustomers.statuses.ACTIVE"),
+    INACTIVE: t("recentCustomers.statuses.INACTIVE"),
   };
 
   const dateFormatter = new Intl.DateTimeFormat(locale, {

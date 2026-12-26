@@ -4,7 +4,6 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import {
   ClassifiedStatus,
-  CustomerStatus,
   LifecycleActorType,
   Prisma,
   ReservationStatus,
@@ -109,7 +108,6 @@ async function requireAdminActor(): Promise<
 
 interface CloseSaleParams {
   reservationId: number;
-  customerId: number;
   classifiedId: number;
   actorId: string;
   reason: string | undefined;
@@ -118,21 +116,22 @@ interface CloseSaleParams {
 }
 
 /**
- * Conflicto detectado al cerrar la venta (vehículo ya vendido o cliente
- * modificado en paralelo). Se lanza dentro de la transacción para forzar el
- * rollback completo antes de mapearse a un código localizable.
+ * Conflicto detectado al cerrar la venta (vehículo ya vendido o modificado en
+ * paralelo). Se lanza dentro de la transacción para forzar el rollback completo
+ * antes de mapearse a un código localizable.
  */
 class SaleConflictError extends Error {
-  constructor(readonly kind: "CLASSIFIED" | "CUSTOMER") {
-    super(`SALE_CONFLICT_${kind}`);
+  constructor() {
+    super("SALE_CONFLICT_CLASSIFIED");
     this.name = "SaleConflictError";
   }
 }
 
 /**
- * Cierre de venta atómico: el vehículo pasa a `SOLD`, el cliente a
- * `PURCHASED` (con evento propio si cambió) y las demás reservas activas del
- * mismo vehículo se cancelan. Todos los eventos comparten `correlationId`.
+ * Cierre de venta atómico: el vehículo pasa a `SOLD` y las demás reservas
+ * activas del mismo vehículo se cancelan. La venta queda evidenciada por la
+ * reserva `COMPLETED`, el vehículo `SOLD` y los eventos de
+ * `reservation_lifecycle`; `CustomerStatus` describe agenda y no se modifica.
  *
  * Debe ejecutarse dentro de la transacción que marca la reserva como
  * `COMPLETED`; cualquier conflicto lanza y revierte el conjunto.
@@ -150,29 +149,7 @@ async function closeSale(
   });
 
   if (sold.count !== 1) {
-    throw new SaleConflictError("CLASSIFIED");
-  }
-
-  const customer = await tx.customer.findUnique({
-    where: { id: params.customerId },
-    select: { status: true },
-  });
-
-  if (!customer) {
-    throw new SaleConflictError("CUSTOMER");
-  }
-
-  // El estado del cliente se alinea con la venta; la auditoría del cierre queda
-  // en `reservation_lifecycle`, ya que `customer_lifecycle` fue podado.
-  if (customer.status !== CustomerStatus.PURCHASED) {
-    const updatedCustomer = await tx.customer.updateMany({
-      where: { id: params.customerId, status: customer.status },
-      data: { status: CustomerStatus.PURCHASED },
-    });
-
-    if (updatedCustomer.count !== 1) {
-      throw new SaleConflictError("CUSTOMER");
-    }
+    throw new SaleConflictError();
   }
 
   const otherActive = await tx.reservation.findMany({
@@ -243,7 +220,7 @@ export async function updateReservationStatusAction(
     const result = await prisma.$transaction(async (tx) => {
       const current = await tx.reservation.findUnique({
         where: { id },
-        select: { status: true, customerId: true, classifiedId: true },
+        select: { status: true, classifiedId: true },
       });
 
       if (!current) {
@@ -309,7 +286,6 @@ export async function updateReservationStatusAction(
       if (status === "COMPLETED") {
         await closeSale(tx, {
           reservationId: id,
-          customerId: current.customerId,
           classifiedId: current.classifiedId,
           actorId: actor.actorId,
           reason,
@@ -328,9 +304,7 @@ export async function updateReservationStatusAction(
     return { success: result.success, message: result.message };
   } catch (error) {
     if (error instanceof SaleConflictError) {
-      return fail(
-        error.kind === "CLASSIFIED" ? "CLASSIFIED_ALREADY_SOLD" : "CONFLICT",
-      );
+      return fail("CLASSIFIED_ALREADY_SOLD");
     }
 
     const knownError = knownMutationError(error);

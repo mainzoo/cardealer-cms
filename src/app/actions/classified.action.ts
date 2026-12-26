@@ -563,9 +563,9 @@ export async function updateClassifiedAction(
  *
  * Al marcar `SOLD` desde inventario se exige que no queden reservas activas
  * (`PENDING`/`CONFIRMED`): la venta se cierra desde `/admin/reservations` para
- * que vehículo, cliente y reservas queden coordinados en una transacción. Sin
- * esta guarda, marcar el vehículo como vendido dejaría reservas abiertas y un
- * cliente sin `PURCHASED`, es decir, una venta silenciosa contradictoria.
+ * que vehículo y reservas queden coordinados en una transacción. Sin esta
+ * guarda, marcar el vehículo como vendido dejaría reservas abiertas sin el
+ * cierre atómico correspondiente.
  */
 export async function updateClassifiedStatusAction(
   formData: FormData,

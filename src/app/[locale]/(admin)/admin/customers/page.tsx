@@ -24,6 +24,7 @@ import {
 } from "@/components/admin/customers/customers-query";
 import {
   CustomersTable,
+  type CustomerActiveReservation,
   type CustomerTableRow,
 } from "@/components/admin/customers/customers-table";
 import { prisma } from "@/lib/prisma";
@@ -117,6 +118,7 @@ const customerSelect = {
   email: true,
   phone: true,
   status: true,
+  createdAt: true,
 } satisfies Prisma.CustomerSelect;
 
 function CustomersSkeleton() {
@@ -133,8 +135,10 @@ function CustomersSkeleton() {
 }
 
 async function CustomersContent({
+  locale,
   searchParams,
 }: {
+  locale: string;
   searchParams: CustomersPageProps["searchParams"];
 }) {
   const t = await getTranslations("Admin.customers");
@@ -195,50 +199,114 @@ async function CustomersContent({
       : await prisma.customer.findMany(listQuery(page));
 
   /*
-   * Contadores explícitos por cliente (sin reserva arbitraria): una consulta
-   * `groupBy` acotada a la página evita N+1 y devuelve activas
-   * (`PENDING`/`CONFIRMED`) y completadas (`COMPLETED`), incluyendo ceros.
+   * Reservas activas de los clientes de la página actual: una sola consulta
+   * batched por `customerId in customerIds` evita N+1. El grupo `COMPLETED`
+   * alimenta el contador y la lista detallada alimenta la fila expandible.
    */
   const customerIds = customers.map((customer) => customer.id);
 
-  const reservationCounts =
+  const completedCounts =
     customerIds.length === 0
       ? []
       : await prisma.reservation.groupBy({
-          by: ["customerId", "status"],
-          where: { customerId: { in: customerIds } },
+          by: ["customerId"],
+          where: {
+            customerId: { in: customerIds },
+            status: "COMPLETED",
+          },
           _count: { _all: true },
         });
 
-  const countersByCustomer = new Map<
+  const completedByCustomer = new Map(
+    completedCounts.map((group) => [group.customerId, group._count._all]),
+  );
+
+  const activeReservationRows =
+    customerIds.length === 0
+      ? []
+      : await prisma.reservation.findMany({
+          where: {
+            customerId: { in: customerIds },
+            status: { in: ["PENDING", "CONFIRMED"] },
+          },
+          orderBy: [{ scheduledAt: "asc" }, { id: "asc" }],
+          select: {
+            id: true,
+            customerId: true,
+            status: true,
+            scheduledAt: true,
+            classified: {
+              select: {
+                title: true,
+                year: true,
+                make: { select: { name: true } },
+                model: { select: { name: true } },
+                modelVariant: { select: { name: true } },
+              },
+            },
+          },
+        });
+
+  const scheduledAtFormatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+  const registeredAtFormatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+  });
+
+  const activeReservationsByCustomer = new Map<
     number,
-    { active: number; completed: number }
+    CustomerActiveReservation[]
   >();
 
-  for (const group of reservationCounts) {
-    const entry = countersByCustomer.get(group.customerId) ?? {
-      active: 0,
-      completed: 0,
-    };
-
-    if (group.status === "PENDING" || group.status === "CONFIRMED") {
-      entry.active += group._count._all;
-    } else if (group.status === "COMPLETED") {
-      entry.completed += group._count._all;
+  for (const reservation of activeReservationRows) {
+    if (
+      reservation.status !== "PENDING" &&
+      reservation.status !== "CONFIRMED"
+    ) {
+      continue;
     }
 
-    countersByCustomer.set(group.customerId, entry);
+    const vehicleLabel =
+      reservation.classified.title?.trim() ||
+      [
+        reservation.classified.year,
+        reservation.classified.make.name,
+        reservation.classified.model.name,
+        reservation.classified.modelVariant?.name,
+      ]
+        .filter((part): part is string | number => part !== null && part !== "")
+        .join(" ");
+
+    const details =
+      activeReservationsByCustomer.get(reservation.customerId) ?? [];
+
+    details.push({
+      id: reservation.id,
+      status: reservation.status,
+      vehicleLabel,
+      scheduledAtLabel: scheduledAtFormatter.format(reservation.scheduledAt),
+    });
+    activeReservationsByCustomer.set(reservation.customerId, details);
   }
 
-  const rows: CustomerTableRow[] = customers.map((customer) => ({
-    id: customer.id,
-    name: `${customer.firstname} ${customer.lastname}`.trim(),
-    email: customer.email,
-    phone: customer.phone,
-    status: customer.status,
-    activeReservations: countersByCustomer.get(customer.id)?.active ?? 0,
-    completedReservations: countersByCustomer.get(customer.id)?.completed ?? 0,
-  }));
+  const rows: CustomerTableRow[] = customers.map((customer) => {
+    const activeReservationDetails =
+      activeReservationsByCustomer.get(customer.id) ?? [];
+
+    return {
+      id: customer.id,
+      name: `${customer.firstname} ${customer.lastname}`.trim(),
+      email: customer.email,
+      phone: customer.phone?.trim() || null,
+      registeredAtLabel: registeredAtFormatter.format(customer.createdAt),
+      status: customer.status,
+      activeReservations: activeReservationDetails.length,
+      completedReservations: completedByCustomer.get(customer.id) ?? 0,
+      activeReservationDetails,
+    };
+  });
 
   return (
     <div className="flex flex-col gap-4">
@@ -290,7 +358,7 @@ export default async function AdminCustomersPage({
       </div>
 
       <Suspense fallback={<CustomersSkeleton />}>
-        <CustomersContent searchParams={searchParams} />
+        <CustomersContent locale={locale} searchParams={searchParams} />
       </Suspense>
     </section>
   );

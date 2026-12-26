@@ -39,10 +39,8 @@ const statusVariant: Record<
   CustomerStatus,
   "default" | "secondary" | "outline" | "destructive"
 > = {
-  INTERESTED: "secondary",
-  CONTACTED: "outline",
-  PURCHASED: "default",
-  COLD: "destructive",
+  ACTIVE: "default",
+  INACTIVE: "outline",
 };
 
 const headCellClass =
