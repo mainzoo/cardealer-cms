@@ -25,7 +25,8 @@ export interface CustomerTableRow {
   id: number;
   name: string;
   email: string;
-  phone: string | null;
+  /** Fecha de alta ya formateada con el locale. */
+  registeredAtLabel: string;
   status: CustomerStatus;
   /** Reservas PENDING/CONFIRMED del cliente. */
   activeReservations: number;
@@ -39,10 +40,10 @@ interface CustomersTableProps {
   rows: CustomerTableRow[];
 }
 
-const COLUMN_COUNT = 5;
+const COLUMN_COUNT = 6;
 
 const headCellClass =
-  "h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground";
+  "h-9 whitespace-nowrap px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground";
 const bodyCellClass = "px-3 py-3 align-middle text-sm text-foreground";
 
 const reservationStatusVariant: Record<
@@ -69,13 +70,16 @@ export function CustomersTable({ rows }: CustomersTableProps) {
             <th scope="col" className={headCellClass}>
               {t("table.customer")}
             </th>
-            <th scope="col" className={`${headCellClass} w-36 text-center`}>
+            <th scope="col" className={`${headCellClass} w-32`}>
+              {t("table.registered")}
+            </th>
+            <th scope="col" className={`${headCellClass} w-40 text-center`}>
               {t("table.activeReservations")}
             </th>
-            <th scope="col" className={`${headCellClass} w-36 text-center`}>
+            <th scope="col" className={`${headCellClass} w-40 text-center`}>
               {t("table.completedReservations")}
             </th>
-            <th scope="col" className={`${headCellClass} min-w-[16rem]`}>
+            <th scope="col" className={`${headCellClass} min-w-[16rem] text-right`}>
               {t("table.status")}
             </th>
           </tr>
@@ -141,10 +145,10 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                         <span className="truncate text-xs text-muted-foreground">
                           {row.email}
                         </span>
-                        <span className="text-xs text-muted-foreground">
-                          {row.phone ?? t("values.noPhone")}
-                        </span>
                       </div>
+                    </td>
+                    <td className={`${bodyCellClass} whitespace-nowrap text-muted-foreground`}>
+                      {row.registeredAtLabel}
                     </td>
                     <td className={`${bodyCellClass} text-center tabular-nums text-muted-foreground`}>
                       {row.activeReservations === 0 ? (
@@ -158,12 +162,14 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                     <td className={`${bodyCellClass} text-center tabular-nums text-muted-foreground`}>
                       {row.completedReservations}
                     </td>
-                    <td className={`${bodyCellClass} min-w-[16rem]`}>
-                      <CustomerStatusControl
-                        id={row.id}
-                        name={row.name}
-                        status={row.status}
-                      />
+                    <td className={`${bodyCellClass} pr-4 text-right`}>
+                      <div className="flex justify-end">
+                        <CustomerStatusControl
+                          id={row.id}
+                          name={row.name}
+                          status={row.status}
+                        />
+                      </div>
                     </td>
                   </tr>
 

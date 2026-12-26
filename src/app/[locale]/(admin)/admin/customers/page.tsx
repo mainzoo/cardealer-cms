@@ -116,8 +116,8 @@ const customerSelect = {
   firstname: true,
   lastname: true,
   email: true,
-  phone: true,
   status: true,
+  createdAt: true,
 } satisfies Prisma.CustomerSelect;
 
 function CustomersSkeleton() {
@@ -250,6 +250,9 @@ async function CustomersContent({
     dateStyle: "medium",
     timeStyle: "short",
   });
+  const registeredAtFormatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+  });
 
   const activeReservationsByCustomer = new Map<
     number,
@@ -295,7 +298,7 @@ async function CustomersContent({
       id: customer.id,
       name: `${customer.firstname} ${customer.lastname}`.trim(),
       email: customer.email,
-      phone: customer.phone,
+      registeredAtLabel: registeredAtFormatter.format(customer.createdAt),
       status: customer.status,
       activeReservations: activeReservationDetails.length,
       completedReservations: completedByCustomer.get(customer.id) ?? 0,

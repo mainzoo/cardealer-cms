@@ -397,6 +397,7 @@
         "expand": "Show active reservations for {name}",
         "collapse": "Hide active reservations for {name}",
         "customer": "Customer",
+        "registered": "Registered",
         "activeReservations": "Active bookings",
         "completedReservations": "Completed bookings",
         "status": "Status",
@@ -410,9 +411,6 @@
         },
         "scheduled": "Scheduled: {date}",
         "empty": "No customers match this search."
-      },
-      "values": {
-        "noPhone": "No phone"
       },
       "pagination": {
         "label": "Customers pagination",
