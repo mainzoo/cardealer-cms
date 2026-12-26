@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import {
   ClassifiedStatus,
+  CustomerStatus,
   LifecycleActorType,
   Prisma,
   ReservationStatus,
@@ -27,6 +28,8 @@ export type ReservationMessageCode =
   | "NOT_FOUND"
   | "CONFLICT"
   | "CLASSIFIED_ALREADY_SOLD"
+  | "CUSTOMER_INACTIVE"
+  | "RESERVATION_TERMINAL"
   | "ERROR";
 
 export interface ReservationActionState {
@@ -76,6 +79,19 @@ function readOptionalText(value: FormDataEntryValue | null): string | undefined 
 
   return trimmed === "" ? undefined : trimmed;
 }
+
+/** Estados terminales: no se reabren ni se reprograman. */
+const TERMINAL_RESERVATION_STATUSES: readonly ReservationStatus[] = [
+  ReservationStatus.COMPLETED,
+  ReservationStatus.CANCELLED,
+  ReservationStatus.NO_SHOW,
+];
+
+/** Estados abiertos que requieren un cliente activo. */
+const OPEN_RESERVATION_STATUSES: readonly ReservationStatus[] = [
+  ReservationStatus.PENDING,
+  ReservationStatus.CONFIRMED,
+];
 
 /** Revalida las tres vistas administrativas afectadas, en ambos locales. */
 function revalidateReservationPaths(): void {
@@ -220,7 +236,11 @@ export async function updateReservationStatusAction(
     const result = await prisma.$transaction(async (tx) => {
       const current = await tx.reservation.findUnique({
         where: { id },
-        select: { status: true, classifiedId: true },
+        select: {
+          status: true,
+          classifiedId: true,
+          customer: { select: { status: true } },
+        },
       });
 
       if (!current) {
@@ -230,6 +250,20 @@ export async function updateReservationStatusAction(
       // Mismo estado ⇒ éxito sin evento de auditoría redundante.
       if (current.status === status) {
         return { success: true, message: "SUCCESS" } as const;
+      }
+
+      if (TERMINAL_RESERVATION_STATUSES.includes(current.status)) {
+        return {
+          success: false,
+          message: "RESERVATION_TERMINAL",
+        } as const;
+      }
+
+      if (
+        OPEN_RESERVATION_STATUSES.includes(status) &&
+        current.customer.status === CustomerStatus.INACTIVE
+      ) {
+        return { success: false, message: "CUSTOMER_INACTIVE" } as const;
       }
 
       const correlationId = randomUUID();
@@ -354,11 +388,26 @@ export async function rescheduleReservationAction(
     const result = await prisma.$transaction(async (tx) => {
       const current = await tx.reservation.findUnique({
         where: { id },
-        select: { status: true, scheduledAt: true },
+        select: {
+          status: true,
+          scheduledAt: true,
+          customer: { select: { status: true } },
+        },
       });
 
       if (!current) {
         return { success: false, message: "NOT_FOUND" } as const;
+      }
+
+      if (TERMINAL_RESERVATION_STATUSES.includes(current.status)) {
+        return {
+          success: false,
+          message: "RESERVATION_TERMINAL",
+        } as const;
+      }
+
+      if (current.customer.status === CustomerStatus.INACTIVE) {
+        return { success: false, message: "CUSTOMER_INACTIVE" } as const;
       }
 
       // Mismo instante ⇒ éxito sin evento redundante.

@@ -381,12 +381,15 @@
         "label": "Estado del cliente",
         "updating": "Actualizando estado...",
         "updated": "Estado del cliente actualizado.",
+        "confirmDeactivate": "{count, plural, =0 {No se muestran reservas abiertas para este cliente. El servidor verificará y cancelará las que existan antes de desactivarlo. ¿Continuar?} one {Este cliente tiene # reserva abierta visible. Al desactivarlo se cancelará; el servidor confirmará el total exacto. ¿Continuar?} other {Este cliente tiene # reservas abiertas visibles. Al desactivarlo se cancelarán; el servidor confirmará el total exacto. ¿Continuar?}}",
+        "deactivated": "{count, plural, =0 {Cliente desactivado. No se cancelaron reservas abiertas.} one {Cliente desactivado. 1 reserva cancelada.} other {Cliente desactivado. # reservas canceladas.}}",
         "errors": {
           "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
           "FORBIDDEN": "Tu cuenta no tiene permiso para cambiar el estado de los clientes.",
           "INVALID_INPUT": "El estado seleccionado no es válido.",
           "NOT_FOUND": "Este cliente ya no existe.",
           "CONFLICT": "Otro cambio actualizó este cliente antes. La lista se ha refrescado; revisa el estado actual e inténtalo de nuevo.",
+          "SOLD_RESERVATION_CONFLICT": "Este cliente tiene una reserva abierta vinculada a un vehículo vendido. Resuelve esa reserva antes de desactivarlo.",
           "ERROR": "No pudimos actualizar el estado del cliente. Inténtalo de nuevo."
         }
       },
@@ -484,7 +487,9 @@
         "cancel": "Cancelar",
         "noShow": "No se presentó",
         "reschedule": "Reprogramar",
-        "saving": "Guardando..."
+        "saving": "Guardando...",
+        "inactiveCustomer": "Cliente inactivo: solo hay disponibles acciones de cierre.",
+        "terminalLocked": "Esta reserva es final; no puede reabrirse ni reprogramarse."
       },
       "statusDialog": {
         "title": "Actualizar estado de la reserva",
@@ -514,6 +519,8 @@
         "NOT_FOUND": "Esta reserva ya no existe.",
         "CONFLICT": "Otro cambio actualizó esta reserva antes. La lista se ha refrescado; revísala e inténtalo de nuevo.",
         "CLASSIFIED_ALREADY_SOLD": "Este vehículo ya fue vendido por otra operación. Revisa el inventario e inténtalo de nuevo.",
+        "CUSTOMER_INACTIVE": "El cliente está inactivo. Reactívalo antes de abrir una reserva.",
+        "RESERVATION_TERMINAL": "Las reservas completadas, canceladas o no presentadas son finales y no pueden reabrirse.",
         "ERROR": "No pudimos actualizar la reserva. Inténtalo de nuevo."
       },
       "breadcrumb": {
@@ -531,7 +538,10 @@
         "scheduledChange": "Entrega: {oldValue} → {newValue}",
         "reason": "Motivo",
         "actor": "Actor",
-        "correlation": "Correlación"
+        "correlation": "Correlación",
+        "reasons": {
+          "CUSTOMER_DEACTIVATED": "Cliente desactivado"
+        }
       },
       "audit": {
         "actorTypes": {
@@ -809,6 +819,7 @@
       "TERMS_REQUIRED": "Debes aceptar los términos para continuar.",
       "INVALID_INPUT": "Revisa tus datos e inténtalo de nuevo.",
       "DUPLICATE_EMAIL": "Este correo ya está registrado. Inténtalo de nuevo en un momento.",
+      "CUSTOMER_INACTIVE": "Este cliente está inactivo. Contacta con el concesionario para reactivar la cuenta antes de reservar.",
       "RATE_LIMITED": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
       "UNAVAILABLE": "Este vehículo ya no está disponible para reservas.",
       "ERROR": "Ocurrió un error. Inténtalo de nuevo más tarde."

@@ -130,6 +130,7 @@ const reservationSelect = {
       lastname: true,
       email: true,
       phone: true,
+      status: true,
     },
   },
   classified: {
@@ -268,6 +269,7 @@ async function ReservationsContent({
         `${reservation.customer.firstname} ${reservation.customer.lastname}`.trim(),
       customerEmail: reservation.customer.email,
       customerPhone: reservation.customer.phone,
+      customerStatus: reservation.customer.status,
       vehicle,
       vehicleSlug: classified.slug,
       location: reservation.location?.name ?? null,

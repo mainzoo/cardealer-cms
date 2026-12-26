@@ -381,12 +381,15 @@
         "label": "Customer status",
         "updating": "Updating status...",
         "updated": "Customer status updated.",
+        "confirmDeactivate": "{count, plural, =0 {No open bookings are shown for this customer. The server will verify and cancel any open bookings before deactivating. Continue?} one {This customer has # open booking visible. Deactivating will cancel it; the server will confirm the exact total. Continue?} other {This customer has # open bookings visible. Deactivating will cancel them; the server will confirm the exact total. Continue?}}",
+        "deactivated": "{count, plural, =0 {Customer deactivated. No open bookings were cancelled.} one {Customer deactivated. 1 booking cancelled.} other {Customer deactivated. # bookings cancelled.}}",
         "errors": {
           "UNAUTHORIZED": "Your session is not authorized for this action.",
           "FORBIDDEN": "Your account does not have permission to change customer statuses.",
           "INVALID_INPUT": "The selected status is not valid.",
           "NOT_FOUND": "This customer no longer exists.",
           "CONFLICT": "Another change updated this customer first. The list has been refreshed; review the current status and try again.",
+          "SOLD_RESERVATION_CONFLICT": "This customer has an open booking linked to a sold vehicle. Resolve that reservation before deactivating.",
           "ERROR": "We could not update the customer status. Please try again."
         }
       },
@@ -484,7 +487,9 @@
         "cancel": "Cancel",
         "noShow": "No show",
         "reschedule": "Reschedule",
-        "saving": "Saving..."
+        "saving": "Saving...",
+        "inactiveCustomer": "Customer inactive: only closing actions are available.",
+        "terminalLocked": "This booking is final; it cannot be reopened or rescheduled."
       },
       "statusDialog": {
         "title": "Update reservation status",
@@ -514,6 +519,8 @@
         "NOT_FOUND": "This reservation no longer exists.",
         "CONFLICT": "Another change updated this reservation first. The list has been refreshed; review it and try again.",
         "CLASSIFIED_ALREADY_SOLD": "This vehicle was already sold by another operation. Review the inventory and try again.",
+        "CUSTOMER_INACTIVE": "The customer is inactive. Reactivate the customer before opening a booking.",
+        "RESERVATION_TERMINAL": "Completed, cancelled or no-show bookings are final and cannot be reopened.",
         "ERROR": "We could not update the reservation. Please try again."
       },
       "breadcrumb": {
@@ -531,7 +538,10 @@
         "scheduledChange": "Handover: {oldValue} → {newValue}",
         "reason": "Reason",
         "actor": "Actor",
-        "correlation": "Correlation"
+        "correlation": "Correlation",
+        "reasons": {
+          "CUSTOMER_DEACTIVATED": "Customer deactivated"
+        }
       },
       "audit": {
         "actorTypes": {
@@ -809,6 +819,7 @@
       "TERMS_REQUIRED": "You must accept the terms to continue.",
       "INVALID_INPUT": "Please check your information and try again.",
       "DUPLICATE_EMAIL": "This email is already registered. Please try again in a moment.",
+      "CUSTOMER_INACTIVE": "This customer is inactive. Contact the dealership to reactivate your account before booking.",
       "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
       "UNAVAILABLE": "This vehicle is no longer available for reservations.",
       "ERROR": "Something went wrong. Please try again later."

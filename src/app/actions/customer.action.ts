@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import {
+  CustomerStatus,
   LifecycleActorType,
   Prisma,
   ReservationStatus,
@@ -194,8 +195,12 @@ export async function createReservationAction(
                 },
               ],
             },
-            select: { id: true },
+            select: { id: true, status: true },
           });
+
+          if (existingCustomer?.status === CustomerStatus.INACTIVE) {
+            return { success: false, message: "CUSTOMER_INACTIVE" } as const;
+          }
 
           let customerId: number;
 

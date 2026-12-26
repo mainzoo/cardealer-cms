@@ -173,6 +173,7 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                           id={row.id}
                           name={row.name}
                           status={row.status}
+                          activeReservations={row.activeReservations}
                         />
                       </div>
                     </td>

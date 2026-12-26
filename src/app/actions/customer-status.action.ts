@@ -1,13 +1,20 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { Prisma } from "@prisma/client";
+import { CustomerStatus, Prisma } from "@prisma/client";
 import { updateCustomerStatusSchema } from "@/app/schemas/customer.schema";
 import { routes } from "@/config/routes";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getAuthorization } from "@/lib/auth/authorization";
+import {
+  deactivateCustomer,
+  ReservationCasConflictError,
+} from "@/lib/customers/deactivate-customer";
 import { prisma } from "@/lib/prisma";
+
+const MAX_TRANSACTION_ATTEMPTS = 3;
 
 export type CustomerStatusMessageCode =
   | "SUCCESS"
@@ -16,15 +23,25 @@ export type CustomerStatusMessageCode =
   | "INVALID_INPUT"
   | "NOT_FOUND"
   | "CONFLICT"
+  | "SOLD_RESERVATION_CONFLICT"
   | "ERROR";
 
 export interface CustomerStatusActionState {
   success: boolean;
   message: CustomerStatusMessageCode;
+  /** Reservas realmente canceladas al desactivar (solo en éxito). */
+  cancelledReservations?: number;
 }
 
 function fail(message: CustomerStatusMessageCode): CustomerStatusActionState {
   return { success: false, message };
+}
+
+function isRetryableTransactionError(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2034"
+  );
 }
 
 /**
@@ -61,6 +78,7 @@ function readNumber(value: FormDataEntryValue | null): number {
 function revalidateCustomerPaths(): void {
   for (const locale of routing.locales) {
     revalidatePath(getPathname({ href: routes.admin.customers, locale }));
+    revalidatePath(getPathname({ href: routes.admin.reservations, locale }));
     revalidatePath(getPathname({ href: routes.admin.dashboard, locale }));
   }
 }
@@ -68,15 +86,14 @@ function revalidateCustomerPaths(): void {
 /**
  * Actualiza el estado de agenda de un cliente desde el listado administrativo.
  *
- * Invariantes de dominio:
- * - `ACTIVE`/`INACTIVE` describen solo si el cliente sigue en la agenda; no
- *   representan el resultado de una venta ni el estado de sus reservas.
- * - El cierre de venta vive en `ReservationStatus.COMPLETED`,
- *   `ClassifiedStatus.SOLD` y `reservation_lifecycle`; no se escribe aquí.
+ * Al pasar a `INACTIVE`, la misma transacción cancela sus reservas abiertas
+ * (`PENDING`/`CONFIRMED`) y escribe un evento ADMIN por reserva en
+ * `reservation_lifecycle`, compartiendo `correlationId`. Si alguna reserva
+ * abierta apunta a un vehículo `SOLD`, no se escribe nada.
  *
- * El cambio se aplica con compare-and-set dentro de una transacción. No se
- * escribe auditoría de cliente: `customer_lifecycle` fue podado y el rastro de
- * ventas vive en `reservation_lifecycle`.
+ * Si el cliente ya está `INACTIVE`, se reconcilian igualmente sus reservas
+ * abiertas. Los estados terminales (`COMPLETED`, `CANCELLED`, `NO_SHOW`) no se
+ * tocan y no se reabren al reactivar al cliente.
  */
 export async function updateCustomerStatusAction(
   formData: FormData,
@@ -103,52 +120,102 @@ export async function updateCustomerStatusAction(
     return fail("INVALID_INPUT");
   }
 
-  try {
-    const result = await prisma.$transaction(async (tx) => {
-      const current = await tx.customer.findUnique({
-        where: { id: parsed.data.id },
-        select: { status: true },
-      });
+  const actorId = authorization.actor.userId;
+  const correlationId = randomUUID();
+  const changedAt = new Date();
 
-      if (!current) {
-        return { success: false, message: "NOT_FOUND" } as const;
-      }
-
-      // Idempotencia: mismo estado ⇒ éxito sin escritura redundante.
-      if (current.status === parsed.data.status) {
-        return { success: true, message: "SUCCESS" } as const;
-      }
-
-      /*
-       * Compare-and-set: solo se escribe si el estado sigue siendo el leído.
-       * Si otra petición cambió el estado entre la lectura y la escritura,
-       * `count` será 0 y se devuelve CONFLICT en lugar de sobrescribir a ciegas
-       * (evita un feedback optimista que contradiga lo persistido).
-       */
-      const updated = await tx.customer.updateMany({
-        where: { id: parsed.data.id, status: current.status },
-        data: { status: parsed.data.status },
-      });
-
-      if (updated.count !== 1) {
-        const stillExists = await tx.customer.findUnique({
+  const runTransaction = async (): Promise<CustomerStatusActionState> =>
+    prisma.$transaction(
+      async (tx) => {
+        const current = await tx.customer.findUnique({
           where: { id: parsed.data.id },
-          select: { id: true },
+          select: { status: true },
         });
 
-        return stillExists
-          ? ({ success: false, message: "CONFLICT" } as const)
-          : ({ success: false, message: "NOT_FOUND" } as const);
-      }
+        if (!current) {
+          return fail("NOT_FOUND");
+        }
 
-      return { success: true, message: "SUCCESS" } as const;
-    });
+        if (parsed.data.status === CustomerStatus.INACTIVE) {
+          const result = await deactivateCustomer(tx, {
+            customerId: parsed.data.id,
+            actorId,
+            correlationId,
+            changedAt,
+          });
+
+          switch (result.status) {
+            case "NOT_FOUND":
+              return fail("NOT_FOUND");
+            case "CONFLICT":
+              return fail("CONFLICT");
+            case "SOLD_RESERVATION_CONFLICT":
+              return fail("SOLD_RESERVATION_CONFLICT");
+            case "SUCCESS":
+              return {
+                success: true,
+                message: "SUCCESS",
+                cancelledReservations: result.cancelledReservations,
+              };
+          }
+        }
+
+        // Rama ACTIVE: idempotente o CAS desde INACTIVE. No toca reservas.
+        if (current.status === CustomerStatus.ACTIVE) {
+          return { success: true, message: "SUCCESS" } as const;
+        }
+
+        const updated = await tx.customer.updateMany({
+          where: { id: parsed.data.id, status: current.status },
+          data: { status: CustomerStatus.ACTIVE },
+        });
+
+        if (updated.count !== 1) {
+          const stillExists = await tx.customer.findUnique({
+            where: { id: parsed.data.id },
+            select: { id: true },
+          });
+
+          return stillExists ? fail("CONFLICT") : fail("NOT_FOUND");
+        }
+
+        return { success: true, message: "SUCCESS" } as const;
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+
+  try {
+    let result: CustomerStatusActionState | null = null;
+
+    for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
+      try {
+        result = await runTransaction();
+        break;
+      } catch (error) {
+        if (error instanceof ReservationCasConflictError) {
+          return fail("CONFLICT");
+        }
+
+        if (
+          isRetryableTransactionError(error) &&
+          attempt < MAX_TRANSACTION_ATTEMPTS
+        ) {
+          continue;
+        }
+
+        throw error;
+      }
+    }
+
+    if (result === null) {
+      return fail("CONFLICT");
+    }
 
     if (result.success) {
       revalidateCustomerPaths();
     }
 
-    return { success: result.success, message: result.message };
+    return result;
   } catch (error) {
     const knownError = knownMutationError(error);
 

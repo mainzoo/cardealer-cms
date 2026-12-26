@@ -24,12 +24,15 @@ interface CustomerStatusControlProps {
   id: number;
   name: string;
   status: CustomerStatus;
+  /** Reservas abiertas visibles (el servidor confirma el total real). */
+  activeReservations: number;
 }
 
 export function CustomerStatusControl({
   id,
   name,
   status,
+  activeReservations,
 }: CustomerStatusControlProps) {
   const t = useTranslations("Admin.customers");
   const router = useRouter();
@@ -40,6 +43,9 @@ export function CustomerStatusControl({
   const [pendingStatus, setPendingStatus] = useState<CustomerStatus | null>(
     null,
   );
+  const [cancelledReservations, setCancelledReservations] = useState<
+    number | null
+  >(null);
   const [isPending, startTransition] = useTransition();
 
   // Mantiene el control sincronizado cuando el servidor refresca la fila.
@@ -56,7 +62,11 @@ export function CustomerStatusControl({
   const feedbackMessage = (code: CustomerStatusMessageCode): string => {
     switch (code) {
       case "SUCCESS":
-        return t("statusControl.updated");
+        return cancelledReservations === null
+          ? t("statusControl.updated")
+          : t("statusControl.deactivated", {
+              count: cancelledReservations,
+            });
       case "UNAUTHORIZED":
         return t("statusControl.errors.UNAUTHORIZED");
       case "FORBIDDEN":
@@ -67,19 +77,36 @@ export function CustomerStatusControl({
         return t("statusControl.errors.NOT_FOUND");
       case "CONFLICT":
         return t("statusControl.errors.CONFLICT");
+      case "SOLD_RESERVATION_CONFLICT":
+        return t("statusControl.errors.SOLD_RESERVATION_CONFLICT");
       case "ERROR":
         return t("statusControl.errors.ERROR");
     }
   };
 
   const handleChange = (next: CustomerStatus) => {
-    if (next === selected || isPending) return;
+    const isReconcile =
+      next === "INACTIVE" && next === selected && activeReservations > 0;
+
+    if ((next === selected && !isReconcile) || isPending) return;
+
+    if (
+      next === "INACTIVE" &&
+      !window.confirm(
+        t("statusControl.confirmDeactivate", {
+          count: activeReservations,
+        }),
+      )
+    ) {
+      return;
+    }
 
     const previous = selected;
 
     setSelected(next);
     setPendingStatus(next);
     setFeedback(null);
+    setCancelledReservations(null);
 
     const formData = new FormData();
     formData.append("id", String(id));
@@ -97,6 +124,10 @@ export function CustomerStatusControl({
         setSelected(previous);
         setFeedback(result.message);
         return;
+      }
+
+      if (next === "INACTIVE") {
+        setCancelledReservations(result.cancelledReservations ?? 0);
       }
 
       setFeedback("SUCCESS");

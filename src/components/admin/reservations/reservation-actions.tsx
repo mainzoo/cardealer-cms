@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { ReservationStatus } from "@prisma/client";
+import type { CustomerStatus, ReservationStatus } from "@prisma/client";
 import {
   Ban,
   BadgeCheck,
@@ -44,6 +44,12 @@ const REASON_STATUSES: readonly ReservationStatus[] = [
   "NO_SHOW",
 ];
 
+const TERMINAL_STATUSES: readonly ReservationStatus[] = [
+  "COMPLETED",
+  "CANCELLED",
+  "NO_SHOW",
+];
+
 const LOCAL_DATE_TIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 type StatusTarget = "CONFIRMED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
@@ -51,6 +57,7 @@ type StatusTarget = "CONFIRMED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
 interface ReservationActionsProps {
   id: number;
   status: ReservationStatus;
+  customerStatus: CustomerStatus;
   customerName: string;
   scheduledLabel: string;
   /** `scheduledAt` en ISO 8601 (UTC) para precargar la reprogramación. */
@@ -60,6 +67,7 @@ interface ReservationActionsProps {
 export function ReservationActions({
   id,
   status,
+  customerStatus,
   customerName,
   scheduledLabel,
   scheduledAtIso,
@@ -91,6 +99,10 @@ export function ReservationActions({
         return t("feedback.CONFLICT");
       case "CLASSIFIED_ALREADY_SOLD":
         return t("feedback.CLASSIFIED_ALREADY_SOLD");
+      case "CUSTOMER_INACTIVE":
+        return t("feedback.CUSTOMER_INACTIVE");
+      case "RESERVATION_TERMINAL":
+        return t("feedback.RESERVATION_TERMINAL");
       case "ERROR":
         return t("feedback.ERROR");
     }
@@ -169,18 +181,24 @@ export function ReservationActions({
     label: string;
     icon: typeof CircleCheck;
     destructive?: boolean;
+    disabled?: boolean;
   }
+
+  const isTerminal = TERMINAL_STATUSES.includes(status);
+  const isCustomerInactive = customerStatus === "INACTIVE";
 
   const confirmActions: StatusActionItem[] = [
     {
       target: "CONFIRMED",
       label: t("actions.confirm"),
       icon: CircleCheck,
+      disabled: isTerminal || isCustomerInactive,
     },
     {
       target: "COMPLETED",
       label: t("actions.complete"),
       icon: BadgeCheck,
+      disabled: isTerminal,
     },
   ];
 
@@ -188,6 +206,7 @@ export function ReservationActions({
     target: "NO_SHOW",
     label: t("actions.noShow"),
     icon: Ban,
+    disabled: isTerminal,
   };
 
   const cancelAction: StatusActionItem = {
@@ -195,6 +214,7 @@ export function ReservationActions({
     label: t("actions.cancel"),
     icon: XCircle,
     destructive: true,
+    disabled: isTerminal,
   };
 
   const renderStatusItem = (action: StatusActionItem) => {
@@ -204,7 +224,7 @@ export function ReservationActions({
     return (
       <DropdownMenuItem
         key={action.target}
-        disabled={isPending || isCurrent}
+        disabled={isPending || isCurrent || action.disabled === true}
         onClick={() => openStatusDialog(action.target)}
         className={
           action.destructive === true
@@ -251,7 +271,7 @@ export function ReservationActions({
             {confirmActions.map(renderStatusItem)}
 
             <DropdownMenuItem
-              disabled={isPending}
+              disabled={isPending || isTerminal || isCustomerInactive}
               onClick={openRescheduleDialog}
             >
               <CalendarClock className="size-4" aria-hidden="true" />
@@ -264,6 +284,16 @@ export function ReservationActions({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      {isTerminal ? (
+        <p className="text-[11px] text-muted-foreground">
+          {t("actions.terminalLocked")}
+        </p>
+      ) : isCustomerInactive ? (
+        <p className="text-[11px] text-muted-foreground">
+          {t("actions.inactiveCustomer")}
+        </p>
+      ) : null}
 
       {isPending ? (
         <p

@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import type { ReservationStatus } from "@prisma/client";
+import type { CustomerStatus, ReservationStatus } from "@prisma/client";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ReservationActions } from "@/components/admin/reservations/reservation-actions";
@@ -18,6 +18,7 @@ export interface ReservationTableRow {
   customerName: string;
   customerEmail: string;
   customerPhone: string | null;
+  customerStatus: CustomerStatus;
   vehicle: string;
   vehicleSlug: string;
   location: string | null;
@@ -198,6 +199,7 @@ export function ReservationsTable({ rows }: ReservationsTableProps) {
                       <ReservationActions
                         id={row.id}
                         status={row.status}
+                        customerStatus={row.customerStatus}
                         customerName={row.customerName}
                         scheduledLabel={row.scheduledLabel}
                         scheduledAtIso={row.scheduledAtIso}

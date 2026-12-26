@@ -104,7 +104,10 @@ export function ReservationLifecycleTimeline({
 
                 {event.reason !== null && (
                   <p className="mt-1 text-xs text-foreground/80">
-                    {t("history.reason")}: {event.reason}
+                    {t("history.reason")}:{" "}
+                    {event.reason === "CUSTOMER_DEACTIVATED"
+                      ? t("history.reasons.CUSTOMER_DEACTIVATED")
+                      : event.reason}
                   </p>
                 )}
               </li>
