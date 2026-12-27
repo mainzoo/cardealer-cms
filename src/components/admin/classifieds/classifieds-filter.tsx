@@ -10,20 +10,41 @@ import {
 } from "nuqs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  DEFAULT_CLASSIFIED_SORT,
+  isClassifiedSort,
+  UNASSIGNED_LOCATION_FILTER,
+  type ClassifiedSort,
+} from "./classifieds-query";
 
 const STATUS_VALUES = ["LIVE", "DRAFT", "SOLD"] as const;
 type FilterStatus = (typeof STATUS_VALUES)[number];
+
+const ALL_FILTER = "ALL";
 
 function isFilterStatus(value: string): value is FilterStatus {
   return (STATUS_VALUES as readonly string[]).includes(value);
 }
 
-export function ClassifiedsFilter() {
+interface ClassifiedsFilterProps {
+  locations: { id: number; name: string }[];
+}
+
+export function ClassifiedsFilter({ locations }: ClassifiedsFilterProps) {
   const t = useTranslations("Admin.classifieds");
   const [filters, setFilters] = useQueryStates(
     {
       q: parseAsString,
       status: parseAsString,
+      locationId: parseAsString,
+      sort: parseAsString,
       page: parseAsInteger,
     },
     { shallow: false },
@@ -60,6 +81,18 @@ export function ClassifiedsFilter() {
       ? filters.status
       : "ALL";
 
+  const locationParam = filters.locationId;
+  const activeLocation =
+    locationParam === UNASSIGNED_LOCATION_FILTER ||
+    (locationParam !== null && /^\d+$/.test(locationParam))
+      ? locationParam
+      : ALL_FILTER;
+
+  const activeSort: ClassifiedSort =
+    filters.sort !== null && isClassifiedSort(filters.sort)
+      ? filters.sort
+      : DEFAULT_CLASSIFIED_SORT;
+
   const options: { value: FilterStatus | "ALL"; label: string }[] = [
     { value: "ALL", label: t("filters.all") },
     { value: "LIVE", label: t("filters.live") },
@@ -69,6 +102,22 @@ export function ClassifiedsFilter() {
 
   const handleStatusChange = (value: FilterStatus | "ALL") => {
     void setFilters({ status: value === "ALL" ? null : value, page: 1 });
+  };
+
+  const handleLocationChange = (value: string | null) => {
+    void setFilters({
+      locationId: value === null || value === ALL_FILTER ? null : value,
+      page: 1,
+    });
+  };
+
+  const handleSortChange = (value: string | null) => {
+    if (value === null || !isClassifiedSort(value)) return;
+
+    void setFilters({
+      sort: value === DEFAULT_CLASSIFIED_SORT ? null : value,
+      page: 1,
+    });
   };
 
   const clearSearch = () => {
@@ -103,28 +152,94 @@ export function ClassifiedsFilter() {
         )}
       </div>
 
-      <div
-        role="group"
-        aria-label={t("filters.label")}
-        className="flex flex-wrap items-center gap-1.5"
-      >
-        {options.map((option) => {
-          const isActive = activeStatus === option.value;
+      <div className="flex w-full flex-wrap items-center justify-end gap-2 lg:w-auto lg:flex-1">
+        <Select
+          value={activeLocation}
+          onValueChange={handleLocationChange}
+          items={[
+            { value: ALL_FILTER, label: t("filters.location.all") },
+            {
+              value: UNASSIGNED_LOCATION_FILTER,
+              label: t("filters.location.unassigned"),
+            },
+            ...locations.map((location) => ({
+              value: String(location.id),
+              label: location.name,
+            })),
+          ]}
+        >
+          <SelectTrigger
+            aria-label={t("filters.location.label")}
+            className="w-[12rem] border-border"
+          >
+            <SelectValue placeholder={t("filters.location.all")} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL_FILTER}>
+              {t("filters.location.all")}
+            </SelectItem>
+            <SelectItem value={UNASSIGNED_LOCATION_FILTER}>
+              {t("filters.location.unassigned")}
+            </SelectItem>
+            {locations.map((location) => (
+              <SelectItem key={location.id} value={String(location.id)}>
+                {location.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-          return (
-            <Button
-              key={option.value}
-              type="button"
-              size="sm"
-              variant={isActive ? "default" : "outline"}
-              aria-pressed={isActive}
-              className="border-border"
-              onClick={() => handleStatusChange(option.value)}
-            >
-              {option.label}
-            </Button>
-          );
-        })}
+        <Select
+          value={activeSort}
+          onValueChange={handleSortChange}
+          items={[
+            { value: "created_desc", label: t("filters.sort.created_desc") },
+            { value: "created_asc", label: t("filters.sort.created_asc") },
+            { value: "location_asc", label: t("filters.sort.location_asc") },
+          ]}
+        >
+          <SelectTrigger
+            aria-label={t("filters.sort.label")}
+            className="w-[13rem] border-border"
+          >
+            <SelectValue placeholder={t("filters.sort.label")} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="created_desc">
+              {t("filters.sort.created_desc")}
+            </SelectItem>
+            <SelectItem value="created_asc">
+              {t("filters.sort.created_asc")}
+            </SelectItem>
+            <SelectItem value="location_asc">
+              {t("filters.sort.location_asc")}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+
+        <div
+          role="group"
+          aria-label={t("filters.label")}
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          {options.map((option) => {
+            const isActive = activeStatus === option.value;
+
+            return (
+              <Button
+                key={option.value}
+                type="button"
+                size="sm"
+                variant={isActive ? "default" : "outline"}
+                aria-pressed={isActive}
+                className="border-border"
+                onClick={() => handleStatusChange(option.value)}
+              >
+                {option.label}
+              </Button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

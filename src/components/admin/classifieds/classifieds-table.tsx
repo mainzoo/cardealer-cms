@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { ClassifiedStatus } from "@prisma/client";
+import type { ClassifiedStatus, OdoUnit } from "@prisma/client";
 import { LoaderCircle, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { deleteClassifiedsBatchAction } from "@/app/actions/classified.action";
@@ -29,6 +29,10 @@ export interface ClassifiedTableRow {
   imageAlt: string;
   status: ClassifiedStatus;
   priceLabel: string;
+  vin: string | null;
+  odoReading: number;
+  odoUnit: OdoUnit;
+  locationName: string | null;
   /** Reservas PENDING/CONFIRMED del vehículo. */
   activeReservations: number;
   /** Reservas COMPLETED que respaldan una venta cerrada. */
@@ -37,6 +41,7 @@ export interface ClassifiedTableRow {
 
 interface ClassifiedsTableProps {
   rows: ClassifiedTableRow[];
+  locale: string;
 }
 
 const DELETABLE_STATUSES: readonly ClassifiedStatus[] = ["DRAFT", "LIVE"];
@@ -54,9 +59,10 @@ function isExternalSrc(src: string | null): boolean {
   return typeof src === "string" && /^https?:\/\//i.test(src);
 }
 
-export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
+export function ClassifiedsTable({ rows, locale }: ClassifiedsTableProps) {
   const t = useTranslations("Admin.classifieds");
   const router = useRouter();
+  const odometerFormatter = new Intl.NumberFormat(locale);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [feedback, setFeedback] = useState<
     "" | "HAS_RESERVATIONS" | "ERROR"
@@ -190,6 +196,24 @@ export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
                 scope="col"
                 className="h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground"
               >
+                {t("table.vin")}
+              </th>
+              <th
+                scope="col"
+                className="h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground"
+              >
+                {t("table.odometer")}
+              </th>
+              <th
+                scope="col"
+                className="h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground"
+              >
+                {t("table.location")}
+              </th>
+              <th
+                scope="col"
+                className="h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground"
+              >
                 {t("table.status")}
               </th>
               <th
@@ -210,7 +234,7 @@ export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
             {rows.length === 0 ? (
               <tr>
                 <td
-                  colSpan={5}
+                  colSpan={8}
                   className="px-3 py-10 text-center text-sm text-muted-foreground"
                 >
                   {t("table.empty")}
@@ -264,6 +288,24 @@ export function ClassifiedsTable({ rows }: ClassifiedsTableProps) {
                           </span>
                         </div>
                       </div>
+                    </td>
+                    <td className="px-3 py-3 align-middle">
+                      <span className="font-mono text-xs text-muted-foreground">
+                        {row.vin ?? t("table.noVin")}
+                      </span>
+                    </td>
+                    <td className="px-3 py-3 align-middle whitespace-nowrap tabular-nums text-foreground">
+                      {odometerFormatter.format(row.odoReading)}{" "}
+                      <span className="text-xs text-muted-foreground">
+                        {t(`table.odoUnits.${row.odoUnit}`)}
+                      </span>
+                    </td>
+                    <td className="px-3 py-3 align-middle">
+                      {row.locationName ?? (
+                        <span className="text-xs text-muted-foreground">
+                          {t("table.noLocation")}
+                        </span>
+                      )}
                     </td>
                     <td className="px-3 py-3 align-middle">
                       <Badge variant={statusVariant[row.status]}>

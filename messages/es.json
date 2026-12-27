@@ -186,15 +186,35 @@
         "all": "Todos",
         "live": "Publicado",
         "draft": "Borrador",
-        "sold": "Vendido"
+        "sold": "Vendido",
+        "location": {
+          "label": "Filtrar por sucursal",
+          "all": "Todas las sucursales",
+          "unassigned": "Sin sucursal asignada"
+        },
+        "sort": {
+          "label": "Ordenar anuncios",
+          "created_desc": "Más recientes primero",
+          "created_asc": "Más antiguos primero",
+          "location_asc": "Sucursal A–Z"
+        }
       },
       "table": {
         "caption": "Lista de anuncios",
         "vehicle": "Vehículo",
+        "vin": "VIN",
+        "odometer": "Odómetro",
+        "location": "Sucursal",
         "status": "Estado",
         "price": "Precio",
         "actions": "Acciones",
         "empty": "Ningún anuncio coincide con este filtro.",
+        "noVin": "Sin VIN",
+        "noLocation": "Sin sucursal",
+        "odoUnits": {
+          "MILES": "millas",
+          "KILOMETERS": "kilómetros"
+        },
         "actionError": "No se pudo completar la acción. Inténtalo de nuevo.",
         "forbiddenError": "Tu cuenta no tiene permiso para realizar esta acción.",
         "selectAll": "Seleccionar todos los anuncios elegibles",
