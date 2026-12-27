@@ -14,6 +14,7 @@ import {
   type SignInActionState,
 } from "@/app/actions/sign-in.action";
 import { routes } from "@/config/routes";
+import { OTP_DEMO_STORAGE_KEY } from "@/lib/otp-demo-storage";
 
 const initialState: SignInActionState = {
   success: false,
@@ -46,10 +47,23 @@ export function SignInForm() {
   });
 
   useEffect(() => {
-    if (state.success) {
-      router.push(routes.challenge);
+    if (!state.success) return;
+
+    // El código de demo nunca viaja en la URL: se traspasa por sessionStorage.
+    // TODO(remove-before-main): otp-demo-mode
+    if (state.demoOtpCode !== undefined) {
+      try {
+        window.sessionStorage.setItem(
+          OTP_DEMO_STORAGE_KEY,
+          state.demoOtpCode,
+        );
+      } catch {
+        // Almacenamiento no disponible: el reto permite reenviar el código.
+      }
     }
-  }, [state.success, router]);
+
+    router.push(routes.challenge);
+  }, [state.success, state.demoOtpCode, router]);
 
   const validationMessage = (code: string | undefined) => {
     switch (code) {

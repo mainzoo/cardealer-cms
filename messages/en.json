@@ -55,6 +55,15 @@
       "resend": "Resend code",
       "resending": "Sending a new code...",
       "resent": "We sent a new code to your email.",
+      "demo": {
+        "title": "Demo mode (testing only)",
+        "description": "This code was generated locally for testing and was not sent by email.",
+        "noCode": "Demo mode is active, but no demo code is available in this session. Use “Resend code” to generate a new one.",
+        "emailSkipped": "Email delivery is skipped while demo mode is enabled; no message was sent to {email}.",
+        "codeLabel": "Demo code",
+        "autofill": "Fill code",
+        "resent": "A new demo code was generated for testing."
+      },
       "errors": {
         "CODE_REQUIRED": "Enter the 6-digit code.",
         "INVALID_CODE": "That code is not valid. Check it and try again.",

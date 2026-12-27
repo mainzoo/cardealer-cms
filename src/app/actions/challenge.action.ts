@@ -11,6 +11,7 @@ import {
   type ChallengeStatus,
   type IssueChallengeStatus,
 } from "@/lib/otp";
+import { isOtpDemoModeEnabled } from "@/lib/otp-demo";
 import { routing, type Locale } from "@/i18n/routing";
 
 export type ChallengeMessageCode =
@@ -25,6 +26,11 @@ export interface ChallengeActionState {
   message: ChallengeMessageCode | "";
   /** Segundos de espera cuando se alcanza un límite. */
   retryAfterSeconds?: number;
+  /**
+   * Código OTP en claro solo en modo demo local al reenviar.
+   * // TODO(remove-before-main): otp-demo-mode
+   */
+  demoOtpCode?: string;
 }
 
 const validationMessageCodes = [
@@ -79,7 +85,13 @@ export async function resendChallengeAction(
       };
     }
 
-    return { success: true, message: "RESENT" };
+    return {
+      success: true,
+      message: "RESENT",
+      ...(isOtpDemoModeEnabled() && result.demoCode !== undefined
+        ? { demoOtpCode: result.demoCode }
+        : {}),
+    };
   } catch (error) {
     console.error("[auth] resendChallengeAction failed", error);
     return { success: false, message: "ERROR" };

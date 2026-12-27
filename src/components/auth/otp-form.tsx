@@ -1,6 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useTransition } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale, useTranslations } from "next-intl";
@@ -21,6 +27,7 @@ import {
 } from "@/app/actions/challenge.action";
 import { routes } from "@/config/routes";
 import { getPathname } from "@/i18n/navigation";
+import { OTP_DEMO_STORAGE_KEY } from "@/lib/otp-demo-storage";
 
 const initialVerifyState: ChallengeActionState = {
   success: false,
@@ -34,14 +41,23 @@ const initialResendState: ChallengeActionState = {
 
 interface OtpFormProps {
   email?: string | undefined;
+  /** Solo true en desarrollo/demo local; nunca en producción. */
+  otpDemoEnabled: boolean;
 }
 
-export function OtpForm({ email }: OtpFormProps) {
+export function OtpForm({ email, otpDemoEnabled }: OtpFormProps) {
   const t = useTranslations("Auth.challenge");
   const locale = useLocale();
   const otpRef = useRef<OneTimePasswordInputHandle | null>(null);
   /** Evita navegaciones repetidas si el componente se re-renderiza. */
   const hasNavigatedRef = useRef(false);
+  /** Código OTP de demo (`null` si el modo está desactivado o no hay código). */
+  const [demoCode, setDemoCode] = useState<string | null>(null);
+  const [lastResendDemoCode, setLastResendDemoCode] = useState<string | null>(
+    null,
+  );
+  /** Conserva el código leído para sobrevivir al doble montaje de StrictMode. */
+  const demoStorageRef = useRef<string | null>(null);
 
   const [isVerifyTransitionPending, startVerifyTransition] = useTransition();
   const [isResendTransitionPending, startResendTransition] = useTransition();
@@ -58,6 +74,7 @@ export function OtpForm({ email }: OtpFormProps) {
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<OtpFormValues>({
     resolver: zodResolver(OneTimePasswordSchema),
@@ -73,6 +90,33 @@ export function OtpForm({ email }: OtpFormProps) {
     reset({ code: "" });
     otpRef.current?.focus();
   }, [reset]);
+
+  /**
+   * Traspaso del código de demo desde el inicio de sesión: se lee y se borra
+   * de inmediato de `sessionStorage`. Nunca se refleja en la URL.
+   * TODO(remove-before-main): otp-demo-mode
+   */
+  useEffect(() => {
+    if (demoStorageRef.current === null) {
+      try {
+        const stored = window.sessionStorage.getItem(OTP_DEMO_STORAGE_KEY);
+        if (stored !== null) {
+          window.sessionStorage.removeItem(OTP_DEMO_STORAGE_KEY);
+        }
+        demoStorageRef.current = stored;
+      } catch {
+        demoStorageRef.current = null;
+      }
+    }
+
+    const stored = demoStorageRef.current;
+    if (stored === null) return;
+
+    // Se difiere un tick para no encadenar un render dentro del efecto.
+    const timer = window.setTimeout(() => setDemoCode(stored), 0);
+
+    return () => window.clearTimeout(timer);
+  }, []);
 
   /**
    * Navegación única tras verificar el código.
@@ -115,6 +159,20 @@ export function OtpForm({ email }: OtpFormProps) {
     otpRef.current?.focus();
   }, [resendState, reset]);
 
+  // Un reenvío en modo demo devuelve un código nuevo: se refleja en render
+  // (patrón de ajuste de estado) sin depender de effects adicionales.
+  // TODO(remove-before-main): otp-demo-mode
+  const resendDemoCode = resendState.demoOtpCode ?? null;
+
+  if (
+    otpDemoEnabled &&
+    resendDemoCode !== null &&
+    resendDemoCode !== lastResendDemoCode
+  ) {
+    setLastResendDemoCode(resendDemoCode);
+    setDemoCode(resendDemoCode);
+  }
+
   const onSubmit = (data: OtpFormValues) => {
     const formData = new FormData();
     formData.append("code", data.code);
@@ -134,6 +192,14 @@ export function OtpForm({ email }: OtpFormProps) {
     startResendTransition(() => {
       resendAction(formData);
     });
+  };
+
+  /** Rellena las 6 casillas con el código de demo sin disparar el envío. */
+  const fillDemoCode = () => {
+    if (demoCode === null) return;
+
+    setValue("code", demoCode, { shouldValidate: true, shouldTouch: true });
+    otpRef.current?.focus();
   };
 
   const fieldError = (code: string | undefined) => {
@@ -203,6 +269,37 @@ export function OtpForm({ email }: OtpFormProps) {
       noValidate
       autoComplete="off"
     >
+      {otpDemoEnabled && (
+        <div
+          role="note"
+          className="flex flex-col gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2.5 text-left text-xs"
+        >
+          <p className="font-semibold text-foreground">{t("demo.title")}</p>
+          <p className="leading-relaxed text-muted-foreground">
+            {demoCode !== null ? t("demo.description") : t("demo.noCode")}
+          </p>
+          {demoCode !== null && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-muted-foreground">
+                {t("demo.codeLabel")}
+              </span>
+              <code className="rounded-md bg-background px-2 py-0.5 font-mono text-sm font-semibold tracking-[0.2em] text-foreground">
+                {demoCode}
+              </code>
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                className="gap-1.5 border-border"
+                onClick={fillDemoCode}
+              >
+                {t("demo.autofill")}
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+
       <Controller
         control={control}
         name="code"
@@ -237,7 +334,7 @@ export function OtpForm({ email }: OtpFormProps) {
           role="status"
           className="rounded-lg border border-border bg-muted px-3 py-2 text-xs font-medium text-muted-foreground"
         >
-          {t("resent")}
+          {otpDemoEnabled ? t("demo.resent") : t("resent")}
         </p>
       )}
 
@@ -252,7 +349,9 @@ export function OtpForm({ email }: OtpFormProps) {
 
       {email && (
         <p className="text-center text-xs text-muted-foreground">
-          {t("sentTo", { email })}
+          {otpDemoEnabled
+            ? t("demo.emailSkipped", { email })
+            : t("sentTo", { email })}
         </p>
       )}
 
