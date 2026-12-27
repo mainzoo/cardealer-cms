@@ -298,6 +298,8 @@ async function CustomersContent({
     return {
       id: customer.id,
       name: `${customer.firstname} ${customer.lastname}`.trim(),
+      firstName: customer.firstname,
+      lastName: customer.lastname,
       email: customer.email,
       phone: customer.phone?.trim() || null,
       registeredAtLabel: registeredAtFormatter.format(customer.createdAt),

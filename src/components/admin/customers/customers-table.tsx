@@ -24,6 +24,8 @@ export interface CustomerActiveReservation {
 export interface CustomerTableRow {
   id: number;
   name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   phone: string | null;
   /** Fecha de alta ya formateada con el locale. */
@@ -187,6 +189,10 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                         <CustomerStatusControl
                           id={row.id}
                           name={row.name}
+                          firstName={row.firstName}
+                          lastName={row.lastName}
+                          email={row.email}
+                          phone={row.phone}
                           status={row.status}
                           activeReservations={row.activeReservations}
                         />

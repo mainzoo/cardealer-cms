@@ -45,6 +45,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { useRouter } from "@/i18n/navigation";
 import { translateVehicleValue } from "@/lib/vehicle-value-label";
@@ -1327,27 +1328,52 @@ export function ClassifiedForm({
                   })}
                 />
               </Field>
-              <Field
-                label={t("form.fields.status")}
-                htmlFor="classified-status"
-                error={fieldError(errors.status?.message ?? state.errors?.status)}
-              >
-                <select
-                  id="classified-status"
-                  className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                  {...register("status")}
-                >
-                  {statusOptions.map((value) => (
-                    <option key={value} value={value}>
-                      {value === "LIVE"
-                        ? t("filters.live")
-                        : value === "DRAFT"
-                          ? t("filters.draft")
-                          : t("filters.sold")}
-                    </option>
-                  ))}
-                </select>
-              </Field>
+              <Controller
+                control={control}
+                name="status"
+                render={({ field }) => (
+                  <Field
+                    label={t("form.fields.status")}
+                    htmlFor="classified-status"
+                    error={fieldError(errors.status?.message ?? state.errors?.status)}
+                  >
+                    <Select
+                      value={field.value}
+                      items={statusOptions.map((value) => ({
+                        value,
+                        label:
+                          value === "LIVE"
+                            ? t("filters.live")
+                            : value === "DRAFT"
+                              ? t("filters.draft")
+                              : t("filters.sold"),
+                      }))}
+                      onValueChange={(next) => {
+                        if (next === null) return;
+                        field.onChange(next);
+                      }}
+                    >
+                      <SelectTrigger
+                        id="classified-status"
+                        className="w-full border-input bg-background"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {statusOptions.map((value) => (
+                          <SelectItem key={value} value={value}>
+                            {value === "LIVE"
+                              ? t("filters.live")
+                              : value === "DRAFT"
+                                ? t("filters.draft")
+                                : t("filters.sold")}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                )}
+              />
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1405,21 +1431,35 @@ export function ClassifiedForm({
                     htmlFor={item.id}
                     vinApplied={vinApplied}
                   >
-                    <select
-                      id={item.id}
-                      className={`h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ${vinRingClass(vinApplied)}`}
-                      {...register(item.name, {
-                        onChange: () => {
-                          if (vinField !== null) clearVinApplied(vinField);
-                        },
-                      })}
-                    >
-                      {enumOptions(item.values).map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
+                    <Controller
+                      control={control}
+                      name={item.name}
+                      render={({ field }) => (
+                        <Select
+                          value={field.value}
+                          items={enumOptions(item.values)}
+                          onValueChange={(next) => {
+                            if (next === null) return;
+                            field.onChange(next);
+                            if (vinField !== null) clearVinApplied(vinField);
+                          }}
+                        >
+                          <SelectTrigger
+                            id={item.id}
+                            className={`w-full border-input bg-background ${vinRingClass(vinApplied)}`}
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {enumOptions(item.values).map((option) => (
+                              <SelectItem key={option.value} value={option.value}>
+                                {option.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    />
                   </Field>
                 );
               })}
