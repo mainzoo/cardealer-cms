@@ -27,6 +27,7 @@ export function AdminTopbar({
 }: AdminTopbarProps) {
   const t = useTranslations("Admin.layout");
   const tAccount = useTranslations("Auth.account");
+  const tAdminAccount = useTranslations("Admin.account");
   const tDashboard = useTranslations("Admin.dashboard");
   const tClassifieds = useTranslations("Admin.classifieds");
   const tCustomers = useTranslations("Admin.customers");
@@ -37,6 +38,9 @@ export function AdminTopbar({
     pathname === href || pathname.startsWith(`${href}/`);
 
   const resolveSectionTitle = () => {
+    if (isWithin(routes.admin.account)) {
+      return tAdminAccount("title");
+    }
     if (isWithin(routes.admin.dashboard)) {
       return tDashboard("title");
     }

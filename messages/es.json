@@ -877,6 +877,64 @@
         "noTimezone": "Sin zona horaria configurada"
       }
     },
+    "account": {
+      "title": "Cuenta",
+      "subtitle": "Actualiza el correo y la contraseña con los que accedes al panel de administración.",
+      "breadcrumb": {
+        "label": "Ruta de navegación",
+        "admin": "Admin",
+        "current": "Cuenta"
+      },
+      "summary": {
+        "title": "Perfil",
+        "description": "Datos del administrador vinculados a esta sesión.",
+        "email": "Correo",
+        "role": "Rol",
+        "location": "ID de sede",
+        "noLocation": "Sin asignar",
+        "roles": {
+          "ADMIN": "Administrador"
+        }
+      },
+      "email": {
+        "title": "Correo electrónico",
+        "description": "Cambia el correo con el que inicias sesión. Confirma el cambio con tu contraseña actual.",
+        "current": "Correo actual",
+        "new": "Correo nuevo",
+        "newPlaceholder": "nombre@ejemplo.com",
+        "currentPassword": "Contraseña actual",
+        "currentPasswordHint": "Obligatoria para confirmar este cambio.",
+        "submit": "Actualizar correo",
+        "saving": "Actualizando...",
+        "success": "Correo actualizado. Usa la nueva dirección la próxima vez que inicies sesión."
+      },
+      "password": {
+        "title": "Contraseña",
+        "description": "Elige una contraseña segura y revoca todas las sesiones activas.",
+        "current": "Contraseña actual",
+        "new": "Contraseña nueva",
+        "confirm": "Confirmar contraseña nueva",
+        "policy": "Al menos 10 caracteres, con mayúscula, minúscula, un número y un símbolo.",
+        "revokeWarning": "Cambiar la contraseña revoca todas las sesiones activas, incluida esta. Se cerrará tu sesión y deberás iniciar sesión de nuevo.",
+        "confirmRevocation": "Cambiar la contraseña revoca todas las sesiones activas y cierra tu sesión. ¿Continuar?",
+        "submit": "Cambiar contraseña",
+        "saving": "Cambiando..."
+      },
+      "errors": {
+        "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+        "FORBIDDEN": "Tu cuenta no tiene permiso para gestionar este perfil.",
+        "INVALID_INPUT": "Revisa los valores enviados e inténtalo de nuevo.",
+        "EMAIL_REQUIRED": "Introduce tu correo electrónico.",
+        "INVALID_EMAIL": "Introduce un correo electrónico válido.",
+        "CURRENT_PASSWORD_REQUIRED": "Introduce tu contraseña actual.",
+        "INVALID_CURRENT_PASSWORD": "La contraseña actual no es correcta.",
+        "PASSWORD_POLICY": "Usa al menos 10 caracteres con mayúscula, minúscula, un número y un símbolo.",
+        "PASSWORD_MISMATCH": "La contraseña nueva y su confirmación no coinciden.",
+        "DUPLICATE_EMAIL": "Otra cuenta ya usa este correo.",
+        "NOT_FOUND": "Esta cuenta ya no existe.",
+        "ERROR": "No pudimos actualizar tu cuenta. Inténtalo de nuevo."
+      }
+    },
     "layout": {
       "sectionTitle": "Administración",
       "navigationLabel": "Navegación de administración",

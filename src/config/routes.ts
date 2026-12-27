@@ -9,6 +9,7 @@ export const routes = {
   challenge: "/auth/challenge",
   accessDenied: "/auth/access-denied",
   admin: {
+    account: "/admin/account",
     dashboard: "/admin/dashboard",
     classifieds: "/admin/classifieds",
     editClassified: (id: number | string) => `/admin/classifieds/edit/${id}`,
