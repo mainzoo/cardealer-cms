@@ -379,6 +379,10 @@
       },
       "statusControl": {
         "label": "Estado del cliente",
+        "menuLabel": "Acciones",
+        "actionsLabel": "Acciones para {name}",
+        "current": "Actual",
+        "reconcile": "Reconciliar",
         "updating": "Actualizando estado...",
         "updated": "Estado del cliente actualizado.",
         "confirmDeactivate": "{count, plural, =0 {No se muestran reservas abiertas para este cliente. El servidor verificará y cancelará las que existan antes de desactivarlo. ¿Continuar?} one {Este cliente tiene # reserva abierta visible. Al desactivarlo se cancelará; el servidor confirmará el total exacto. ¿Continuar?} other {Este cliente tiene # reservas abiertas visibles. Al desactivarlo se cancelarán; el servidor confirmará el total exacto. ¿Continuar?}}",
@@ -405,6 +409,7 @@
         "activeReservations": "Reservas activas",
         "completedReservations": "Reservas completadas",
         "status": "Estado",
+        "actions": "Acciones",
         "activeReservationsTitle": "Reservas activas",
         "activeBookings": "{count, plural, =0 {Sin reservas} one {1 reserva activa} other {# reservas activas}}",
         "completedBookings": "{count, plural, =0 {Ninguna completada} one {1 completada} other {# completadas}}",

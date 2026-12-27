@@ -3,7 +3,10 @@
 import { useState, useTransition } from "react";
 import type { ClassifiedStatus } from "@prisma/client";
 import {
+  BadgeCheck,
   ChevronDown,
+  CircleCheck,
+  FileText,
   LoaderCircle,
   MoreHorizontal,
   Pencil,
@@ -33,9 +36,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { routes } from "@/config/routes";
 import { Link, useRouter } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
-
-const QUICK_STATUS_OPTIONS = ["LIVE", "DRAFT"] as const;
 
 type FeedbackCode =
   | ""
@@ -76,6 +76,7 @@ export function ClassifiedRowActions({
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   const isSold = status === "SOLD";
+  const statusOptions = ["LIVE", "DRAFT", "SOLD"] as const;
 
   const statusLabel = (value: ClassifiedStatus) => {
     switch (value) {
@@ -205,39 +206,6 @@ export function ClassifiedRowActions({
   return (
     <div className="flex flex-col items-end gap-1">
       <div aria-busy={isPending} className="flex items-center justify-end gap-1">
-        {QUICK_STATUS_OPTIONS.map((value) => {
-          const isCurrent = value === status;
-          const reason = blockReason(value);
-
-          return (
-            <Button
-              key={value}
-              type="button"
-              size="xs"
-              variant={isCurrent ? "default" : "outline"}
-              aria-pressed={isCurrent}
-              aria-current={isCurrent ? "true" : undefined}
-              disabled={isPending || isCurrent || reason !== null}
-              title={reason ?? undefined}
-              className={cn(
-                isCurrent
-                  ? "font-semibold shadow-sm ring-2 ring-ring/40"
-                  : "border-border text-muted-foreground hover:text-foreground",
-              )}
-              onClick={() => changeStatus(value)}
-            >
-              {pendingKind === "status" && pendingStatus === value ? (
-                <LoaderCircle
-                  className="size-3.5 animate-spin"
-                  aria-hidden="true"
-                />
-              ) : (
-                statusLabel(value)
-              )}
-            </Button>
-          );
-        })}
-
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -258,55 +226,79 @@ export function ClassifiedRowActions({
             />
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent align="end" className="min-w-52">
-            {(() => {
-              const isCurrent = status === "SOLD";
-              const reason = blockReason("SOLD");
+          <DropdownMenuContent align="end" className="z-50 min-w-56">
+            {statusOptions.map((value) => {
+              const isCurrent = status === value;
+              const reason = blockReason(value);
+              const Icon =
+                value === "LIVE"
+                  ? CircleCheck
+                  : value === "DRAFT"
+                    ? FileText
+                    : BadgeCheck;
 
               return (
                 <DropdownMenuItem
+                  key={value}
                   disabled={isPending || isCurrent || reason !== null}
-                  title={reason ?? undefined}
-                  onClick={() => changeStatus("SOLD")}
+                  aria-current={isCurrent ? "true" : undefined}
+                  onClick={() => changeStatus(value)}
+                  className="items-start"
                 >
-                  {pendingKind === "status" && pendingStatus === "SOLD" ? (
+                  {pendingKind === "status" && pendingStatus === value ? (
                     <LoaderCircle
                       className="size-4 animate-spin"
                       aria-hidden="true"
                     />
-                  ) : null}
-                  {statusLabel("SOLD")}
+                  ) : (
+                    <Icon className="size-4" aria-hidden="true" />
+                  )}
+                  <span>{statusLabel(value)}</span>
                   {isCurrent && (
                     <span className="ml-auto text-[11px] text-muted-foreground">
                       {t("actions.current")}
                     </span>
                   )}
+                  {reason !== null && (
+                    <span className="ml-auto max-w-56 text-right text-[11px] leading-snug text-muted-foreground">
+                      {reason}
+                    </span>
+                  )}
                 </DropdownMenuItem>
               );
-            })()}
+            })}
 
             <DropdownMenuSeparator />
 
             <DropdownMenuItem
               disabled={isSold}
-              title={isSold ? t("actions.soldEditBlocked") : undefined}
               render={<Link href={routes.admin.editClassified(id)} />}
+              className="items-start"
             >
               <Pencil className="size-4" aria-hidden="true" />
-              {t("actions.edit")}
+              <span>{t("actions.edit")}</span>
+              {isSold && (
+                <span className="ml-auto max-w-56 text-right text-[11px] leading-snug text-muted-foreground">
+                  {t("actions.soldEditBlocked")}
+                </span>
+              )}
             </DropdownMenuItem>
 
             <DropdownMenuItem
               disabled={isSold || isPending}
-              title={isSold ? t("actions.soldDeleteBlocked") : undefined}
-              className="text-destructive focus:text-destructive"
+              className="items-start text-destructive focus:text-destructive"
               onClick={() => {
                 setFeedback("");
                 setDeleteOpen(true);
               }}
             >
               <Trash2 className="size-4" aria-hidden="true" />
-              {t("actions.delete")}
+              <span>{t("actions.delete")}</span>
+              {isSold && (
+                <span className="ml-auto max-w-56 text-right text-[11px] leading-snug text-muted-foreground">
+                  {t("actions.soldDeleteBlocked")}
+                </span>
+              )}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

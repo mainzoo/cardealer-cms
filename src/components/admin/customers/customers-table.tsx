@@ -41,11 +41,16 @@ interface CustomersTableProps {
   rows: CustomerTableRow[];
 }
 
-const COLUMN_COUNT = 7;
+const COLUMN_COUNT = 8;
 
 const headCellClass =
   "h-9 whitespace-nowrap px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground";
 const bodyCellClass = "px-3 py-3 align-middle text-sm text-foreground";
+
+const customerStatusVariant: Record<CustomerStatus, "default" | "outline"> = {
+  ACTIVE: "default",
+  INACTIVE: "outline",
+};
 
 const reservationStatusVariant: Record<
   ActiveReservationStatus,
@@ -83,8 +88,11 @@ export function CustomersTable({ rows }: CustomersTableProps) {
             <th scope="col" className={`${headCellClass} w-40 text-center`}>
               {t("table.completedReservations")}
             </th>
-            <th scope="col" className={`${headCellClass} min-w-[16rem] text-right`}>
+            <th scope="col" className={`${headCellClass} w-32 text-right`}>
               {t("table.status")}
+            </th>
+            <th scope="col" className={`${headCellClass} min-w-[10rem] text-right`}>
+              {t("table.actions")}
             </th>
           </tr>
         </thead>
@@ -166,6 +174,13 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                       {t("table.completedBookings", {
                         count: row.completedReservations,
                       })}
+                    </td>
+                    <td className={`${bodyCellClass} pr-4 text-right`}>
+                      <div className="flex justify-end">
+                        <Badge variant={customerStatusVariant[row.status]}>
+                          {t(`filters.${row.status}`)}
+                        </Badge>
+                      </div>
                     </td>
                     <td className={`${bodyCellClass} pr-4 text-right`}>
                       <div className="flex justify-end">

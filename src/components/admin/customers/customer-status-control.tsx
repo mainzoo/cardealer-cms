@@ -2,15 +2,26 @@
 
 import { useState, useTransition } from "react";
 import type { CustomerStatus } from "@prisma/client";
-import { LoaderCircle } from "lucide-react";
+import {
+  Ban,
+  ChevronDown,
+  CircleCheck,
+  LoaderCircle,
+  MoreHorizontal,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   updateCustomerStatusAction,
   type CustomerStatusMessageCode,
 } from "@/app/actions/customer-status.action";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useRouter } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
 
 /**
  * Estados de agenda asignables manualmente. No representan ventas ni reservas.
@@ -19,6 +30,11 @@ const MANUAL_STATUS_VALUES = [
   "ACTIVE",
   "INACTIVE",
 ] as const satisfies readonly CustomerStatus[];
+
+const statusIcon: Record<CustomerStatus, typeof CircleCheck> = {
+  ACTIVE: CircleCheck,
+  INACTIVE: Ban,
+};
 
 interface CustomerStatusControlProps {
   id: number;
@@ -119,7 +135,7 @@ export function CustomerStatusControl({
 
       if (!result.success) {
         // Reversión optimista: el servidor no confirmó el cambio (incluye
-        // CONFLICT por concurrencia), así que la píldora vuelve al estado real
+        // CONFLICT por concurrencia), así que el control vuelve al estado real
         // conocido y se anuncia el error con `role="alert"`.
         setSelected(previous);
         setFeedback(result.message);
@@ -131,8 +147,7 @@ export function CustomerStatusControl({
       }
 
       setFeedback("SUCCESS");
-      // `router` viene de `@/i18n/navigation`: conserva el prefijo de locale y,
-      // al refrescar la ruta actual, mantiene q/status/page/sort de la URL.
+      // Conserva el prefijo de locale y los query params de la URL actual.
       router.refresh();
     });
   };
@@ -140,44 +155,66 @@ export function CustomerStatusControl({
   const isSuccess = feedback === "SUCCESS";
 
   return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <div
-        role="group"
-        aria-label={`${t("statusControl.label")}: ${name}`}
-        aria-busy={isPending}
-        className="flex flex-wrap items-center gap-1"
-      >
-        {MANUAL_STATUS_VALUES.map((value) => {
-          const isActive = value === selected;
+    <div className="flex min-w-0 flex-col items-end gap-1">
+      <div aria-busy={isPending}>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={isPending}
+                aria-label={t("statusControl.actionsLabel", { name })}
+                className="gap-1.5 border-border"
+              />
+            }
+          >
+            <MoreHorizontal className="size-4" aria-hidden="true" />
+            {t("statusControl.menuLabel")}
+            <ChevronDown
+              className="size-3.5 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </DropdownMenuTrigger>
 
-          return (
-            <Button
-              key={value}
-              type="button"
-              size="xs"
-              variant={isActive ? "default" : "outline"}
-              disabled={isPending}
-              aria-current={isActive ? "true" : undefined}
-              aria-pressed={isActive}
-              aria-label={statusLabels[value]}
-              className={cn(
-                isActive
-                  ? "font-semibold shadow-sm ring-2 ring-ring/40"
-                  : "border-border text-muted-foreground hover:text-foreground",
-              )}
-              onClick={() => handleChange(value)}
-            >
-              {pendingStatus === value ? (
-                <LoaderCircle
-                  className="size-3.5 animate-spin"
-                  aria-hidden="true"
-                />
-              ) : (
-                statusLabels[value]
-              )}
-            </Button>
-          );
-        })}
+          <DropdownMenuContent align="end" className="z-50 min-w-56">
+            {MANUAL_STATUS_VALUES.map((value) => {
+              const isCurrent = value === selected;
+              const canReconcile =
+                isCurrent && value === "INACTIVE" && activeReservations > 0;
+              const Icon = statusIcon[value];
+              const isDisabled = isPending || (isCurrent && !canReconcile);
+
+              return (
+                <DropdownMenuItem
+                  key={value}
+                  disabled={isDisabled}
+                  aria-current={isCurrent ? "true" : undefined}
+                  onClick={() => handleChange(value)}
+                >
+                  {pendingStatus === value ? (
+                    <LoaderCircle
+                      className="size-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Icon className="size-4" aria-hidden="true" />
+                  )}
+                  {statusLabels[value]}
+                  {isCurrent && (
+                    <span className="ml-auto text-[11px] text-muted-foreground">
+                      {t("statusControl.current")}
+                      {canReconcile
+                        ? ` · ${t("statusControl.reconcile")}`
+                        : ""}
+                    </span>
+                  )}
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {isPending ? (
