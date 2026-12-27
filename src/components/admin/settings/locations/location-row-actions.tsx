@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -91,21 +92,23 @@ export function LocationRowActions({ location }: LocationRowActionsProps) {
             <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="z-50 min-w-56">
-            <DropdownMenuLabel>
-              {t("actions.current")}:{" "}
-              {location.isActive ? t("status.active") : t("status.inactive")}
-            </DropdownMenuLabel>
-            <DropdownMenuItem onClick={() => setEditOpen(true)}>
-              <Pencil className="size-4" aria-hidden="true" />
-              {t("actions.edit")}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={toggleStatus}>
-              <Power className="size-4" aria-hidden="true" />
-              {location.isActive
-                ? t("actions.setInactive")
-                : t("actions.setActive")}
-            </DropdownMenuItem>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>
+                {t("actions.current")}:{" "}
+                {location.isActive ? t("status.active") : t("status.inactive")}
+              </DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => setEditOpen(true)}>
+                <Pencil className="size-4" aria-hidden="true" />
+                {t("actions.edit")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={toggleStatus}>
+                <Power className="size-4" aria-hidden="true" />
+                {location.isActive
+                  ? t("actions.setInactive")
+                  : t("actions.setActive")}
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
