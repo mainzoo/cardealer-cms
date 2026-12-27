@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -66,6 +67,14 @@ async function SettingsContent() {
         <CardHeader>
           <CardTitle>{t("locations.title")}</CardTitle>
           <CardDescription>{t("locations.description")}</CardDescription>
+          <CardAction>
+            <Link
+              href={routes.admin.settingsLocations}
+              className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              {t("locations.manage")}
+            </Link>
+          </CardAction>
         </CardHeader>
         <CardContent>
           {locations.length === 0 ? (

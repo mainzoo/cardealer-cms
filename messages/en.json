@@ -623,8 +623,105 @@
       "locations": {
         "title": "Active locations",
         "description": "Dealerships currently published on the site, with the timezone used to display their schedules.",
-        "count": "{count, plural, one {# active location} other {# active locations}}",
-        "empty": "No active locations yet."
+        "manage": "Manage locations",
+        "pageTitle": "Locations",
+        "pageDescription": "Create, edit and deactivate dealership locations while preserving historical records.",
+        "breadcrumb": {
+          "label": "Breadcrumb",
+          "admin": "Admin",
+          "settings": "Settings",
+          "current": "Locations"
+        },
+        "create": "New location",
+        "count": "{count, plural, one {# location} other {# locations}}",
+        "empty": "No active locations yet.",
+        "status": {
+          "active": "Active",
+          "inactive": "Inactive"
+        },
+        "filters": {
+          "ariaLabel": "Filter locations by status",
+          "all": "All",
+          "active": "Active",
+          "inactive": "Inactive"
+        },
+        "table": {
+          "caption": "Locations list",
+          "name": "Location",
+          "address": "Address",
+          "cityState": "City / State",
+          "phone": "Phone",
+          "classifieds": "Classifieds",
+          "reservations": "Reservations",
+          "status": "Status",
+          "actions": "Actions",
+          "empty": "No locations yet.",
+          "noPhone": "No phone"
+        },
+        "actions": {
+          "label": "Actions for {name}",
+          "menuLabel": "Actions",
+          "current": "Current",
+          "edit": "Edit location",
+          "setActive": "Set active",
+          "setInactive": "Set inactive",
+          "saving": "Saving...",
+          "statusUpdated": "Location status updated.",
+          "confirmDeactivate": "This location has {classifieds, plural, one {# classified} other {# classifieds}} and {reservations, plural, one {# reservation} other {# reservations}}. Deactivating hides it from new forms but keeps historical records. Continue?",
+          "confirmDeactivateEmpty": "Deactivate {name}? It will no longer appear in new forms. Historical records are preserved."
+        },
+        "errors": {
+          "DUPLICATE_SLUG": "Another location already uses this slug.",
+          "UNAUTHORIZED": "Your session is not authorized for this action.",
+          "FORBIDDEN": "Your account does not have permission to manage locations.",
+          "NOT_FOUND": "This location no longer exists.",
+          "INVALID_INPUT": "Check the submitted values and try again.",
+          "CONFLICT": "Another change updated this location first. Refresh and try again.",
+          "ERROR": "We could not update the location. Please try again."
+        },
+        "form": {
+          "createTitle": "New location",
+          "editTitle": "Edit location",
+          "createDescription": "Add a dealership location. It will be active immediately.",
+          "editDescription": "Update the location details. Active status is managed from the actions menu.",
+          "fields": {
+            "name": "Name",
+            "slug": "Slug",
+            "address": "Address",
+            "city": "City",
+            "state": "State",
+            "zipCode": "ZIP code",
+            "country": "Country code",
+            "timezone": "Timezone",
+            "email": "Email",
+            "businessHours": "Business hours",
+            "latitude": "Latitude",
+            "longitude": "Longitude"
+          },
+          "phones": {
+            "title": "Phones",
+            "hint": "Add up to 5 numbers. Mark one as primary.",
+            "label": "Label",
+            "number": "Phone number",
+            "primary": "Primary",
+            "whatsapp": "WhatsApp",
+            "add": "Add phone",
+            "remove": "Remove phone {index}"
+          },
+          "create": "Create location",
+          "save": "Save changes",
+          "saving": "Saving...",
+          "cancel": "Cancel",
+          "errors": {
+            "DUPLICATE_SLUG": "Another location already uses this slug.",
+            "UNAUTHORIZED": "Your session is not authorized for this action.",
+            "FORBIDDEN": "Your account does not have permission to manage locations.",
+            "NOT_FOUND": "This location no longer exists.",
+            "INVALID_INPUT": "Check the submitted values and try again.",
+            "CONFLICT": "Another change updated this location first. Refresh and try again.",
+            "ERROR": "We could not save the location. Please try again."
+          }
+        }
       },
       "locales": {
         "title": "Supported locales",
