@@ -403,6 +403,7 @@
         "actionsLabel": "Acciones para {name}",
         "current": "Actual",
         "reconcile": "Reconciliar",
+        "editCustomer": "Editar cliente",
         "updating": "Actualizando estado...",
         "updated": "Estado del cliente actualizado.",
         "confirmDeactivate": "{count, plural, =0 {No se muestran reservas abiertas para este cliente. El servidor verificará y cancelará las que existan antes de desactivarlo. ¿Continuar?} one {Este cliente tiene # reserva abierta visible. Al desactivarlo se cancelará; el servidor confirmará el total exacto. ¿Continuar?} other {Este cliente tiene # reservas abiertas visibles. Al desactivarlo se cancelarán; el servidor confirmará el total exacto. ¿Continuar?}}",
@@ -415,6 +416,28 @@
           "CONFLICT": "Otro cambio actualizó este cliente antes. La lista se ha refrescado; revisa el estado actual e inténtalo de nuevo.",
           "SOLD_RESERVATION_CONFLICT": "Este cliente tiene una reserva abierta vinculada a un vehículo vendido. Resuelve esa reserva antes de desactivarlo.",
           "ERROR": "No pudimos actualizar el estado del cliente. Inténtalo de nuevo."
+        }
+      },
+      "edit": {
+        "title": "Editar cliente",
+        "description": "Actualiza los datos de contacto del cliente. El estado, las reservas y el historial no cambian.",
+        "fields": {
+          "firstName": "Nombre",
+          "lastName": "Apellido",
+          "email": "Correo electrónico",
+          "phone": "Teléfono"
+        },
+        "save": "Guardar cambios",
+        "saving": "Guardando...",
+        "cancel": "Cancelar",
+        "success": "Datos del cliente actualizados.",
+        "errors": {
+          "DUPLICATE_EMAIL": "Otro cliente ya usa esta dirección de correo.",
+          "INVALID_INPUT": "Revisa los valores enviados e inténtalo de nuevo.",
+          "NOT_FOUND": "Este cliente ya no existe.",
+          "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+          "FORBIDDEN": "Tu cuenta no tiene permiso para editar clientes.",
+          "ERROR": "No pudimos actualizar el cliente. Inténtalo de nuevo."
         }
       },
       "table": {

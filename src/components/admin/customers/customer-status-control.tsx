@@ -8,17 +8,20 @@ import {
   CircleCheck,
   LoaderCircle,
   MoreHorizontal,
+  Pencil,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   updateCustomerStatusAction,
   type CustomerStatusMessageCode,
 } from "@/app/actions/customer-status.action";
+import { EditCustomerDialog } from "@/components/admin/customers/edit-customer-dialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from "@/i18n/navigation";
@@ -39,6 +42,10 @@ const statusIcon: Record<CustomerStatus, typeof CircleCheck> = {
 interface CustomerStatusControlProps {
   id: number;
   name: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string | null;
   status: CustomerStatus;
   /** Reservas abiertas visibles (el servidor confirma el total real). */
   activeReservations: number;
@@ -47,6 +54,10 @@ interface CustomerStatusControlProps {
 export function CustomerStatusControl({
   id,
   name,
+  firstName,
+  lastName,
+  email,
+  phone,
   status,
   activeReservations,
 }: CustomerStatusControlProps) {
@@ -62,6 +73,7 @@ export function CustomerStatusControl({
   const [cancelledReservations, setCancelledReservations] = useState<
     number | null
   >(null);
+  const [editOpen, setEditOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   // Mantiene el control sincronizado cuando el servidor refresca la fila.
@@ -179,6 +191,13 @@ export function CustomerStatusControl({
           </DropdownMenuTrigger>
 
           <DropdownMenuContent align="end" className="z-50 min-w-56">
+            <DropdownMenuItem onClick={() => setEditOpen(true)}>
+              <Pencil className="size-4" aria-hidden="true" />
+              {t("statusControl.editCustomer")}
+            </DropdownMenuItem>
+
+            <DropdownMenuSeparator />
+
             {MANUAL_STATUS_VALUES.map((value) => {
               const isCurrent = value === selected;
               const canReconcile =
@@ -216,6 +235,14 @@ export function CustomerStatusControl({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      {editOpen && (
+        <EditCustomerDialog
+          open
+          onOpenChange={setEditOpen}
+          customer={{ id, firstName, lastName, email, phone }}
+        />
+      )}
 
       {isPending ? (
         <p

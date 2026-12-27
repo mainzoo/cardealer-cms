@@ -39,3 +39,15 @@ export const customerSchema = z.object({
 });
 
 export type CustomerInput = z.infer<typeof customerSchema>;
+
+/**
+ * Edición acotada desde el directorio administrativo.
+ * No incluye `status`, ventas, reservas ni historial.
+ */
+export const updateCustomerProfileSchema = customerSchema.extend({
+  id: z.number().int().positive(),
+});
+
+export type UpdateCustomerProfileInput = z.infer<
+  typeof updateCustomerProfileSchema
+>;

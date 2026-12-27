@@ -12,6 +12,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { ratelimit } from "@/lib/redis-store";
 import { normalizeEmail } from "@/lib/normalize-email";
+import { isCustomerEmailConflict } from "@/lib/customers/customer-email-conflict";
 import { routes } from "@/config/routes";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -45,61 +46,6 @@ function isRetryableTransactionError(error: unknown): boolean {
     error instanceof Prisma.PrismaClientKnownRequestError &&
     (error.code === "P2002" || error.code === "P2034")
   );
-}
-
-function readUniqueTarget(
-  error: Prisma.PrismaClientKnownRequestError,
-): string {
-  const target = error.meta?.target;
-
-  if (Array.isArray(target)) {
-    return target.join(",");
-  }
-
-  return typeof target === "string" ? target : "";
-}
-
-/**
- * Targets de unicidad que representan el email del cliente.
- *
- * La comparación es por token exacto (no por subcadena) para que una futura
- * restricción única ajena, p. ej. `customers_tax_id_key`, nunca se traduzca
- * como conflicto de email.
- */
-const EMAIL_UNIQUE_TARGETS: ReadonlySet<string> = new Set([
-  "email",
-  "normalized_email",
-  "normalizedemail",
-  "customers_email_key",
-  "customers_normalized_email_uidx",
-]);
-
-/**
- * Traduce `P2002` sobre `email`/`normalized_email` a un código localizable.
- * Los detalles de Prisma (`meta`, mensaje) no salen de esta función.
- */
-function knownCustomerConflict(
-  error: unknown,
-): ReservationMessageCode | null {
-  if (!(error instanceof Prisma.PrismaClientKnownRequestError)) {
-    return null;
-  }
-
-  if (error.code !== "P2002") {
-    return null;
-  }
-
-  // Prisma puede reportar el campo del modelo (`normalizedEmail`), la columna
-  // (`normalized_email`) o el nombre del índice. Se tokeniza y se exige
-  // coincidencia exacta: target vacío o desconocido ⇒ `null` (fail-closed).
-  const tokens = readUniqueTarget(error)
-    .toLowerCase()
-    .split(/[^a-z0-9_]+/)
-    .filter(Boolean);
-
-  return tokens.some((token) => EMAIL_UNIQUE_TARGETS.has(token))
-    ? "DUPLICATE_EMAIL"
-    : null;
 }
 
 const getClientIp = async () => {
@@ -334,7 +280,9 @@ export async function createReservationAction(
         continue;
       }
 
-      const conflict = knownCustomerConflict(error);
+      const conflict = isCustomerEmailConflict(error)
+        ? "DUPLICATE_EMAIL"
+        : null;
 
       if (conflict !== null) {
         return { success: false, message: conflict };

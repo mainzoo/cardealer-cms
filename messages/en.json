@@ -403,6 +403,7 @@
         "actionsLabel": "Actions for {name}",
         "current": "Current",
         "reconcile": "Reconcile",
+        "editCustomer": "Edit customer",
         "updating": "Updating status...",
         "updated": "Customer status updated.",
         "confirmDeactivate": "{count, plural, =0 {No open bookings are shown for this customer. The server will verify and cancel any open bookings before deactivating. Continue?} one {This customer has # open booking visible. Deactivating will cancel it; the server will confirm the exact total. Continue?} other {This customer has # open bookings visible. Deactivating will cancel them; the server will confirm the exact total. Continue?}}",
@@ -415,6 +416,28 @@
           "CONFLICT": "Another change updated this customer first. The list has been refreshed; review the current status and try again.",
           "SOLD_RESERVATION_CONFLICT": "This customer has an open booking linked to a sold vehicle. Resolve that reservation before deactivating.",
           "ERROR": "We could not update the customer status. Please try again."
+        }
+      },
+      "edit": {
+        "title": "Edit customer",
+        "description": "Update the customer's contact details. Status, reservations and history are not changed.",
+        "fields": {
+          "firstName": "First name",
+          "lastName": "Last name",
+          "email": "Email",
+          "phone": "Phone"
+        },
+        "save": "Save changes",
+        "saving": "Saving...",
+        "cancel": "Cancel",
+        "success": "Customer details updated.",
+        "errors": {
+          "DUPLICATE_EMAIL": "Another customer already uses this email address.",
+          "INVALID_INPUT": "Check the submitted values and try again.",
+          "NOT_FOUND": "This customer no longer exists.",
+          "UNAUTHORIZED": "Your session is not authorized for this action.",
+          "FORBIDDEN": "Your account does not have permission to edit customers.",
+          "ERROR": "We could not update the customer. Please try again."
         }
       },
       "table": {
