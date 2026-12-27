@@ -723,6 +723,142 @@
           }
         }
       },
+      "taxonomy": {
+        "title": "Taxonomía vehicular",
+        "description": "Marcas, modelos y variantes usados para clasificar el inventario.",
+        "manage": "Gestionar taxonomía",
+        "counts": {
+          "makes": "Marcas",
+          "models": "Modelos",
+          "variants": "Variantes"
+        },
+        "pageTitle": "Taxonomía vehicular",
+        "pageDescription": "Crea, edita y elimina marcas, modelos y variantes. Los registros vinculados al inventario o con hijos no se pueden eliminar.",
+        "breadcrumb": {
+          "label": "Ruta de navegación",
+          "admin": "Admin",
+          "settings": "Configuración",
+          "current": "Taxonomía"
+        },
+        "tabs": {
+          "ariaLabel": "Niveles de taxonomía",
+          "makes": "Marcas",
+          "models": "Modelos",
+          "variants": "Variantes"
+        },
+        "search": {
+          "label": "Buscar en la taxonomía",
+          "placeholder": "Buscar por nombre...",
+          "clear": "Limpiar búsqueda"
+        },
+        "filters": {
+          "makeLabel": "Filtrar por marca",
+          "allMakes": "Todas las marcas",
+          "modelLabel": "Filtrar por modelo",
+          "allModels": "Todos los modelos"
+        },
+        "count": "{count, plural, one {# registro} other {# registros}}",
+        "create": {
+          "make": "Nueva marca",
+          "model": "Nuevo modelo",
+          "variant": "Nueva variante"
+        },
+        "table": {
+          "caption": "Lista de taxonomía vehicular",
+          "name": "Nombre",
+          "image": "Imagen del logo",
+          "make": "Marca",
+          "model": "Modelo",
+          "models": "Modelos",
+          "variants": "Variantes",
+          "years": "Años",
+          "classifieds": "Anuncios",
+          "actions": "Acciones",
+          "noImage": "Sin imagen",
+          "empty": {
+            "make": "Todavía no hay marcas.",
+            "model": "Todavía no hay modelos.",
+            "variant": "Todavía no hay variantes."
+          }
+        },
+        "actions": {
+          "label": "Acciones para {name}",
+          "menuLabel": "Acciones",
+          "usage": "{classifieds, plural, one {# anuncio} other {# anuncios}} · {children, plural, one {# hijo} other {# hijos}}",
+          "edit": "Editar",
+          "delete": "Eliminar",
+          "blocked": "Eliminación bloqueada: {reason}",
+          "confirmDelete": "¿Eliminar {name}? Esta acción no se puede deshacer.",
+          "deleting": "Eliminando...",
+          "deleted": "Registro eliminado."
+        },
+        "errors": {
+          "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+          "FORBIDDEN": "Tu cuenta no tiene permiso para gestionar la taxonomía.",
+          "INVALID_INPUT": "Revisa los valores enviados e inténtalo de nuevo.",
+          "INVALID_IMAGE": "Introduce una URL http(s) válida o una ruta que empiece por /.",
+          "INVALID_YEAR_RANGE": "Introduce años válidos donde el año final no sea anterior al inicial.",
+          "INVALID_PARENT": "Selecciona un registro padre existente.",
+          "NOT_FOUND": "Este registro ya no existe.",
+          "DUPLICATE_NAME": "Ya existe un registro con este nombre para el padre seleccionado.",
+          "HAS_MODELS": "Esta marca todavía tiene modelos.",
+          "HAS_VARIANTS": "Este modelo todavía tiene variantes.",
+          "HAS_CLASSIFIEDS": "Este registro se usa en anuncios y no se puede eliminar.",
+          "CONFLICT": "Otro cambio actualizó este registro antes. Refresca e inténtalo de nuevo.",
+          "ERROR": "No pudimos completar el cambio. Inténtalo de nuevo."
+        },
+        "form": {
+          "make": {
+            "createTitle": "Nueva marca",
+            "editTitle": "Editar marca",
+            "createDescription": "Añade una marca de vehículo. Deja el logo vacío para usar el logo automático.",
+            "editDescription": "Actualiza el nombre o el logo de la marca. Los registros vinculados al inventario están protegidos."
+          },
+          "model": {
+            "createTitle": "Nuevo modelo",
+            "editTitle": "Editar modelo",
+            "createDescription": "Añade un modelo a una marca existente.",
+            "editDescription": "Actualiza el nombre del modelo o muévelo a otra marca."
+          },
+          "variant": {
+            "createTitle": "Nueva variante",
+            "editTitle": "Editar variante",
+            "createDescription": "Añade una variante (equipamiento) con su rango de años de producción.",
+            "editDescription": "Actualiza el nombre, el modelo o el rango de años de la variante."
+          },
+          "fields": {
+            "name": "Nombre",
+            "image": "Imagen del logo",
+            "imagePlaceholder": "https://... o /ruta/al/logo.png",
+            "imageHint": "Déjalo vacío para usar el logo automático del nombre de la marca.",
+            "make": "Marca",
+            "makePlaceholder": "Selecciona una marca",
+            "model": "Modelo",
+            "modelPlaceholder": "Selecciona un modelo",
+            "yearStart": "Año inicial",
+            "yearEnd": "Año final"
+          },
+          "create": "Crear",
+          "save": "Guardar cambios",
+          "saving": "Guardando...",
+          "cancel": "Cancelar",
+          "errors": {
+            "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+            "FORBIDDEN": "Tu cuenta no tiene permiso para gestionar la taxonomía.",
+            "INVALID_INPUT": "Revisa los valores enviados e inténtalo de nuevo.",
+            "INVALID_IMAGE": "Introduce una URL http(s) válida o una ruta que empiece por /.",
+            "INVALID_YEAR_RANGE": "Introduce años válidos donde el año final no sea anterior al inicial.",
+            "INVALID_PARENT": "Selecciona un registro padre existente.",
+            "NOT_FOUND": "Este registro ya no existe.",
+            "DUPLICATE_NAME": "Ya existe un registro con este nombre para el padre seleccionado.",
+            "HAS_MODELS": "Esta marca todavía tiene modelos.",
+            "HAS_VARIANTS": "Este modelo todavía tiene variantes.",
+            "HAS_CLASSIFIEDS": "Este registro se usa en anuncios y no se puede eliminar.",
+            "CONFLICT": "Otro cambio actualizó este registro antes. Refresca e inténtalo de nuevo.",
+            "ERROR": "No pudimos guardar el registro. Inténtalo de nuevo."
+          }
+        }
+      },
       "locales": {
         "title": "Locales soportados",
         "description": "Idiomas servidos por next-intl en el sitio público y en el panel administrador.",
