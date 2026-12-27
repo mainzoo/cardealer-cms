@@ -623,8 +623,99 @@
       "locations": {
         "title": "Sedes activas",
         "description": "Concesionarios publicados actualmente en el sitio, con la zona horaria usada para mostrar sus horarios.",
-        "count": "{count, plural, one {# sede activa} other {# sedes activas}}",
-        "empty": "Todavía no hay sedes activas."
+        "manage": "Gestionar sedes",
+        "pageTitle": "Sedes",
+        "pageDescription": "Crea, edita y desactiva sedes del concesionario conservando el historial.",
+        "breadcrumb": {
+          "label": "Ruta de navegación",
+          "admin": "Admin",
+          "settings": "Configuración",
+          "current": "Sedes"
+        },
+        "create": "Nueva sede",
+        "count": "{count, plural, one {# sede} other {# sedes}}",
+        "empty": "Todavía no hay sedes activas.",
+        "status": {
+          "active": "Activa",
+          "inactive": "Inactiva"
+        },
+        "table": {
+          "caption": "Lista de sedes",
+          "name": "Sede",
+          "address": "Dirección",
+          "cityState": "Ciudad / Estado",
+          "phone": "Teléfono",
+          "classifieds": "Anuncios",
+          "reservations": "Reservas",
+          "status": "Estado",
+          "actions": "Acciones",
+          "empty": "Todavía no hay sedes.",
+          "noPhone": "Sin teléfono"
+        },
+        "actions": {
+          "label": "Acciones para {name}",
+          "menuLabel": "Acciones",
+          "current": "Actual",
+          "edit": "Editar sede",
+          "setActive": "Activar",
+          "setInactive": "Desactivar",
+          "saving": "Guardando...",
+          "statusUpdated": "Estado de la sede actualizado.",
+          "confirmDeactivate": "Esta sede tiene {classifieds, plural, one {# anuncio} other {# anuncios}} y {reservations, plural, one {# reserva} other {# reservas}}. Desactivarla la oculta de los formularios nuevos, pero conserva el historial. ¿Continuar?",
+          "confirmDeactivateEmpty": "¿Desactivar {name}? Dejará de aparecer en los formularios nuevos. El historial se conserva."
+        },
+        "errors": {
+          "DUPLICATE_SLUG": "Otra sede ya usa este slug.",
+          "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+          "FORBIDDEN": "Tu cuenta no tiene permiso para gestionar sedes.",
+          "NOT_FOUND": "Esta sede ya no existe.",
+          "INVALID_INPUT": "Revisa los valores enviados e inténtalo de nuevo.",
+          "CONFLICT": "Otro cambio actualizó esta sede antes. Refresca e inténtalo de nuevo.",
+          "ERROR": "No pudimos actualizar la sede. Inténtalo de nuevo."
+        },
+        "form": {
+          "createTitle": "Nueva sede",
+          "editTitle": "Editar sede",
+          "createDescription": "Añade una sede del concesionario. Se creará activa.",
+          "editDescription": "Actualiza los datos de la sede. El estado se gestiona desde el menú de acciones.",
+          "fields": {
+            "name": "Nombre",
+            "slug": "Slug",
+            "address": "Dirección",
+            "city": "Ciudad",
+            "state": "Estado",
+            "zipCode": "Código postal",
+            "country": "Código de país",
+            "timezone": "Zona horaria",
+            "email": "Correo electrónico",
+            "businessHours": "Horario de atención",
+            "latitude": "Latitud",
+            "longitude": "Longitud"
+          },
+          "phones": {
+            "title": "Teléfonos",
+            "hint": "Añade hasta 5 números. Marca uno como principal.",
+            "label": "Etiqueta",
+            "number": "Número de teléfono",
+            "primary": "Principal",
+            "whatsapp": "WhatsApp",
+            "add": "Añadir teléfono",
+            "remove": "Quitar teléfono {index}"
+          },
+          "create": "Crear sede",
+          "save": "Guardar cambios",
+          "saving": "Guardando...",
+          "cancel": "Cancelar",
+          "errors": {
+            "DUPLICATE_SLUG": "Otra sede ya usa este slug.",
+            "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+            "FORBIDDEN": "Tu cuenta no tiene permiso para gestionar sedes.",
+            "NOT_FOUND": "Esta sede ya no existe.",
+            "INVALID_INPUT": "Revisa los valores enviados e inténtalo de nuevo.",
+            "CONFLICT": "Otro cambio actualizó esta sede antes. Refresca e inténtalo de nuevo.",
+            "ERROR": "No pudimos guardar la sede. Inténtalo de nuevo."
+          }
+        }
       },
       "locales": {
         "title": "Locales soportados",
