@@ -15,6 +15,12 @@ import {
 import { ClassifiedsFilter } from "@/components/admin/classifieds/classifieds-filter";
 import { ClassifiedsPagination } from "@/components/admin/classifieds/classifieds-pagination";
 import {
+  DEFAULT_CLASSIFIED_SORT,
+  isClassifiedSort,
+  UNASSIGNED_LOCATION_FILTER,
+  type ClassifiedSort,
+} from "@/components/admin/classifieds/classifieds-query";
+import {
   ClassifiedsTable,
   type ClassifiedTableRow,
 } from "@/components/admin/classifieds/classifieds-table";
@@ -56,6 +62,45 @@ function readQuery(value: string | string[] | undefined): string | null {
   return trimmed === "" ? null : trimmed.slice(0, 120);
 }
 
+function readLocationFilter(
+  value: string | string[] | undefined,
+): number | "unassigned" | null {
+  const raw = Array.isArray(value) ? value[0] : value;
+
+  if (typeof raw !== "string") return null;
+
+  const trimmed = raw.trim();
+
+  if (trimmed === UNASSIGNED_LOCATION_FILTER) return "unassigned";
+  if (!/^\d+$/.test(trimmed)) return null;
+
+  const parsed = Number(trimmed);
+
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function readSort(value: string | string[] | undefined): ClassifiedSort {
+  const raw = Array.isArray(value) ? value[0] : value;
+
+  return typeof raw === "string" && isClassifiedSort(raw)
+    ? raw
+    : DEFAULT_CLASSIFIED_SORT;
+}
+
+function getOrderBy(
+  sort: ClassifiedSort,
+): Prisma.ClassifiedOrderByWithRelationInput[] {
+  switch (sort) {
+    case "created_asc":
+      return [{ createdAt: "asc" }, { id: "asc" }];
+    case "location_asc":
+      return [{ location: { name: "asc" } }, { id: "asc" }];
+    case "created_desc":
+    default:
+      return [{ createdAt: "desc" }, { id: "desc" }];
+  }
+}
+
 function ClassifiedsSkeleton() {
   return (
     <div aria-hidden="true" className="flex animate-pulse flex-col gap-4">
@@ -81,12 +126,20 @@ async function ClassifiedsContent({
   const resolved = await searchParams;
   const status = readStatus(resolved.status);
   const query = readQuery(resolved.q);
+  const locationFilter = readLocationFilter(resolved.locationId);
+  const sort = readSort(resolved.sort);
   const requestedPage = readPage(resolved.page);
 
   const where: Prisma.ClassifiedWhereInput = {};
 
   if (status !== null) {
     where.status = status;
+  }
+
+  if (locationFilter === "unassigned") {
+    where.locationId = null;
+  } else if (locationFilter !== null) {
+    where.locationId = locationFilter;
   }
 
   if (query !== null) {
@@ -125,18 +178,22 @@ async function ClassifiedsContent({
 
   const classifieds = await prisma.classified.findMany({
     where,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    orderBy: getOrderBy(sort),
     skip: (page - 1) * PAGE_SIZE,
     take: PAGE_SIZE,
     select: {
       id: true,
       slug: true,
       title: true,
+      vin: true,
       year: true,
       price: true,
+      odoReading: true,
+      odoUnit: true,
       status: true,
       make: { select: { name: true } },
       model: { select: { name: true } },
+      location: { select: { name: true } },
       images: {
         orderBy: [{ isMain: "desc" }, { id: "asc" }],
         take: 1,
@@ -167,6 +224,10 @@ async function ClassifiedsContent({
       imageAlt: image?.alt ?? title,
       status: classified.status,
       priceLabel: priceFormatter.format(classified.price),
+      vin: classified.vin,
+      odoReading: classified.odoReading,
+      odoUnit: classified.odoUnit,
+      locationName: classified.location?.name ?? null,
       activeReservations: classified.reservations.filter(
         (reservation) =>
           reservation.status === "PENDING" || reservation.status === "CONFIRMED",
@@ -181,7 +242,7 @@ async function ClassifiedsContent({
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
-          <ClassifiedsFilter />
+          <ClassifiedsFilter locations={locations} />
         </div>
         <CreateClassifiedDialog
           makes={makes}
@@ -191,7 +252,7 @@ async function ClassifiedsContent({
         />
       </div>
 
-      <ClassifiedsTable rows={rows} />
+      <ClassifiedsTable rows={rows} locale={locale} />
 
       <ClassifiedsPagination totalPages={totalPages} />
     </div>
