@@ -16,5 +16,6 @@ export const routes = {
     reservations: "/admin/reservations",
     settings: "/admin/settings",
     settingsLocations: "/admin/settings/locations",
+    settingsTaxonomy: "/admin/settings/taxonomy",
   },
 } as const;

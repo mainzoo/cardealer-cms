@@ -33,6 +33,7 @@ function SettingsSkeleton() {
     <div aria-hidden="true" className="grid animate-pulse gap-4 md:grid-cols-2">
       <div className="h-64 rounded-xl border border-border bg-card" />
       <div className="h-64 rounded-xl border border-border bg-card" />
+      <div className="h-64 rounded-xl border border-border bg-card" />
       <div className="h-48 rounded-xl border border-border bg-card md:col-span-2" />
     </div>
   );
@@ -48,18 +49,23 @@ async function SettingsContent() {
 
   await connection();
 
-  const locations = await prisma.location.findMany({
-    where: { isActive: true },
-    select: {
-      id: true,
-      name: true,
-      city: true,
-      state: true,
-      country: true,
-      timezone: true,
-    },
-    orderBy: { name: "asc" },
-  });
+  const [locations, makes, models, variants] = await Promise.all([
+    prisma.location.findMany({
+      where: { isActive: true },
+      select: {
+        id: true,
+        name: true,
+        city: true,
+        state: true,
+        country: true,
+        timezone: true,
+      },
+      orderBy: { name: "asc" },
+    }),
+    prisma.make.count(),
+    prisma.model.count(),
+    prisma.modelVariant.count(),
+  ]);
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
@@ -106,6 +112,44 @@ async function SettingsContent() {
               </ul>
             </>
           )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("taxonomy.title")}</CardTitle>
+          <CardDescription>{t("taxonomy.description")}</CardDescription>
+          <CardAction>
+            <Link
+              href={routes.admin.settingsTaxonomy}
+              className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              {t("taxonomy.manage")}
+            </Link>
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid grid-cols-3 gap-3">
+            {[
+              { key: "makes", label: t("taxonomy.counts.makes"), value: makes },
+              { key: "models", label: t("taxonomy.counts.models"), value: models },
+              {
+                key: "variants",
+                label: t("taxonomy.counts.variants"),
+                value: variants,
+              },
+            ].map((item) => (
+              <div
+                key={item.key}
+                className="rounded-lg border border-border px-3 py-2"
+              >
+                <dt className="text-xs text-muted-foreground">{item.label}</dt>
+                <dd className="text-lg font-semibold tabular-nums text-foreground">
+                  {item.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </CardContent>
       </Card>
 

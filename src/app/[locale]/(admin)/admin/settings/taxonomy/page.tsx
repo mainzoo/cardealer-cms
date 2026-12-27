@@ -1,0 +1,275 @@
+export const instant = false;
+
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { TaxonomyTable, type TaxonomyTableRow } from "@/components/admin/settings/taxonomy/taxonomy-table";
+import { TaxonomyToolbar } from "@/components/admin/settings/taxonomy/taxonomy-toolbar";
+import type {
+  TaxonomyMakeOption,
+  TaxonomyModelOption,
+} from "@/components/admin/settings/taxonomy/taxonomy-form-sheet";
+import { routes } from "@/config/routes";
+import { Link } from "@/i18n/navigation";
+import { prisma } from "@/lib/prisma";
+
+interface TaxonomyPageProps {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+type TaxonomyTab = "makes" | "models" | "variants";
+
+const TABS: readonly TaxonomyTab[] = ["makes", "models", "variants"];
+
+function readSingle(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
+}
+
+function readTab(value: string | string[] | undefined): TaxonomyTab {
+  const raw = readSingle(value);
+
+  return (TABS as readonly string[]).includes(raw)
+    ? (raw as TaxonomyTab)
+    : "makes";
+}
+
+function readPositiveInt(
+  value: string | string[] | undefined,
+): number | null {
+  const raw = readSingle(value).trim();
+
+  if (!/^\d+$/.test(raw)) return null;
+
+  const parsed = Number(raw);
+
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function TaxonomySkeleton() {
+  return (
+    <div aria-hidden="true" className="flex animate-pulse flex-col gap-4">
+      <div className="h-10 w-56 rounded-lg bg-muted" />
+      <div className="h-96 rounded-xl border border-border bg-card" />
+    </div>
+  );
+}
+
+async function TaxonomyContent({
+  searchParams,
+}: {
+  searchParams: TaxonomyPageProps["searchParams"];
+}) {
+  await connection();
+  const t = await getTranslations("Admin.settings.taxonomy");
+
+  const resolved = await searchParams;
+  const tab = readTab(resolved.tab);
+  const query = readSingle(resolved.q).trim();
+  const makeFilter = readPositiveInt(resolved.makeId);
+  const modelFilter = readPositiveInt(resolved.modelId);
+
+  const nameFilter = {
+    name: { contains: query, mode: "insensitive" as const },
+  };
+  const makeWhere = query === "" ? {} : nameFilter;
+  const modelWhere = {
+    ...(query === "" ? {} : nameFilter),
+    ...(makeFilter === null ? {} : { makeId: makeFilter }),
+  };
+  const variantWhere = {
+    ...(query === "" ? {} : nameFilter),
+    ...(modelFilter === null ? {} : { modelId: modelFilter }),
+    ...(makeFilter === null ? {} : { model: { makeId: makeFilter } }),
+  };
+
+  const [
+    makes,
+    models,
+    variants,
+    makeTotal,
+    modelTotal,
+    variantTotal,
+  ] = await Promise.all([
+    prisma.make.findMany({
+      where: makeWhere,
+      select: {
+        id: true,
+        name: true,
+        image: true,
+        _count: { select: { models: true, classifieds: true } },
+      },
+      orderBy: { name: "asc" },
+    }),
+    prisma.model.findMany({
+      where: modelWhere,
+      select: {
+        id: true,
+        name: true,
+        makeId: true,
+        make: { select: { name: true } },
+        _count: { select: { modelVariants: true, classifieds: true } },
+      },
+      orderBy: { name: "asc" },
+    }),
+    prisma.modelVariant.findMany({
+      where: variantWhere,
+      select: {
+        id: true,
+        name: true,
+        modelId: true,
+        yearStart: true,
+        yearEnd: true,
+        model: { select: { name: true, make: { select: { name: true } } } },
+        _count: { select: { classifieds: true } },
+      },
+      orderBy: { name: "asc" },
+    }),
+    prisma.make.count(),
+    prisma.model.count(),
+    prisma.modelVariant.count(),
+  ]);
+
+  // Los formularios necesitan todas las opciones, no solo las filtradas por el
+  // buscador; se cargan aparte para no depender del filtro de la tabla.
+  const [allMakes, allModels] = await Promise.all([
+    prisma.make.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    }),
+    prisma.model.findMany({
+      select: {
+        id: true,
+        name: true,
+        makeId: true,
+        make: { select: { name: true } },
+      },
+      orderBy: { name: "asc" },
+    }),
+  ]);
+
+  const formMakeOptions: TaxonomyMakeOption[] = allMakes;
+  const formModelOptions: TaxonomyModelOption[] = allModels
+    .map((model) => ({
+      id: model.id,
+      name: model.name,
+      makeId: model.makeId,
+      makeName: model.make.name,
+    }))
+    .sort(
+      (a, b) =>
+        a.makeName.localeCompare(b.makeName) || a.name.localeCompare(b.name),
+    );
+
+  let rows: TaxonomyTableRow[] = [];
+
+  if (tab === "makes") {
+    rows = makes.map((make) => ({
+      kind: "make",
+      id: make.id,
+      name: make.name,
+      image: make.image,
+      childCount: make._count.models,
+      classifiedsCount: make._count.classifieds,
+    }));
+  } else if (tab === "models") {
+    rows = models.map((model) => ({
+      kind: "model",
+      id: model.id,
+      name: model.name,
+      makeId: model.makeId,
+      parentName: model.make.name,
+      childCount: model._count.modelVariants,
+      classifiedsCount: model._count.classifieds,
+    }));
+  } else {
+    rows = variants.map((variant) => ({
+      kind: "variant",
+      id: variant.id,
+      name: variant.name,
+      modelId: variant.modelId,
+      parentName: variant.model.name,
+      makeName: variant.model.make.name,
+      yearStart: variant.yearStart,
+      yearEnd: variant.yearEnd,
+      classifiedsCount: variant._count.classifieds,
+    }));
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <TaxonomyToolbar
+        makeOptions={formMakeOptions}
+        modelOptions={formModelOptions}
+        totals={{
+          makes: makeTotal,
+          models: modelTotal,
+          variants: variantTotal,
+        }}
+      />
+      <p className="text-xs text-muted-foreground">
+        {t("count", { count: rows.length })}
+      </p>
+      <TaxonomyTable
+        kind={tab === "makes" ? "make" : tab === "models" ? "model" : "variant"}
+        rows={rows}
+        makeOptions={formMakeOptions}
+        modelOptions={formModelOptions}
+      />
+    </div>
+  );
+}
+
+export default async function AdminTaxonomyPage({
+  params,
+  searchParams,
+}: TaxonomyPageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
+  const t = await getTranslations("Admin.settings.taxonomy");
+
+  return (
+    <section className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="flex flex-col gap-2">
+        <Breadcrumb aria-label={t("breadcrumb.label")}>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink render={<Link href={routes.admin.dashboard} />}>
+                {t("breadcrumb.admin")}
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbLink render={<Link href={routes.admin.settings} />}>
+                {t("breadcrumb.settings")}
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>{t("breadcrumb.current")}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+        <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+          {t("pageTitle")}
+        </h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          {t("pageDescription")}
+        </p>
+      </div>
+      <Suspense fallback={<TaxonomySkeleton />}>
+        <TaxonomyContent searchParams={searchParams} />
+      </Suspense>
+    </section>
+  );
+}
+

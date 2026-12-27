@@ -723,6 +723,142 @@
           }
         }
       },
+      "taxonomy": {
+        "title": "Vehicle taxonomy",
+        "description": "Makes, models and variants used to classify inventory.",
+        "manage": "Manage taxonomy",
+        "counts": {
+          "makes": "Makes",
+          "models": "Models",
+          "variants": "Variants"
+        },
+        "pageTitle": "Vehicle taxonomy",
+        "pageDescription": "Create, edit and delete makes, models and variants. Records linked to inventory or child records cannot be deleted.",
+        "breadcrumb": {
+          "label": "Breadcrumb",
+          "admin": "Admin",
+          "settings": "Settings",
+          "current": "Taxonomy"
+        },
+        "tabs": {
+          "ariaLabel": "Taxonomy levels",
+          "makes": "Makes",
+          "models": "Models",
+          "variants": "Variants"
+        },
+        "search": {
+          "label": "Search taxonomy",
+          "placeholder": "Search by name...",
+          "clear": "Clear search"
+        },
+        "filters": {
+          "makeLabel": "Filter by make",
+          "allMakes": "All makes",
+          "modelLabel": "Filter by model",
+          "allModels": "All models"
+        },
+        "count": "{count, plural, one {# record} other {# records}}",
+        "create": {
+          "make": "New make",
+          "model": "New model",
+          "variant": "New variant"
+        },
+        "table": {
+          "caption": "Vehicle taxonomy list",
+          "name": "Name",
+          "image": "Logo image",
+          "make": "Make",
+          "model": "Model",
+          "models": "Models",
+          "variants": "Variants",
+          "years": "Years",
+          "classifieds": "Classifieds",
+          "actions": "Actions",
+          "noImage": "No image",
+          "empty": {
+            "make": "No makes yet.",
+            "model": "No models yet.",
+            "variant": "No variants yet."
+          }
+        },
+        "actions": {
+          "label": "Actions for {name}",
+          "menuLabel": "Actions",
+          "usage": "{classifieds, plural, one {# classified} other {# classifieds}} · {children, plural, one {# child} other {# children}}",
+          "edit": "Edit",
+          "delete": "Delete",
+          "blocked": "Delete blocked: {reason}",
+          "confirmDelete": "Delete {name}? This action cannot be undone.",
+          "deleting": "Deleting...",
+          "deleted": "Record deleted."
+        },
+        "errors": {
+          "UNAUTHORIZED": "Your session is not authorized for this action.",
+          "FORBIDDEN": "Your account does not have permission to manage the taxonomy.",
+          "INVALID_INPUT": "Check the submitted values and try again.",
+          "INVALID_IMAGE": "Enter a valid http(s) URL or a path starting with /.",
+          "INVALID_YEAR_RANGE": "Enter valid years where the end year is not earlier than the start year.",
+          "INVALID_PARENT": "Select an existing parent record.",
+          "NOT_FOUND": "This record no longer exists.",
+          "DUPLICATE_NAME": "A record with this name already exists for the selected parent.",
+          "HAS_MODELS": "This make still has models.",
+          "HAS_VARIANTS": "This model still has variants.",
+          "HAS_CLASSIFIEDS": "This record is used by classifieds and cannot be deleted.",
+          "CONFLICT": "Another change updated this record first. Refresh and try again.",
+          "ERROR": "We could not complete the change. Please try again."
+        },
+        "form": {
+          "make": {
+            "createTitle": "New make",
+            "editTitle": "Edit make",
+            "createDescription": "Add a vehicle make. Leave the logo empty to use the automatic logo.",
+            "editDescription": "Update the make name or logo. Records linked to inventory are protected."
+          },
+          "model": {
+            "createTitle": "New model",
+            "editTitle": "Edit model",
+            "createDescription": "Add a model to an existing make.",
+            "editDescription": "Update the model name or move it to another make."
+          },
+          "variant": {
+            "createTitle": "New variant",
+            "editTitle": "Edit variant",
+            "createDescription": "Add a variant (trim) with its production year range.",
+            "editDescription": "Update the variant name, model or production year range."
+          },
+          "fields": {
+            "name": "Name",
+            "image": "Logo image",
+            "imagePlaceholder": "https://... or /path/to/logo.png",
+            "imageHint": "Leave empty to use the automatic logo for the make name.",
+            "make": "Make",
+            "makePlaceholder": "Select a make",
+            "model": "Model",
+            "modelPlaceholder": "Select a model",
+            "yearStart": "Start year",
+            "yearEnd": "End year"
+          },
+          "create": "Create",
+          "save": "Save changes",
+          "saving": "Saving...",
+          "cancel": "Cancel",
+          "errors": {
+            "UNAUTHORIZED": "Your session is not authorized for this action.",
+            "FORBIDDEN": "Your account does not have permission to manage the taxonomy.",
+            "INVALID_INPUT": "Check the submitted values and try again.",
+            "INVALID_IMAGE": "Enter a valid http(s) URL or a path starting with /.",
+            "INVALID_YEAR_RANGE": "Enter valid years where the end year is not earlier than the start year.",
+            "INVALID_PARENT": "Select an existing parent record.",
+            "NOT_FOUND": "This record no longer exists.",
+            "DUPLICATE_NAME": "A record with this name already exists for the selected parent.",
+            "HAS_MODELS": "This make still has models.",
+            "HAS_VARIANTS": "This model still has variants.",
+            "HAS_CLASSIFIEDS": "This record is used by classifieds and cannot be deleted.",
+            "CONFLICT": "Another change updated this record first. Refresh and try again.",
+            "ERROR": "We could not save the record. Please try again."
+          }
+        }
+      },
       "locales": {
         "title": "Supported locales",
         "description": "Languages served by next-intl across the public site and the admin panel.",
