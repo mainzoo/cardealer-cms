@@ -877,6 +877,64 @@
         "noTimezone": "No timezone configured"
       }
     },
+    "account": {
+      "title": "Account",
+      "subtitle": "Update the email and password used to access the administration panel.",
+      "breadcrumb": {
+        "label": "Breadcrumb",
+        "admin": "Admin",
+        "current": "Account"
+      },
+      "summary": {
+        "title": "Profile",
+        "description": "Administrator details linked to this session.",
+        "email": "Email",
+        "role": "Role",
+        "location": "Location ID",
+        "noLocation": "Not assigned",
+        "roles": {
+          "ADMIN": "Administrator"
+        }
+      },
+      "email": {
+        "title": "Email address",
+        "description": "Change the email used to sign in. Confirm the change with your current password.",
+        "current": "Current email",
+        "new": "New email",
+        "newPlaceholder": "name@example.com",
+        "currentPassword": "Current password",
+        "currentPasswordHint": "Required to confirm this change.",
+        "submit": "Update email",
+        "saving": "Updating...",
+        "success": "Email updated. Use the new address the next time you sign in."
+      },
+      "password": {
+        "title": "Password",
+        "description": "Choose a strong password and revoke every active session.",
+        "current": "Current password",
+        "new": "New password",
+        "confirm": "Confirm new password",
+        "policy": "At least 10 characters, including uppercase, lowercase, a number and a symbol.",
+        "revokeWarning": "Changing your password revokes all active sessions, including this one. You will be signed out and asked to sign in again.",
+        "confirmRevocation": "Changing the password revokes all active sessions and signs you out. Continue?",
+        "submit": "Change password",
+        "saving": "Changing..."
+      },
+      "errors": {
+        "UNAUTHORIZED": "Your session is not authorized for this action.",
+        "FORBIDDEN": "Your account does not have permission to manage this profile.",
+        "INVALID_INPUT": "Check the submitted values and try again.",
+        "EMAIL_REQUIRED": "Enter your email address.",
+        "INVALID_EMAIL": "Enter a valid email address.",
+        "CURRENT_PASSWORD_REQUIRED": "Enter your current password.",
+        "INVALID_CURRENT_PASSWORD": "The current password is incorrect.",
+        "PASSWORD_POLICY": "Use at least 10 characters with uppercase, lowercase, a number and a symbol.",
+        "PASSWORD_MISMATCH": "The new password and its confirmation do not match.",
+        "DUPLICATE_EMAIL": "Another account already uses this email.",
+        "NOT_FOUND": "This account no longer exists.",
+        "ERROR": "We could not update your account. Please try again."
+      }
+    },
     "layout": {
       "sectionTitle": "Administration",
       "navigationLabel": "Admin navigation",

@@ -101,11 +101,17 @@ function SidebarNav({ collapsed, onNavigate }: SidebarNavProps) {
 function ProfileBlock({
   collapsed,
   userEmail,
+  onNavigate,
 }: {
   collapsed: boolean;
   userEmail?: string | undefined;
+  onNavigate?: (() => void) | undefined;
 }) {
   const t = useTranslations("Admin.layout");
+  const pathname = usePathname();
+  const isActive =
+    pathname === routes.admin.account ||
+    pathname.startsWith(`${routes.admin.account}/`);
   const label = userEmail
     ? t("signedInAs", { email: userEmail })
     : t("profileLabel");
@@ -119,19 +125,28 @@ function ProfileBlock({
 
   if (collapsed) {
     return (
-      <div
-        className="flex items-center justify-center"
+      <Link
+        href={routes.admin.account}
+        onClick={onNavigate}
         title={label}
         aria-label={label}
-        role="img"
+        aria-current={isActive ? "page" : undefined}
+        className="flex items-center justify-center rounded-full transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {avatar}
-      </div>
+      </Link>
     );
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-border bg-background/60 px-2 py-2">
+    <Link
+      href={routes.admin.account}
+      onClick={onNavigate}
+      title={label}
+      aria-label={label}
+      aria-current={isActive ? "page" : undefined}
+      className="flex items-center gap-2 rounded-lg border border-border bg-background/60 px-2 py-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
       {avatar}
       <div className="min-w-0">
         {userEmail && (
@@ -143,7 +158,7 @@ function ProfileBlock({
           {t("profileLabel")}
         </p>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -213,7 +228,11 @@ export function AdminSidebar({
           />
 
           <SheetFooter className="border-t border-border p-2">
-            <ProfileBlock collapsed={false} userEmail={userEmail} />
+            <ProfileBlock
+              collapsed={false}
+              userEmail={userEmail}
+              onNavigate={() => onMobileOpenChange(false)}
+            />
           </SheetFooter>
         </SheetContent>
       </Sheet>
