@@ -639,6 +639,12 @@
           "active": "Activa",
           "inactive": "Inactiva"
         },
+        "filters": {
+          "ariaLabel": "Filtrar sedes por estado",
+          "all": "Todas",
+          "active": "Activas",
+          "inactive": "Inactivas"
+        },
         "table": {
           "caption": "Lista de sedes",
           "name": "Sede",

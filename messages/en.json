@@ -639,6 +639,12 @@
           "active": "Active",
           "inactive": "Inactive"
         },
+        "filters": {
+          "ariaLabel": "Filter locations by status",
+          "all": "All",
+          "active": "Active",
+          "inactive": "Inactive"
+        },
         "table": {
           "caption": "Locations list",
           "name": "Location",

@@ -12,6 +12,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { LocationCreateButton } from "@/components/admin/settings/locations/location-create-button";
+import { LocationsFilter } from "@/components/admin/settings/locations/locations-filter";
 import {
   LocationsTable,
   type LocationTableRow,
@@ -26,6 +27,17 @@ import {
 
 interface LocationsPageProps {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+type LocationStatusFilter = "all" | "active" | "inactive";
+
+function readStatus(
+  value: string | string[] | undefined,
+): LocationStatusFilter {
+  const raw = Array.isArray(value) ? value[0] : value;
+
+  return raw === "active" || raw === "inactive" ? raw : "all";
 }
 
 function LocationsSkeleton() {
@@ -37,11 +49,24 @@ function LocationsSkeleton() {
   );
 }
 
-async function LocationsContent() {
+async function LocationsContent({
+  searchParams,
+}: {
+  searchParams: LocationsPageProps["searchParams"];
+}) {
   await connection();
   const t = await getTranslations("Admin.settings.locations");
 
+  const resolved = await searchParams;
+  const status = readStatus(resolved.status);
+
   const locations = await prisma.location.findMany({
+    where:
+      status === "active"
+        ? { isActive: true }
+        : status === "inactive"
+          ? { isActive: false }
+          : {},
     select: {
       id: true,
       name: true,
@@ -92,12 +117,13 @@ async function LocationsContent() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted-foreground">
-          {t("count", { count: rows.length })}
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <LocationsFilter />
         <LocationCreateButton />
       </div>
+      <p className="text-xs text-muted-foreground">
+        {t("count", { count: rows.length })}
+      </p>
       <LocationsTable rows={rows} />
     </div>
   );
@@ -105,6 +131,7 @@ async function LocationsContent() {
 
 export default async function AdminLocationsPage({
   params,
+  searchParams,
 }: LocationsPageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -141,7 +168,7 @@ export default async function AdminLocationsPage({
         </p>
       </div>
       <Suspense fallback={<LocationsSkeleton />}>
-        <LocationsContent />
+        <LocationsContent searchParams={searchParams} />
       </Suspense>
     </section>
   );
