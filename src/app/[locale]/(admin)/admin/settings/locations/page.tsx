@@ -117,7 +117,7 @@ async function LocationsContent({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:ml-auto sm:w-auto sm:gap-3">
         <LocationsFilter />
         <LocationCreateButton />
       </div>
