@@ -26,10 +26,10 @@ export async function PublicFooter() {
   const currentYear = 2026;
 
   return (
-    <footer className="relative border-t border-mv-cyan/40 bg-footer text-footer-foreground">
+    <footer className="relative border-t border-brand-primary/40 bg-footer text-footer-foreground">
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-[2px] bg-linear-to-r from-mv-cyan via-mv-pink to-mv-cyan"
+        className="absolute inset-x-0 top-0 h-[2px] bg-linear-to-r from-brand-primary via-brand-secondary to-brand-primary"
       />
       <div className="mx-auto w-full max-w-screen-2xl px-4 py-10 sm:px-6 lg:px-8">
         {/* Top 3-column grid */}
@@ -38,7 +38,7 @@ export async function PublicFooter() {
           <div className="flex flex-col gap-4">
             <Link
               href={routes.home}
-              className="text-xl font-bold tracking-tight text-footer-foreground transition-colors hover:text-mv-cyan"
+              className="text-xl font-bold tracking-tight text-footer-foreground transition-colors hover:text-brand-primary"
             >
               CarDealer CMS
             </Link>
@@ -55,7 +55,7 @@ export async function PublicFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={tFooter("socialLinkLabel", { name: social.name })}
-                    className="rounded-lg border border-white/15 bg-white/5 p-2 text-footer-foreground/80 transition-colors hover:border-mv-pink hover:bg-mv-pink/15 hover:text-mv-pink"
+                    className="rounded-lg border border-footer-foreground/15 bg-footer-foreground/5 p-2 text-footer-foreground/80 transition-colors hover:border-brand-secondary hover:bg-brand-secondary/15 hover:text-brand-secondary"
                   >
                     <IconComponent className="h-5 w-5" />
                   </a>
@@ -74,7 +74,7 @@ export async function PublicFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-footer-foreground/75 transition-colors hover:text-mv-cyan"
+                    className="text-sm text-footer-foreground/75 transition-colors hover:text-brand-primary"
                   >
                     {tNav(link.key)}
                   </Link>
@@ -96,7 +96,7 @@ export async function PublicFooter() {
         </div>
 
         {/* Bottom Legal & Corporate Info */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-6 text-center text-sm text-footer-foreground/70 sm:flex-row">
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-footer-foreground/15 pt-6 text-center text-sm text-footer-foreground/70 sm:flex-row">
           <p>&copy; {currentYear} CarDealer CMS. {tFooter("rights")}</p>
           <p className="text-xs">
             {tFooter("license")}

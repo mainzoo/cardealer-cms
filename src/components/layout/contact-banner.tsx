@@ -21,7 +21,7 @@ function ContactBannerFallback() {
   return (
     <div
       aria-hidden="true"
-      className="min-h-[420px] border-t border-contact-border bg-contact bg-linear-to-r from-contact via-mv-cyan-lighter/35 to-contact dark:via-mv-cyan-dark/25"
+      className="min-h-[420px] border-t border-contact-border bg-contact bg-linear-to-r from-contact via-brand-primary-lighter/35 to-contact dark:via-brand-primary-dark/25"
     />
   );
 }
@@ -33,7 +33,7 @@ async function ContactBannerContent() {
   ]);
 
   return (
-    <section className="relative overflow-hidden border-y border-contact-border bg-contact bg-linear-to-r from-contact via-mv-cyan-lighter/35 to-contact dark:from-contact dark:via-mv-cyan-dark/25 dark:to-contact text-contact-foreground py-12 lg:py-16">
+    <section className="relative overflow-hidden border-y border-contact-border bg-contact bg-linear-to-r from-contact via-brand-primary-lighter/35 to-contact dark:from-contact dark:via-brand-primary-dark/25 dark:to-contact text-contact-foreground py-12 lg:py-16">
       <div className="mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           <div className="flex justify-center lg:col-span-5">
@@ -42,7 +42,7 @@ async function ContactBannerContent() {
 
           <div className="flex flex-col gap-6 text-contact-foreground lg:col-span-7">
             <div className="space-y-2">
-              <span className="inline-flex items-center rounded-full border border-mv-pink-dark/30 bg-mv-pink-lighter/60 px-3 py-1 font-heading text-xs font-bold uppercase tracking-widest text-mv-pink-dark dark:border-mv-pink/40 dark:bg-mv-pink/15 dark:text-mv-pink">
+              <span className="inline-flex items-center rounded-full border border-brand-secondary-dark/30 bg-brand-secondary-lighter/60 px-3 py-1 font-heading text-xs font-bold uppercase tracking-widest text-brand-secondary-dark dark:border-brand-secondary/40 dark:bg-brand-secondary/15 dark:text-brand-secondary">
                 {t("badge")}
               </span>
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
@@ -58,14 +58,14 @@ async function ContactBannerContent() {
                 {locations.map((location) => (
                   <article
                     key={location.id}
-                    className="flex flex-col gap-4 rounded-2xl border border-mv-cyan-dark/25 bg-mv-white/90 p-4 text-mv-black shadow-sm transition-all duration-200 hover:border-mv-cyan-dark hover:shadow-md dark:border-mv-cyan/30 dark:bg-mv-black-light/85 dark:text-mv-white dark:hover:border-mv-cyan"
+                    className="flex flex-col gap-4 rounded-2xl border border-brand-primary-dark/25 bg-brand-light/90 p-4 text-brand-dark shadow-sm transition-all duration-200 hover:border-brand-primary-dark hover:shadow-md dark:border-brand-primary/30 dark:bg-brand-dark-soft/85 dark:text-brand-light dark:hover:border-brand-primary"
                   >
                     <h3 className="font-heading text-sm font-semibold uppercase tracking-wider">
                       {location.name}
                     </h3>
 
                     <div className="flex items-start gap-3">
-                      <div className="rounded-lg bg-mv-cyan-lighter/50 p-2 text-mv-cyan-dark dark:bg-mv-cyan-dark/25 dark:text-mv-cyan">
+                      <div className="rounded-lg bg-brand-primary-lighter/50 p-2 text-brand-primary-dark dark:bg-brand-primary-dark/25 dark:text-brand-primary">
                         <MapPin className="h-5 w-5" />
                       </div>
                       <div className="space-y-1">
@@ -81,7 +81,7 @@ async function ContactBannerContent() {
                     </div>
 
                     <div className="flex items-start gap-3">
-                      <div className="rounded-lg bg-mv-cyan-lighter/50 p-2 text-mv-cyan-dark dark:bg-mv-cyan-dark/25 dark:text-mv-cyan">
+                      <div className="rounded-lg bg-brand-primary-lighter/50 p-2 text-brand-primary-dark dark:bg-brand-primary-dark/25 dark:text-brand-primary">
                         <Phone className="h-5 w-5" />
                       </div>
                       <div className="space-y-2">
@@ -96,7 +96,7 @@ async function ContactBannerContent() {
                                 <li key={`${location.id}-${cleanPhone}`}>
                                   <a
                                     href={`tel:${cleanPhone}`}
-                                    className="block text-xs text-mv-black underline-offset-2 transition-colors hover:text-mv-cyan-dark hover:underline dark:text-mv-white dark:hover:text-mv-cyan"
+                                    className="block text-xs text-brand-dark underline-offset-2 transition-colors hover:text-brand-primary-dark hover:underline dark:text-brand-light dark:hover:text-brand-primary"
                                   >
                                     <span className="font-medium">
                                       {phone.label}:
@@ -117,7 +117,7 @@ async function ContactBannerContent() {
 
                     {location.businessHours ? (
                       <div className="mt-auto flex items-start gap-3 border-t border-border pt-3">
-                        <Clock className="mt-0.5 h-5 w-5 shrink-0 text-mv-cyan-dark dark:text-mv-cyan" />
+                        <Clock className="mt-0.5 h-5 w-5 shrink-0 text-brand-primary-dark dark:text-brand-primary" />
                         <div className="space-y-1">
                           <h4 className="font-heading text-xs font-semibold uppercase tracking-wider">
                             {t("businessHours")}
@@ -147,7 +147,7 @@ async function ContactBannerContent() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={t("socialLinkLabel", { name: social.name })}
-                    className="rounded-lg border border-mv-cyan-dark/25 bg-mv-white/90 p-2 text-mv-black transition-colors hover:border-mv-pink hover:text-mv-pink-dark dark:border-mv-cyan/30 dark:bg-mv-black-light dark:text-mv-white dark:hover:border-mv-pink dark:hover:text-mv-pink"
+                    className="rounded-lg border border-brand-primary-dark/25 bg-brand-light/90 p-2 text-brand-dark transition-colors hover:border-brand-secondary hover:text-brand-secondary-dark dark:border-brand-primary/30 dark:bg-brand-dark-soft dark:text-brand-light dark:hover:border-brand-secondary dark:hover:text-brand-secondary"
                   >
                     <IconComp className="h-4 w-4" />
                   </a>

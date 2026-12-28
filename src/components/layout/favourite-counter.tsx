@@ -41,13 +41,13 @@ export function FavouriteCounter({
       <Heart
         className={
           count > 0
-            ? "h-5 w-5 fill-mv-pink-dark text-mv-pink-dark"
+            ? "h-5 w-5 fill-brand-secondary-dark text-brand-secondary-dark"
             : "h-5 w-5 text-navbar-foreground"
         }
       />
       <span
         id="favourites-badge-count"
-        className={`absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-mv-pink text-[10px] font-bold text-mv-black ring-2 ring-background ${count > 0 ? "flex" : "hidden"}`}
+        className={`absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand-secondary text-[10px] font-bold text-brand-dark ring-2 ring-background ${count > 0 ? "flex" : "hidden"}`}
       >
         {count}
       </span>

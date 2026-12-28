@@ -60,7 +60,7 @@ export function ClassifiedCarousel({ images, title }: ClassifiedCarouselProps) {
   return (
     <div className="flex flex-col gap-4">
       {/* Main Image */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-inventory-border bg-mv-white-dark dark:bg-mv-black-light shadow-sm">
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-inventory-border bg-brand-light-muted dark:bg-brand-dark-soft shadow-sm">
         <VehicleImage
           placeholder="blur"
           blurDataURL={blurDataURL}
@@ -74,7 +74,7 @@ export function ClassifiedCarousel({ images, title }: ClassifiedCarouselProps) {
         />
 
         {/* Counter Badge */}
-        <div className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-md border border-white/15 bg-mv-black/80 px-2.5 py-1 text-xs font-medium text-mv-white backdrop-blur-xs">
+        <div className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-md border border-white/15 bg-brand-dark/80 px-2.5 py-1 text-xs font-medium text-brand-light backdrop-blur-xs">
           <ImageIcon className="size-3.5" />
           <span>
             {currentIndex + 1} / {safeImages.length}
@@ -88,7 +88,7 @@ export function ClassifiedCarousel({ images, title }: ClassifiedCarouselProps) {
               variant="secondary"
               size="icon"
               onClick={handlePrevious}
-              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-mv-black/70 text-mv-white backdrop-blur-md hover:bg-mv-cyan hover:text-mv-black hover:border-mv-cyan shadow-md"
+              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-brand-dark/70 text-brand-light backdrop-blur-md hover:bg-brand-primary hover:text-brand-dark hover:border-brand-primary shadow-md"
               aria-label={t("previousImage")}
             >
               <ChevronLeft className="size-5" />
@@ -97,7 +97,7 @@ export function ClassifiedCarousel({ images, title }: ClassifiedCarouselProps) {
               variant="secondary"
               size="icon"
               onClick={handleNext}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-mv-black/70 text-mv-white backdrop-blur-md hover:bg-mv-cyan hover:text-mv-black hover:border-mv-cyan shadow-md"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-brand-dark/70 text-brand-light backdrop-blur-md hover:bg-brand-primary hover:text-brand-dark hover:border-brand-primary shadow-md"
               aria-label={t("nextImage")}
             >
               <ChevronRight className="size-5" />
@@ -114,10 +114,10 @@ export function ClassifiedCarousel({ images, title }: ClassifiedCarouselProps) {
               key={img.id}
               onClick={() => setCurrentIndex(idx)}
               className={cn(
-                "relative aspect-[16/10] w-full overflow-hidden rounded-lg border-2 bg-mv-white-dark dark:bg-mv-black-light transition-all",
+                "relative aspect-[16/10] w-full overflow-hidden rounded-lg border-2 bg-brand-light-muted dark:bg-brand-dark-soft transition-all",
                 currentIndex === idx
-                  ? "border-mv-cyan ring-2 ring-mv-cyan/40 dark:border-mv-cyan"
-                  : "border-inventory-border opacity-75 hover:opacity-100 hover:border-mv-pink dark:hover:border-mv-pink transition-all"
+                  ? "border-brand-primary ring-2 ring-brand-primary/40 dark:border-brand-primary"
+                  : "border-inventory-border opacity-75 hover:opacity-100 hover:border-brand-secondary dark:hover:border-brand-secondary transition-all"
               )}
             >
               <VehicleImage

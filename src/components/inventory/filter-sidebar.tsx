@@ -75,7 +75,7 @@ function DebouncedSearchInput({
     <div className="relative">
       <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
       <Input
-        className="pl-9 border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:bg-transparent dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35"
+        className="pl-9 border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:bg-transparent dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35"
         aria-label={t("searchPlaceholder")}
         placeholder={t("searchPlaceholder")}
         value={value}
@@ -199,7 +199,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
           variant="ghost"
           size="sm"
           onClick={clearFilters}
-          className="text-mv-pink-dark hover:bg-mv-pink-lighter/50 hover:text-mv-pink-dark dark:text-mv-pink dark:hover:bg-mv-pink/15 dark:hover:text-mv-pink"
+          className="text-brand-secondary-dark hover:bg-brand-secondary-lighter/50 hover:text-brand-secondary-dark dark:text-brand-secondary dark:hover:bg-brand-secondary/15 dark:hover:text-brand-secondary"
         >
           {t("resetFilters")}
         </Button>
@@ -220,7 +220,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
             value={filters.make ?? ""}
             onValueChange={(v) => handleFilterChange("make", v)}
           >
-            <SelectTrigger aria-label={t("make")} className="w-full border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35 dark:bg-transparent">
+            <SelectTrigger aria-label={t("make")} className="w-full border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35 dark:bg-transparent">
               <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent className="bg-inventory text-inventory-foreground border-inventory-border">
@@ -241,7 +241,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
             value={filters.model ?? ""}
             onValueChange={(v) => handleFilterChange("model", v)}
           >
-            <SelectTrigger aria-label={t("model")} className="w-full border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35 dark:bg-transparent">
+            <SelectTrigger aria-label={t("model")} className="w-full border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35 dark:bg-transparent">
               <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent className="bg-inventory text-inventory-foreground border-inventory-border">
@@ -264,7 +264,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
             value={filters.modelVariant ?? ""}
             onValueChange={(v) => handleFilterChange("modelVariant", v)}
           >
-            <SelectTrigger aria-label={t("modelVariant")} className="w-full border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35 dark:bg-transparent">
+            <SelectTrigger aria-label={t("modelVariant")} className="w-full border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35 dark:bg-transparent">
               <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent className="bg-inventory text-inventory-foreground border-inventory-border">
@@ -287,7 +287,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
                 handleFilterChange("minYear", v ? Number(v) : null)
               }
             >
-              <SelectTrigger aria-label={t("minYear")} className="w-full border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35 dark:bg-transparent">
+              <SelectTrigger aria-label={t("minYear")} className="w-full border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35 dark:bg-transparent">
                 <SelectValue placeholder={t("select")} />
               </SelectTrigger>
               <SelectContent className="bg-inventory text-inventory-foreground border-inventory-border">
@@ -305,7 +305,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
                 handleFilterChange("maxYear", v ? Number(v) : null)
               }
             >
-              <SelectTrigger aria-label={t("maxYear")} className="w-full border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35 dark:bg-transparent">
+              <SelectTrigger aria-label={t("maxYear")} className="w-full border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35 dark:bg-transparent">
                 <SelectValue placeholder={t("select")} />
               </SelectTrigger>
               <SelectContent className="bg-inventory text-inventory-foreground border-inventory-border">
@@ -329,7 +329,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
                 handleFilterChange("minPrice", v ? Number(v) : null)
               }
             >
-              <SelectTrigger aria-label={t("minPrice")} className="w-full border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35 dark:bg-transparent">
+              <SelectTrigger aria-label={t("minPrice")} className="w-full border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35 dark:bg-transparent">
                 <SelectValue placeholder={t("select")} />
               </SelectTrigger>
               <SelectContent className="bg-inventory text-inventory-foreground border-inventory-border">
@@ -347,7 +347,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
                 handleFilterChange("maxPrice", v ? Number(v) : null)
               }
             >
-              <SelectTrigger aria-label={t("maxPrice")} className="w-full border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35 dark:bg-transparent">
+              <SelectTrigger aria-label={t("maxPrice")} className="w-full border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35 dark:bg-transparent">
                 <SelectValue placeholder={t("select")} />
               </SelectTrigger>
               <SelectContent className="bg-inventory text-inventory-foreground border-inventory-border">
@@ -373,7 +373,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
                 handleFilterChange("minReading", v ? Number(v) : null)
               }
             >
-              <SelectTrigger aria-label={t("minReading")} className="w-full border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35 dark:bg-transparent">
+              <SelectTrigger aria-label={t("minReading")} className="w-full border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35 dark:bg-transparent">
                 <SelectValue placeholder={t("select")} />
               </SelectTrigger>
               <SelectContent className="bg-inventory text-inventory-foreground border-inventory-border">
@@ -391,7 +391,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
                 handleFilterChange("maxReading", v ? Number(v) : null)
               }
             >
-              <SelectTrigger aria-label={t("maxReading")} className="w-full border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35 dark:bg-transparent">
+              <SelectTrigger aria-label={t("maxReading")} className="w-full border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35 dark:bg-transparent">
                 <SelectValue placeholder={t("select")} />
               </SelectTrigger>
               <SelectContent className="bg-inventory text-inventory-foreground border-inventory-border">
@@ -414,7 +414,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
             value={filters.odoUnit ?? ""}
             onValueChange={(v) => handleFilterChange("odoUnit", v)}
           >
-            <SelectTrigger aria-label={t("odometerUnit")} className="w-full border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35 dark:bg-transparent">
+            <SelectTrigger aria-label={t("odometerUnit")} className="w-full border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35 dark:bg-transparent">
               <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent className="bg-inventory text-inventory-foreground border-inventory-border">
@@ -436,7 +436,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
             value={filters.transmission ?? ""}
             onValueChange={(v) => handleFilterChange("transmission", v)}
           >
-            <SelectTrigger aria-label={t("transmission")} className="w-full border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35 dark:bg-transparent">
+            <SelectTrigger aria-label={t("transmission")} className="w-full border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35 dark:bg-transparent">
               <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent className="bg-inventory text-inventory-foreground border-inventory-border">
@@ -456,7 +456,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
             value={filters.fuelType ?? ""}
             onValueChange={(v) => handleFilterChange("fuelType", v)}
           >
-            <SelectTrigger aria-label={t("fuelType")} className="w-full border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35 dark:bg-transparent">
+            <SelectTrigger aria-label={t("fuelType")} className="w-full border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35 dark:bg-transparent">
               <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent className="bg-inventory text-inventory-foreground border-inventory-border">
@@ -478,7 +478,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
             value={filters.drivetrain ?? ""}
             onValueChange={(v) => handleFilterChange("drivetrain", v)}
           >
-            <SelectTrigger aria-label={t("drivetrain")} className="w-full border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35 dark:bg-transparent">
+            <SelectTrigger aria-label={t("drivetrain")} className="w-full border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35 dark:bg-transparent">
               <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent className="bg-inventory text-inventory-foreground border-inventory-border">
@@ -498,7 +498,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
             value={filters.bodyType ?? ""}
             onValueChange={(v) => handleFilterChange("bodyType", v)}
           >
-            <SelectTrigger aria-label={t("bodyType")} className="w-full border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35 dark:bg-transparent">
+            <SelectTrigger aria-label={t("bodyType")} className="w-full border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35 dark:bg-transparent">
               <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent className="bg-inventory text-inventory-foreground border-inventory-border">
@@ -518,7 +518,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
             value={filters.color ?? ""}
             onValueChange={(v) => handleFilterChange("color", v)}
           >
-            <SelectTrigger aria-label={t("color")} className="w-full border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35 dark:bg-transparent">
+            <SelectTrigger aria-label={t("color")} className="w-full border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35 dark:bg-transparent">
               <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent className="bg-inventory text-inventory-foreground border-inventory-border">
@@ -540,7 +540,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
               handleFilterChange("doors", v ? Number(v) : null)
             }
           >
-            <SelectTrigger aria-label={t("doors")} className="w-full border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:focus-visible:border-mv-cyan dark:focus-visible:ring-mv-cyan/35 dark:bg-transparent">
+            <SelectTrigger aria-label={t("doors")} className="w-full border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:focus-visible:border-brand-primary dark:focus-visible:ring-brand-primary/35 dark:bg-transparent">
               <SelectValue placeholder={t("select")} />
             </SelectTrigger>
             <SelectContent className="bg-inventory text-inventory-foreground border-inventory-border">
@@ -566,7 +566,7 @@ export function FilterSidebar({ taxonomies }: { taxonomies: Taxonomies }) {
               <Button
                 variant="outline"
                 size="sm"
-                className="border-inventory-border bg-inventory text-inventory-foreground hover:border-mv-cyan hover:bg-mv-cyan-lighter/40 dark:border-inventory-border dark:bg-inventory dark:hover:border-mv-cyan dark:hover:bg-mv-cyan-dark/25"
+                className="border-inventory-border bg-inventory text-inventory-foreground hover:border-brand-primary hover:bg-brand-primary-lighter/40 dark:border-inventory-border dark:bg-inventory dark:hover:border-brand-primary dark:hover:bg-brand-primary-dark/25"
               >
                 <Filter className="mr-2 h-4 w-4" />
                 {t("mobileFilters")}

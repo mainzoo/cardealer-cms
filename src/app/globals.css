@@ -5,22 +5,28 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-mv-cyan: var(--mv-cyan);
-  --color-mv-cyan-dark: var(--mv-cyan-dark);
-  --color-mv-cyan-light: var(--mv-cyan-light);
-  --color-mv-cyan-lighter: var(--mv-cyan-lighter);
-  --color-mv-pink: var(--mv-pink);
-  --color-mv-pink-dark: var(--mv-pink-dark);
-  --color-mv-pink-light: var(--mv-pink-light);
-  --color-mv-pink-lighter: var(--mv-pink-lighter);
-  --color-mv-black: var(--mv-black);
-  --color-mv-black-dark: var(--mv-black-dark);
-  --color-mv-black-light: var(--mv-black-light);
-  --color-mv-black-lighter: var(--mv-black-lighter);
-  --color-mv-white: var(--mv-white);
-  --color-mv-white-dark: var(--mv-white-dark);
-  --color-mv-white-light: var(--mv-white-light);
-  --color-mv-white-lighter: var(--mv-white-lighter);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-dark: var(--brand-primary-dark);
+  --color-brand-primary-light: var(--brand-primary-light);
+  --color-brand-primary-lighter: var(--brand-primary-lighter);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-brand-secondary-dark: var(--brand-secondary-dark);
+  --color-brand-secondary-light: var(--brand-secondary-light);
+  --color-brand-secondary-lighter: var(--brand-secondary-lighter);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-dark-deep: var(--brand-dark-deep);
+  --color-brand-dark-soft: var(--brand-dark-soft);
+  --color-brand-dark-muted: var(--brand-dark-muted);
+  --color-brand-light: var(--brand-light);
+  --color-brand-light-muted: var(--brand-light-muted);
+  --color-brand-light-soft: var(--brand-light-soft);
+  --color-brand-light-strong: var(--brand-light-strong);
+  /* Slots de acento de marca (no colisionan con --accent de shadcn) */
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-hover: var(--brand-accent-hover);
+  --color-brand-accent-foreground: var(--brand-accent-foreground);
+  --color-brand-accent-soft: var(--brand-accent-soft);
+  --color-brand-accent-strong: var(--brand-accent-strong);
   --color-navbar: var(--navbar);
   --color-navbar-foreground: var(--navbar-foreground);
   --color-navbar-hover: var(--navbar-hover);
@@ -53,13 +59,19 @@
   --color-footer-foreground: var(--footer-foreground);
   --color-footer-hover: var(--footer-hover);
   --color-footer-border: var(--footer-border);
+  /* Slots administrativos: conservan la apariencia actual del panel */
+  --color-admin-canvas: var(--admin-canvas);
+  --color-admin-surface: var(--admin-surface);
+  --color-admin-foreground: var(--admin-foreground);
+  --color-admin-border: var(--admin-border);
+  --color-admin-nav-active: var(--admin-nav-active);
+  --color-admin-focus: var(--admin-focus);
   --font-heading: var(--font-heading), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-body: var(--font-body), system-ui, ui-sans-serif, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-heading);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -99,25 +111,40 @@
 }
 
 :root {
-  --mv-cyan: #0BD2D3;
-  --mv-cyan-dark: #069899;
-  --mv-cyan-light: #45E6E7;
-  --mv-cyan-lighter: #A5F6F7;
-  --mv-pink: #F990E8;
-  --mv-pink-dark: #C256B0;
-  --mv-pink-light: #FBB8F0;
-  --mv-pink-lighter: #FDE2F9;
-  --mv-black: #09090B;
-  --mv-black-dark: #000000;
-  --mv-black-light: #18181B;
-  --mv-black-lighter: #27272A;
-  --mv-white: #FFFFFF;
-  --mv-white-dark: #F4F4F5;
-  --mv-white-light: #FAFAFA;
-  --mv-white-lighter: #FFFFFF;
+  /* ---------------------------------------------------------------------
+   * 1. Primitivos agnósticos de marca (independientes del tema)
+   * ------------------------------------------------------------------ */
+  --brand-primary: #0BD2D3;
+  --brand-primary-dark: #069899;
+  --brand-primary-light: #45E6E7;
+  --brand-primary-lighter: #A5F6F7;
+  --brand-secondary: #F990E8;
+  --brand-secondary-dark: #C256B0;
+  --brand-secondary-light: #FBB8F0;
+  --brand-secondary-lighter: #FDE2F9;
+  --brand-dark: #09090B;
+  --brand-dark-deep: #000000;
+  --brand-dark-soft: #18181B;
+  --brand-dark-muted: #27272A;
+  --brand-light: #FFFFFF;
+  --brand-light-muted: #F4F4F5;
+  --brand-light-soft: #FAFAFA;
+  --brand-light-strong: #FFFFFF;
 
-  --background: var(--mv-white);
-  --foreground: var(--mv-black);
+  /* ---------------------------------------------------------------------
+   * 2. Slots de acento de marca (sin colisionar con --accent de shadcn)
+   * ------------------------------------------------------------------ */
+  --brand-accent: var(--brand-primary);
+  --brand-accent-hover: var(--brand-primary-light);
+  --brand-accent-foreground: var(--brand-dark);
+  --brand-accent-soft: var(--brand-primary-lighter);
+  --brand-accent-strong: var(--brand-primary-dark);
+
+  /* ---------------------------------------------------------------------
+   * 3. Tokens semánticos de shadcn
+   * ------------------------------------------------------------------ */
+  --background: var(--brand-light);
+  --foreground: var(--brand-dark);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -149,50 +176,66 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
 
-  --navbar: color-mix(in srgb, var(--mv-cyan) 82%, transparent);
-  --navbar-foreground: var(--mv-black);
-  --navbar-hover: var(--mv-cyan-light);
-  --navbar-border: color-mix(in srgb, var(--mv-cyan-dark) 45%, transparent);
+  /* ---------------------------------------------------------------------
+   * 4. Slots administrativos explícitos
+   * Mapeados a los semánticos actuales para conservar la apariencia.
+   * ------------------------------------------------------------------ */
+  --admin-canvas: var(--background);
+  --admin-surface: var(--card);
+  --admin-foreground: var(--foreground);
+  --admin-border: var(--border);
+  --admin-nav-active: var(--primary);
+  --admin-focus: var(--ring);
 
-  --smart-search: var(--mv-white-light);
-  --smart-search-foreground: var(--mv-black);
-  --smart-search-hover: var(--mv-cyan-lighter);
-  --smart-search-border: color-mix(in srgb, var(--mv-cyan-dark) 30%, var(--mv-white-dark));
+  /* ---------------------------------------------------------------------
+   * 5. Slots por sección (derivados de --brand-* / semánticos)
+   * ------------------------------------------------------------------ */
+  --navbar: color-mix(in srgb, var(--brand-primary) 82%, transparent);
+  --navbar-foreground: var(--brand-dark);
+  --navbar-hover: var(--brand-primary-light);
+  --navbar-border: color-mix(in srgb, var(--brand-primary-dark) 45%, transparent);
 
-  --brands: var(--mv-white);
-  --brands-foreground: var(--mv-black);
-  --brands-hover: var(--mv-pink-lighter);
-  --brands-border: color-mix(in srgb, var(--mv-pink-dark) 34%, var(--mv-white-dark));
+  --smart-search: var(--brand-light-soft);
+  --smart-search-foreground: var(--brand-dark);
+  --smart-search-hover: var(--brand-primary-lighter);
+  --smart-search-border: color-mix(in srgb, var(--brand-primary-dark) 30%, var(--brand-light-muted));
 
-  --stats: var(--mv-cyan-lighter);
-  --stats-foreground: var(--mv-black);
-  --stats-hover: var(--mv-cyan-light);
-  --stats-border: color-mix(in srgb, var(--mv-cyan-dark) 38%, var(--mv-white));
+  --brands: var(--brand-light);
+  --brands-foreground: var(--brand-dark);
+  --brands-hover: var(--brand-secondary-lighter);
+  --brands-border: color-mix(in srgb, var(--brand-secondary-dark) 34%, var(--brand-light-muted));
 
-  --body-types: var(--mv-white-light);
-  --body-types-foreground: var(--mv-black);
-  --body-types-hover: var(--mv-cyan-lighter);
-  --body-types-border: color-mix(in srgb, var(--mv-cyan-dark) 24%, var(--mv-white-dark));
+  --stats: var(--brand-primary-lighter);
+  --stats-foreground: var(--brand-dark);
+  --stats-hover: var(--brand-primary-light);
+  --stats-border: color-mix(in srgb, var(--brand-primary-dark) 38%, var(--brand-light));
 
-  --inventory: var(--mv-white);
-  --inventory-foreground: var(--mv-black);
-  --inventory-hover: var(--mv-pink-lighter);
-  --inventory-border: color-mix(in srgb, var(--mv-black-lighter) 18%, var(--mv-white));
+  --body-types: var(--brand-light-soft);
+  --body-types-foreground: var(--brand-dark);
+  --body-types-hover: var(--brand-primary-lighter);
+  --body-types-border: color-mix(in srgb, var(--brand-primary-dark) 24%, var(--brand-light-muted));
 
-  --contact: var(--mv-pink-lighter);
-  --contact-foreground: var(--mv-black);
-  --contact-hover: var(--mv-pink-light);
-  --contact-border: color-mix(in srgb, var(--mv-pink-dark) 32%, var(--mv-white));
+  --inventory: var(--brand-light);
+  --inventory-foreground: var(--brand-dark);
+  --inventory-hover: var(--brand-secondary-lighter);
+  --inventory-border: color-mix(in srgb, var(--brand-dark-muted) 18%, var(--brand-light));
 
-  --footer: var(--mv-black-light);
-  --footer-foreground: var(--mv-white);
-  --footer-hover: var(--mv-cyan);
-  --footer-border: var(--mv-black-lighter);
+  --contact: var(--brand-secondary-lighter);
+  --contact-foreground: var(--brand-dark);
+  --contact-hover: var(--brand-secondary-light);
+  --contact-border: color-mix(in srgb, var(--brand-secondary-dark) 32%, var(--brand-light));
+
+  --footer: var(--brand-dark-soft);
+  --footer-foreground: var(--brand-light);
+  --footer-hover: var(--brand-primary);
+  --footer-border: var(--brand-dark-muted);
 }
 
 .dark {
-  --background: var(--mv-black);
-  --foreground: var(--mv-white);
+  /* Primitivos de marca y slots de acento heredados de :root (agnósticos del tema). */
+  /* Tokens semánticos oscuros */
+  --background: var(--brand-dark);
+  --foreground: var(--brand-light);
 
   /* Tarjetas y menús desplegables un paso más claros */
   --card: oklch(0.278 0 0);
@@ -237,45 +280,54 @@
   --sidebar-border: oklch(1 0 0 / 11%);
   --sidebar-ring: oklch(0.60 0 0);
 
-  --navbar: color-mix(in srgb, var(--mv-cyan) 82%, transparent);
-  --navbar-foreground: var(--mv-black);
-  --navbar-hover: var(--mv-cyan-light);
-  --navbar-border: color-mix(in srgb, var(--mv-cyan-light) 55%, transparent);
+  /* Slots administrativos: resuelven los semánticos oscuros en cascada. */
+  --admin-canvas: var(--background);
+  --admin-surface: var(--card);
+  --admin-foreground: var(--foreground);
+  --admin-border: var(--border);
+  --admin-nav-active: var(--primary);
+  --admin-focus: var(--ring);
 
-  --smart-search: var(--mv-black-light);
-  --smart-search-foreground: var(--mv-white);
-  --smart-search-hover: color-mix(in srgb, var(--mv-cyan-dark) 28%, var(--mv-black-light));
-  --smart-search-border: color-mix(in srgb, var(--mv-cyan) 40%, var(--mv-black-lighter));
+  /* Slots por sección en tema oscuro (derivados de marca/semánticos). */
+  --navbar: color-mix(in srgb, var(--brand-primary) 82%, transparent);
+  --navbar-foreground: var(--brand-dark);
+  --navbar-hover: var(--brand-primary-light);
+  --navbar-border: color-mix(in srgb, var(--brand-primary-light) 55%, transparent);
 
-  --brands: var(--mv-black-light);
-  --brands-foreground: var(--mv-white);
-  --brands-hover: color-mix(in srgb, var(--mv-pink-dark) 30%, var(--mv-black-light));
-  --brands-border: color-mix(in srgb, var(--mv-pink-light) 36%, var(--mv-black-lighter));
+  --smart-search: var(--brand-dark-soft);
+  --smart-search-foreground: var(--brand-light);
+  --smart-search-hover: color-mix(in srgb, var(--brand-primary-dark) 28%, var(--brand-dark-soft));
+  --smart-search-border: color-mix(in srgb, var(--brand-primary) 40%, var(--brand-dark-muted));
 
-  --stats: color-mix(in srgb, var(--mv-cyan-dark) 30%, var(--mv-black-light));
-  --stats-foreground: var(--mv-white);
-  --stats-hover: color-mix(in srgb, var(--mv-cyan-dark) 46%, var(--mv-black-light));
-  --stats-border: color-mix(in srgb, var(--mv-cyan-light) 42%, var(--mv-black-lighter));
+  --brands: var(--brand-dark-soft);
+  --brands-foreground: var(--brand-light);
+  --brands-hover: color-mix(in srgb, var(--brand-secondary-dark) 30%, var(--brand-dark-soft));
+  --brands-border: color-mix(in srgb, var(--brand-secondary-light) 36%, var(--brand-dark-muted));
 
-  --body-types: var(--mv-black-light);
-  --body-types-foreground: var(--mv-white);
-  --body-types-hover: color-mix(in srgb, var(--mv-cyan-dark) 28%, var(--mv-black-light));
-  --body-types-border: color-mix(in srgb, var(--mv-cyan-light) 28%, var(--mv-black-lighter));
+  --stats: color-mix(in srgb, var(--brand-primary-dark) 30%, var(--brand-dark-soft));
+  --stats-foreground: var(--brand-light);
+  --stats-hover: color-mix(in srgb, var(--brand-primary-dark) 46%, var(--brand-dark-soft));
+  --stats-border: color-mix(in srgb, var(--brand-primary-light) 42%, var(--brand-dark-muted));
 
-  --inventory: var(--mv-black);
-  --inventory-foreground: var(--mv-white);
-  --inventory-hover: color-mix(in srgb, var(--mv-pink-dark) 28%, var(--mv-black-light));
-  --inventory-border: color-mix(in srgb, var(--mv-white) 16%, var(--mv-black-lighter));
+  --body-types: var(--brand-dark-soft);
+  --body-types-foreground: var(--brand-light);
+  --body-types-hover: color-mix(in srgb, var(--brand-primary-dark) 28%, var(--brand-dark-soft));
+  --body-types-border: color-mix(in srgb, var(--brand-primary-light) 28%, var(--brand-dark-muted));
 
-  --contact: color-mix(in srgb, var(--mv-pink-dark) 28%, var(--mv-black-light));
-  --contact-foreground: var(--mv-white);
-  --contact-hover: color-mix(in srgb, var(--mv-pink-dark) 44%, var(--mv-black-light));
-  --contact-border: color-mix(in srgb, var(--mv-pink-light) 36%, var(--mv-black-lighter));
+  --inventory: var(--brand-dark);
+  --inventory-foreground: var(--brand-light);
+  --inventory-hover: color-mix(in srgb, var(--brand-secondary-dark) 28%, var(--brand-dark-soft));
+  --inventory-border: color-mix(in srgb, var(--brand-light) 16%, var(--brand-dark-muted));
 
-  --footer: var(--mv-black-dark);
-  --footer-foreground: var(--mv-white);
-  --footer-hover: var(--mv-cyan-light);
-  --footer-border: var(--mv-black-lighter);
+  --contact: color-mix(in srgb, var(--brand-secondary-dark) 28%, var(--brand-dark-soft));
+  --contact-foreground: var(--brand-light);
+  --contact-hover: color-mix(in srgb, var(--brand-secondary-dark) 44%, var(--brand-dark-soft));
+  --contact-border: color-mix(in srgb, var(--brand-secondary-light) 36%, var(--brand-dark-muted));
+
+  --footer: var(--brand-dark-deep);
+  --footer-foreground: var(--brand-light);
+  --footer-hover: var(--brand-primary-light);
+  --footer-border: var(--brand-dark-muted);
 }
 
 @layer base {

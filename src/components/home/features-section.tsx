@@ -5,8 +5,8 @@ import { getTranslations } from "next-intl/server";
 type FeatureAccent = "cyan" | "pink";
 
 const accentClasses: Record<FeatureAccent, string> = {
-  cyan: "bg-mv-cyan-lighter/50 text-mv-cyan-dark dark:bg-mv-cyan-dark/25 dark:text-mv-cyan",
-  pink: "bg-mv-pink-lighter/60 text-mv-pink-dark dark:bg-mv-pink/15 dark:text-mv-pink",
+  cyan: "bg-brand-primary-lighter/50 text-brand-primary-dark dark:bg-brand-primary-dark/25 dark:text-brand-primary",
+  pink: "bg-brand-secondary-lighter/60 text-brand-secondary-dark dark:bg-brand-secondary/15 dark:text-brand-secondary",
 };
 
 const features: {
@@ -30,7 +30,7 @@ export async function FeaturesSection() {
       {features.map(({ key, icon: Icon, accent }) => (
         <div
           key={key}
-          className="flex flex-col gap-3 rounded-2xl border border-inventory-border bg-inventory p-6 text-inventory-foreground shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-mv-cyan hover:shadow-lg hover:shadow-mv-cyan/15 dark:hover:border-mv-pink dark:hover:shadow-mv-pink/15"
+          className="flex flex-col gap-3 rounded-2xl border border-inventory-border bg-inventory p-6 text-inventory-foreground shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-brand-primary hover:shadow-lg hover:shadow-brand-primary/15 dark:hover:border-brand-secondary dark:hover:shadow-brand-secondary/15"
         >
           <div
             className={`inline-flex size-12 items-center justify-center rounded-xl border border-inventory-border ${accentClasses[accent]}`}

@@ -32,7 +32,7 @@ function DesktopNavContent() {
             className={cn(
               "font-heading text-xs md:text-sm font-semibold uppercase tracking-wider transition-colors rounded-md px-2 py-1",
               isActive
-                ? "text-navbar-foreground font-semibold bg-navbar-hover shadow-[inset_0_-2px_0_var(--mv-pink)]"
+                ? "text-navbar-foreground font-semibold bg-navbar-hover shadow-[inset_0_-2px_0_var(--brand-secondary)]"
                 : "text-navbar-foreground/80 hover:text-navbar-foreground hover:bg-navbar-hover"
             )}
           >
@@ -89,7 +89,7 @@ function MobileNavContent() {
                   className={cn(
                     "flex items-center rounded-md px-3 py-2.5 font-heading text-base font-semibold uppercase tracking-wide transition-colors",
                     isActive
-                      ? "border-l-2 border-mv-pink bg-mv-pink/10 text-foreground font-semibold"
+                      ? "border-l-2 border-brand-secondary bg-brand-secondary/10 text-foreground font-semibold"
                       : "text-foreground/80 hover:bg-muted hover:text-foreground"
                   )}
                 >

@@ -38,8 +38,8 @@ export function InventoryLocationFilter({
         aria-pressed={activeSlug === "all"}
         className={`border px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
           activeSlug === "all"
-            ? "border-mv-cyan bg-mv-cyan text-mv-black font-semibold shadow-xs hover:bg-mv-cyan-light dark:border-mv-cyan dark:bg-mv-cyan dark:text-mv-black dark:hover:bg-mv-cyan-light"
-            : "border-inventory-border bg-inventory text-inventory-foreground hover:border-mv-cyan hover:bg-mv-cyan-lighter/40 dark:border-inventory-border dark:bg-inventory dark:hover:border-mv-cyan dark:hover:bg-mv-cyan-dark/25"
+            ? "border-brand-primary bg-brand-primary text-brand-dark font-semibold shadow-xs hover:bg-brand-primary-light dark:border-brand-primary dark:bg-brand-primary dark:text-brand-dark dark:hover:bg-brand-primary-light"
+            : "border-inventory-border bg-inventory text-inventory-foreground hover:border-brand-primary hover:bg-brand-primary-lighter/40 dark:border-inventory-border dark:bg-inventory dark:hover:border-brand-primary dark:hover:bg-brand-primary-dark/25"
         }`}
       >
         {tCommon("allLocations")}
@@ -52,8 +52,8 @@ export function InventoryLocationFilter({
           aria-pressed={activeSlug === loc.slug}
           className={`border px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
             activeSlug === loc.slug
-              ? "border-mv-cyan bg-mv-cyan text-mv-black font-semibold shadow-xs hover:bg-mv-cyan-light dark:border-mv-cyan dark:bg-mv-cyan dark:text-mv-black dark:hover:bg-mv-cyan-light"
-              : "border-inventory-border bg-inventory text-inventory-foreground hover:border-mv-cyan hover:bg-mv-cyan-lighter/40 dark:border-inventory-border dark:bg-inventory dark:hover:border-mv-cyan dark:hover:bg-mv-cyan-dark/25"
+              ? "border-brand-primary bg-brand-primary text-brand-dark font-semibold shadow-xs hover:bg-brand-primary-light dark:border-brand-primary dark:bg-brand-primary dark:text-brand-dark dark:hover:bg-brand-primary-light"
+              : "border-inventory-border bg-inventory text-inventory-foreground hover:border-brand-primary hover:bg-brand-primary-lighter/40 dark:border-inventory-border dark:bg-inventory dark:hover:border-brand-primary dark:hover:bg-brand-primary-dark/25"
           }`}
         >
           {loc.name}

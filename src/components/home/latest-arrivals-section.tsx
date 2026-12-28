@@ -21,10 +21,10 @@ interface LatestArrivalsSectionProps {
 }
 
 const controlClassName =
-  "static left-auto right-auto top-auto translate-y-0 border-inventory-border bg-inventory text-inventory-foreground hover:border-mv-cyan hover:bg-mv-cyan hover:text-mv-black dark:border-inventory-border dark:bg-inventory dark:hover:border-mv-cyan dark:hover:bg-mv-cyan dark:hover:text-mv-black";
+  "static left-auto right-auto top-auto translate-y-0 border-inventory-border bg-inventory text-inventory-foreground hover:border-brand-primary hover:bg-brand-primary hover:text-brand-dark dark:border-inventory-border dark:bg-inventory dark:hover:border-brand-primary dark:hover:bg-brand-primary dark:hover:text-brand-dark";
 
 const viewAllLinkClassName =
-  "group inline-flex items-center gap-1.5 text-sm font-medium text-mv-cyan-dark transition-colors hover:text-mv-cyan dark:text-mv-cyan dark:hover:text-mv-cyan-light";
+  "group inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary-dark transition-colors hover:text-brand-primary dark:text-brand-primary dark:hover:text-brand-primary-light";
 
 export async function LatestArrivalsSection({
   classifieds,
@@ -44,7 +44,7 @@ export async function LatestArrivalsSection({
     >
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-2">
-          <span className="inline-flex w-fit items-center rounded-full border border-mv-pink-dark/30 bg-mv-pink-lighter/60 px-3 py-1 text-xs font-semibold text-mv-pink-dark dark:border-mv-pink/40 dark:bg-mv-pink/15 dark:text-mv-pink">
+          <span className="inline-flex w-fit items-center rounded-full border border-brand-secondary-dark/30 bg-brand-secondary-lighter/60 px-3 py-1 text-xs font-semibold text-brand-secondary-dark dark:border-brand-secondary/40 dark:bg-brand-secondary/15 dark:text-brand-secondary">
             {isFallback ? t("badgeFallback") : t("badge")}
           </span>
           <h2 className="text-2xl font-bold tracking-tight text-inventory-foreground sm:text-3xl">

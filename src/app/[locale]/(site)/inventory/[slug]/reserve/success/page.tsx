@@ -20,7 +20,7 @@ export default async function ReserveSuccessPage({
   return (
     <div className="mx-auto w-full max-w-screen-2xl px-4 pt-8 sm:px-6 lg:px-8">
       <div className="mx-auto flex max-w-2xl flex-col items-center gap-6 rounded-2xl border border-inventory-border bg-inventory p-10 text-center text-inventory-foreground shadow-sm">
-        <div className="flex size-16 items-center justify-center rounded-full border border-mv-cyan-dark/30 bg-mv-cyan-lighter/50 text-mv-cyan-dark dark:border-mv-cyan/40 dark:bg-mv-cyan/15 dark:text-mv-cyan">
+        <div className="flex size-16 items-center justify-center rounded-full border border-brand-primary-dark/30 bg-brand-primary-lighter/50 text-brand-primary-dark dark:border-brand-primary/40 dark:bg-brand-primary/15 dark:text-brand-primary">
           <CheckCircle2 className="size-8" />
         </div>
         <div className="flex flex-col gap-2">
@@ -33,7 +33,7 @@ export default async function ReserveSuccessPage({
         </div>
         <div className="flex w-full flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
           <Button
-            className="w-full bg-mv-cyan font-semibold text-mv-black shadow-md shadow-mv-cyan/20 hover:bg-mv-cyan-light sm:w-auto"
+            className="w-full bg-brand-primary font-semibold text-brand-dark shadow-md shadow-brand-primary/20 hover:bg-brand-primary-light sm:w-auto"
             nativeButton={false}
             render={<Link href={routes.singleClassified(slug)} />}
           >
@@ -41,7 +41,7 @@ export default async function ReserveSuccessPage({
           </Button>
           <Button
             variant="outline"
-            className="w-full border-mv-cyan-dark/50 bg-transparent text-mv-cyan-dark hover:bg-mv-cyan-lighter/40 dark:border-mv-cyan/50 dark:bg-transparent dark:text-mv-cyan dark:hover:bg-mv-cyan/15 sm:w-auto"
+            className="w-full border-brand-primary-dark/50 bg-transparent text-brand-primary-dark hover:bg-brand-primary-lighter/40 dark:border-brand-primary/50 dark:bg-transparent dark:text-brand-primary dark:hover:bg-brand-primary/15 sm:w-auto"
             nativeButton={false}
             render={<Link href={routes.inventory} />}
           >
