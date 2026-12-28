@@ -155,6 +155,34 @@ async function SettingsContent() {
 
       <Card variant="admin">
         <CardHeader>
+          <CardTitle>{t("appearance.title")}</CardTitle>
+          <CardDescription>{t("appearance.description")}</CardDescription>
+          <CardAction>
+            <Link
+              href={routes.admin.settingsAppearance}
+              className="text-xs font-semibold text-admin-accent-ink underline-offset-4 hover:underline"
+            >
+              {t("appearance.manage")}
+            </Link>
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span
+              aria-hidden="true"
+              className="size-4 rounded-full border border-admin-border bg-brand-primary"
+            />
+            <span
+              aria-hidden="true"
+              className="size-4 rounded-full border border-admin-border bg-brand-secondary"
+            />
+            <span>{t("appearance.preview")}</span>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card variant="admin">
+        <CardHeader>
           <CardTitle>{t("locales.title")}</CardTitle>
           <CardDescription>{t("locales.description")}</CardDescription>
         </CardHeader>

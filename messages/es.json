@@ -901,6 +901,43 @@
       },
       "values": {
         "noTimezone": "Sin zona horaria configurada"
+      },
+      "appearance": {
+        "title": "Apariencia",
+        "description": "Elige el preset de paleta global aplicado a la vitrina pública y al panel de administración.",
+        "manage": "Gestionar apariencia",
+        "preview": "Vista previa de la paleta de marca",
+        "pageTitle": "Apariencia",
+        "pageDescription": "Selecciona la paleta de color del sitio. El preset se guarda globalmente y se aplica al guardar.",
+        "breadcrumb": {
+          "label": "Ruta de navegación",
+          "admin": "Admin",
+          "settings": "Configuración",
+          "current": "Apariencia"
+        },
+        "cardTitle": "Paleta de color",
+        "cardDescription": "Los presets actualizan los acentos de marca, la navegación activa y los estados de foco manteniendo las superficies neutras.",
+        "choose": "Elige un preset de paleta",
+        "active": "Activo",
+        "hint": "Solo puede haber un preset activo. El cambio se aplica a ambos idiomas.",
+        "success": "Preset de apariencia actualizado.",
+        "applying": "Aplicando preset...",
+        "presets": {
+          "grayscale": {
+            "name": "Escala de grises",
+            "description": "Paleta monocroma neutra con superficies de alto contraste para un catálogo sobrio."
+          },
+          "miami-vice": {
+            "name": "Miami Vice",
+            "description": "Acentos cian y rosa inspirados en la vitrina pública."
+          }
+        },
+        "errors": {
+          "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+          "FORBIDDEN": "Tu cuenta no tiene permiso para gestionar la apariencia.",
+          "INVALID_INPUT": "Selecciona un preset de paleta válido.",
+          "ERROR": "No pudimos actualizar el preset de apariencia. Inténtalo de nuevo."
+        }
       }
     },
     "account": {

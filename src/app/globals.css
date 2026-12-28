@@ -117,36 +117,7 @@
 
 :root {
   /* ---------------------------------------------------------------------
-   * 1. Primitivos agnósticos de marca (independientes del tema)
-   * ------------------------------------------------------------------ */
-  --brand-primary: #0BD2D3;
-  --brand-primary-dark: #069899;
-  --brand-primary-light: #45E6E7;
-  --brand-primary-lighter: #A5F6F7;
-  --brand-secondary: #F990E8;
-  --brand-secondary-dark: #C256B0;
-  --brand-secondary-light: #FBB8F0;
-  --brand-secondary-lighter: #FDE2F9;
-  --brand-dark: #09090B;
-  --brand-dark-deep: #000000;
-  --brand-dark-soft: #18181B;
-  --brand-dark-muted: #27272A;
-  --brand-light: #FFFFFF;
-  --brand-light-muted: #F4F4F5;
-  --brand-light-soft: #FAFAFA;
-  --brand-light-strong: #FFFFFF;
-
-  /* ---------------------------------------------------------------------
-   * 2. Slots de acento de marca (sin colisionar con --accent de shadcn)
-   * ------------------------------------------------------------------ */
-  --brand-accent: var(--brand-primary);
-  --brand-accent-hover: var(--brand-primary-light);
-  --brand-accent-foreground: var(--brand-dark);
-  --brand-accent-soft: var(--brand-primary-lighter);
-  --brand-accent-strong: var(--brand-primary-dark);
-
-  /* ---------------------------------------------------------------------
-   * 3. Tokens semánticos de shadcn
+   * Tokens semánticos base (neutros, independientes del preset)
    * ------------------------------------------------------------------ */
   --background: var(--brand-light);
   --foreground: var(--brand-dark);
@@ -181,31 +152,91 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
 
-  /* ---------------------------------------------------------------------
-   * 4. Slots administrativos explícitos
-   * Acento con el cian exacto de la vitrina (`--brand-primary`) y texto
-   * oscuro de marca, con contraste verificado:
-   * - `admin-foreground` oscuro sobre nav/acción (`#0BD2D3`): 10.59:1 (AAA)
-   * - `admin-accent-ink` (cian oscuro) sobre canvas/surface: 5.34:1 / 5.57:1
-   * - `admin-accent-ink` sobre tinte al 10%: 5.17:1
-   * - bordes sobre canvas: 4.63:1; foco (cian oscuro) sobre canvas: 5.34:1
-   * - `text-muted-foreground` sobre `hover-soft`: 4.56:1
-   * ------------------------------------------------------------------ */
+  /* Neutros administrativos compartidos por todos los presets */
   --admin-canvas: #FAFAFA;
   --admin-surface: #FFFFFF;
   --admin-foreground: #09090B;
   --admin-border: #71717A;
-  --admin-nav-active: var(--brand-primary);
-  --admin-nav-active-foreground: var(--brand-dark);
-  --admin-action: var(--brand-primary);
-  --admin-action-foreground: var(--brand-dark);
-  --admin-hover-soft: #E9FCFD;
-  --admin-focus: #067476;
-  --admin-accent-ink: #067476;
+}
 
+.dark {
   /* ---------------------------------------------------------------------
-   * 5. Slots por sección (derivados de --brand-* / semánticos)
+   * Tokens semánticos oscuros (neutros, independientes del preset)
    * ------------------------------------------------------------------ */
+  --background: var(--brand-dark);
+  --foreground: var(--brand-light);
+  --card: oklch(0.278 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.278 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.935 0 0);
+  --primary-foreground: oklch(0.235 0 0);
+  --secondary: oklch(0.325 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.315 0 0);
+  --muted-foreground: oklch(0.735 0 0);
+  --accent: oklch(0.345 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.68 0.19 22.2);
+  --border: oklch(1 0 0 / 11%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.60 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.62 0 0);
+  --chart-3: oklch(0.48 0 0);
+  --chart-4: oklch(0.38 0 0);
+  --chart-5: oklch(0.29 0 0);
+  --sidebar: oklch(0.26 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.55 0.22 264.4);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.325 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 11%);
+  --sidebar-ring: oklch(0.60 0 0);
+
+  /* Neutros administrativos compartidos por todos los presets */
+  --admin-canvas: #09090B;
+  --admin-surface: #18181B;
+  --admin-foreground: #FAFAFA;
+  --admin-border: #71717A;
+}
+
+/* ---------------------------------------------------------------------
+ * Preset: Grayscale — claro
+ * ------------------------------------------------------------------ */
+:root[data-theme-preset="grayscale"] {
+  --brand-primary: #E4E4E7;
+  --brand-primary-dark: #18181B;
+  --brand-primary-light: #F4F4F5;
+  --brand-primary-lighter: #FAFAFA;
+  --brand-secondary: #D4D4D8;
+  --brand-secondary-dark: #27272A;
+  --brand-secondary-light: #E4E4E7;
+  --brand-secondary-lighter: #F4F4F5;
+  --brand-dark: #09090B;
+  --brand-dark-deep: #000000;
+  --brand-dark-soft: #18181B;
+  --brand-dark-muted: #27272A;
+  --brand-light: #FFFFFF;
+  --brand-light-muted: #F4F4F5;
+  --brand-light-soft: #FAFAFA;
+  --brand-light-strong: #FFFFFF;
+
+  --brand-accent: var(--brand-primary);
+  --brand-accent-hover: var(--brand-primary-light);
+  --brand-accent-foreground: var(--brand-dark);
+  --brand-accent-soft: var(--brand-primary-lighter);
+  --brand-accent-strong: var(--brand-primary-dark);
+
+  --admin-nav-active: #27272A;
+  --admin-nav-active-foreground: #FAFAFA;
+  --admin-action: #27272A;
+  --admin-action-foreground: #FAFAFA;
+  --admin-hover-soft: #F7F7F8;
+  --admin-focus: #3F3F46;
+  --admin-accent-ink: #27272A;
+
   --navbar: color-mix(in srgb, var(--brand-primary) 82%, transparent);
   --navbar-foreground: var(--brand-dark);
   --navbar-hover: var(--brand-primary-light);
@@ -247,64 +278,185 @@
   --footer-border: var(--brand-dark-muted);
 }
 
-.dark {
-  /* Primitivos de marca y slots de acento heredados de :root (agnósticos del tema). */
-  /* Tokens semánticos oscuros */
-  --background: var(--brand-dark);
-  --foreground: var(--brand-light);
+/* ---------------------------------------------------------------------
+ * Preset: Grayscale — oscuro
+ * ------------------------------------------------------------------ */
+:root.dark[data-theme-preset="grayscale"] {
+  --brand-primary: #E4E4E7;
+  --brand-primary-dark: #A1A1AA;
+  --brand-primary-light: #F4F4F5;
+  --brand-primary-lighter: #FAFAFA;
+  --brand-secondary: #D4D4D8;
+  --brand-secondary-dark: #A1A1AA;
+  --brand-secondary-light: #E4E4E7;
+  --brand-secondary-lighter: #FAFAFA;
+  --brand-dark: #09090B;
+  --brand-dark-deep: #000000;
+  --brand-dark-soft: #18181B;
+  --brand-dark-muted: #27272A;
+  --brand-light: #FFFFFF;
+  --brand-light-muted: #F4F4F5;
+  --brand-light-soft: #FAFAFA;
+  --brand-light-strong: #FFFFFF;
 
-  /* Tarjetas y menús desplegables un paso más claros */
-  --card: oklch(0.278 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.278 0 0);
-  --popover-foreground: oklch(0.985 0 0);
+  --brand-accent: var(--brand-primary);
+  --brand-accent-hover: var(--brand-primary-light);
+  --brand-accent-foreground: var(--brand-dark);
+  --brand-accent-soft: var(--brand-primary-lighter);
+  --brand-accent-strong: var(--brand-primary-dark);
 
-  /* Botones principales y elementos destacados */
-  --primary: oklch(0.935 0 0);
-  --primary-foreground: oklch(0.235 0 0);
+  --admin-nav-active: #E4E4E7;
+  --admin-nav-active-foreground: #09090B;
+  --admin-action: #E4E4E7;
+  --admin-action-foreground: #09090B;
+  --admin-hover-soft: #27272A;
+  --admin-focus: #E4E4E7;
+  --admin-accent-ink: #E4E4E7;
 
-  /* Superficies secundarias, hover y estados activos */
-  --secondary: oklch(0.325 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.315 0 0);
-  --muted-foreground: oklch(0.735 0 0);
-  --accent: oklch(0.345 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --navbar: color-mix(in srgb, var(--brand-primary) 82%, transparent);
+  --navbar-foreground: var(--brand-dark);
+  --navbar-hover: var(--brand-primary-light);
+  --navbar-border: color-mix(in srgb, var(--brand-primary-light) 55%, transparent);
 
-  /* Alertas y estados destructivos */
-  --destructive: oklch(0.68 0.19 22.2);
+  --smart-search: var(--brand-dark-soft);
+  --smart-search-foreground: var(--brand-light);
+  --smart-search-hover: color-mix(in srgb, var(--brand-primary-dark) 28%, var(--brand-dark-soft));
+  --smart-search-border: color-mix(in srgb, var(--brand-primary) 40%, var(--brand-dark-muted));
 
-  /* Bordes e inputs translúcidos */
-  --border: oklch(1 0 0 / 11%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.60 0 0);
+  --brands: var(--brand-dark-soft);
+  --brands-foreground: var(--brand-light);
+  --brands-hover: color-mix(in srgb, var(--brand-secondary-dark) 30%, var(--brand-dark-soft));
+  --brands-border: color-mix(in srgb, var(--brand-secondary-light) 36%, var(--brand-dark-muted));
 
-  /* Gráficas */
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.62 0 0);
-  --chart-3: oklch(0.48 0 0);
-  --chart-4: oklch(0.38 0 0);
-  --chart-5: oklch(0.29 0 0);
+  --stats: color-mix(in srgb, var(--brand-primary-dark) 30%, var(--brand-dark-soft));
+  --stats-foreground: var(--brand-light);
+  --stats-hover: color-mix(in srgb, var(--brand-primary-dark) 46%, var(--brand-dark-soft));
+  --stats-border: color-mix(in srgb, var(--brand-primary-light) 42%, var(--brand-dark-muted));
 
-  /* Barra lateral / filtros */
-  --sidebar: oklch(0.26 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.55 0.22 264.4);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.325 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 11%);
-  --sidebar-ring: oklch(0.60 0 0);
+  --body-types: var(--brand-dark-soft);
+  --body-types-foreground: var(--brand-light);
+  --body-types-hover: color-mix(in srgb, var(--brand-primary-dark) 28%, var(--brand-dark-soft));
+  --body-types-border: color-mix(in srgb, var(--brand-primary-light) 28%, var(--brand-dark-muted));
 
-  /* Slots administrativos oscuros (acentos revisados para contraste):
-   * - `nav-active-foreground` sobre `nav-active` y acción: 10.59:1
-   * - `foreground` sobre canvas/surface: 19.06:1 / 16.97:1
-   * - `border` sobre surface: 3.67:1; `focus` sobre canvas: 13.0:1
-   * ------------------------------------------------------------------ */
-  --admin-canvas: #09090B;
-  --admin-surface: #18181B;
-  --admin-foreground: #FAFAFA;
-  --admin-border: #71717A;
+  --inventory: var(--brand-dark);
+  --inventory-foreground: var(--brand-light);
+  --inventory-hover: color-mix(in srgb, var(--brand-secondary-dark) 28%, var(--brand-dark-soft));
+  --inventory-border: color-mix(in srgb, var(--brand-light) 16%, var(--brand-dark-muted));
+
+  --contact: color-mix(in srgb, var(--brand-secondary-dark) 28%, var(--brand-dark-soft));
+  --contact-foreground: var(--brand-light);
+  --contact-hover: color-mix(in srgb, var(--brand-secondary-dark) 44%, var(--brand-dark-soft));
+  --contact-border: color-mix(in srgb, var(--brand-secondary-light) 36%, var(--brand-dark-muted));
+
+  --footer: var(--brand-dark-deep);
+  --footer-foreground: var(--brand-light);
+  --footer-hover: var(--brand-primary-light);
+  --footer-border: var(--brand-dark-muted);
+}
+
+/* ---------------------------------------------------------------------
+ * Preset: Miami Vice — claro
+ * ------------------------------------------------------------------ */
+:root[data-theme-preset="miami-vice"] {
+  --brand-primary: #0BD2D3;
+  --brand-primary-dark: #069899;
+  --brand-primary-light: #45E6E7;
+  --brand-primary-lighter: #A5F6F7;
+  --brand-secondary: #F990E8;
+  --brand-secondary-dark: #C256B0;
+  --brand-secondary-light: #FBB8F0;
+  --brand-secondary-lighter: #FDE2F9;
+  --brand-dark: #09090B;
+  --brand-dark-deep: #000000;
+  --brand-dark-soft: #18181B;
+  --brand-dark-muted: #27272A;
+  --brand-light: #FFFFFF;
+  --brand-light-muted: #F4F4F5;
+  --brand-light-soft: #FAFAFA;
+  --brand-light-strong: #FFFFFF;
+
+  --brand-accent: var(--brand-primary);
+  --brand-accent-hover: var(--brand-primary-light);
+  --brand-accent-foreground: var(--brand-dark);
+  --brand-accent-soft: var(--brand-primary-lighter);
+  --brand-accent-strong: var(--brand-primary-dark);
+
+  --admin-nav-active: var(--brand-primary);
+  --admin-nav-active-foreground: var(--brand-dark);
+  --admin-action: var(--brand-primary);
+  --admin-action-foreground: var(--brand-dark);
+  --admin-hover-soft: #E9FCFD;
+  --admin-focus: #067476;
+  --admin-accent-ink: #067476;
+
+  --navbar: color-mix(in srgb, var(--brand-primary) 82%, transparent);
+  --navbar-foreground: var(--brand-dark);
+  --navbar-hover: var(--brand-primary-light);
+  --navbar-border: color-mix(in srgb, var(--brand-primary-dark) 45%, transparent);
+
+  --smart-search: var(--brand-light-soft);
+  --smart-search-foreground: var(--brand-dark);
+  --smart-search-hover: var(--brand-primary-lighter);
+  --smart-search-border: color-mix(in srgb, var(--brand-primary-dark) 30%, var(--brand-light-muted));
+
+  --brands: var(--brand-light);
+  --brands-foreground: var(--brand-dark);
+  --brands-hover: var(--brand-secondary-lighter);
+  --brands-border: color-mix(in srgb, var(--brand-secondary-dark) 34%, var(--brand-light-muted));
+
+  --stats: var(--brand-primary-lighter);
+  --stats-foreground: var(--brand-dark);
+  --stats-hover: var(--brand-primary-light);
+  --stats-border: color-mix(in srgb, var(--brand-primary-dark) 38%, var(--brand-light));
+
+  --body-types: var(--brand-light-soft);
+  --body-types-foreground: var(--brand-dark);
+  --body-types-hover: var(--brand-primary-lighter);
+  --body-types-border: color-mix(in srgb, var(--brand-primary-dark) 24%, var(--brand-light-muted));
+
+  --inventory: var(--brand-light);
+  --inventory-foreground: var(--brand-dark);
+  --inventory-hover: var(--brand-secondary-lighter);
+  --inventory-border: color-mix(in srgb, var(--brand-dark-muted) 18%, var(--brand-light));
+
+  --contact: var(--brand-secondary-lighter);
+  --contact-foreground: var(--brand-dark);
+  --contact-hover: var(--brand-secondary-light);
+  --contact-border: color-mix(in srgb, var(--brand-secondary-dark) 32%, var(--brand-light));
+
+  --footer: var(--brand-dark-soft);
+  --footer-foreground: var(--brand-light);
+  --footer-hover: var(--brand-primary);
+  --footer-border: var(--brand-dark-muted);
+}
+
+/* ---------------------------------------------------------------------
+ * Preset: Miami Vice — oscuro
+ * ------------------------------------------------------------------ */
+:root.dark[data-theme-preset="miami-vice"] {
+  --brand-primary: #0BD2D3;
+  --brand-primary-dark: #069899;
+  --brand-primary-light: #45E6E7;
+  --brand-primary-lighter: #A5F6F7;
+  --brand-secondary: #F990E8;
+  --brand-secondary-dark: #C256B0;
+  --brand-secondary-light: #FBB8F0;
+  --brand-secondary-lighter: #FDE2F9;
+  --brand-dark: #09090B;
+  --brand-dark-deep: #000000;
+  --brand-dark-soft: #18181B;
+  --brand-dark-muted: #27272A;
+  --brand-light: #FFFFFF;
+  --brand-light-muted: #F4F4F5;
+  --brand-light-soft: #FAFAFA;
+  --brand-light-strong: #FFFFFF;
+
+  --brand-accent: var(--brand-primary);
+  --brand-accent-hover: var(--brand-primary-light);
+  --brand-accent-foreground: var(--brand-dark);
+  --brand-accent-soft: var(--brand-primary-lighter);
+  --brand-accent-strong: var(--brand-primary-dark);
+
   --admin-nav-active: #0BD2D3;
   --admin-nav-active-foreground: #09090B;
   --admin-action: #0BD2D3;
@@ -313,7 +465,6 @@
   --admin-focus: #45E6E7;
   --admin-accent-ink: var(--brand-primary);
 
-  /* Slots por sección en tema oscuro (derivados de marca/semánticos). */
   --navbar: color-mix(in srgb, var(--brand-primary) 82%, transparent);
   --navbar-foreground: var(--brand-dark);
   --navbar-hover: var(--brand-primary-light);

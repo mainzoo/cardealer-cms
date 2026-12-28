@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import NextTopLoader from "nextjs-toploader";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { getThemePreset } from "@/lib/theme-preset.server";
 
 export const metadata: Metadata = {
   title: "Car Dealer CMS",
@@ -25,13 +26,20 @@ const roboto = Roboto({
   weight: "400",
 });
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const themePreset = await getThemePreset();
+
   return (
-    <html lang="en" className="h-full" suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme-preset={themePreset}
+      className="h-full"
+      suppressHydrationWarning
+    >
       <body
         className={cn(
           "min-h-full flex flex-col antialiased overscroll-none bg-background",
