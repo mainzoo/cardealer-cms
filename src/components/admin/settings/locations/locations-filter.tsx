@@ -47,9 +47,8 @@ export function LocationsFilter() {
             key={option.value}
             type="button"
             size="sm"
-            variant={isActive ? "admin" : "admin-outline"}
+            variant={isActive ? "admin-selected" : "admin-outline"}
             aria-pressed={isActive}
-            className="border-admin-border"
             onClick={() => handleChange(option.value)}
           >
             {option.label}

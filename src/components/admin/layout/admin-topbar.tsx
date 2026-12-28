@@ -97,7 +97,7 @@ export function AdminTopbar({
         <Link
           href={routes.home}
           aria-label={tAccount("backToSite")}
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-admin-hover-soft hover:text-admin-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus/50"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-admin-hover-soft hover:text-admin-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus"
         >
           <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
           <span className="hidden whitespace-nowrap sm:inline">

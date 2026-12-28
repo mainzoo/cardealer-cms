@@ -156,7 +156,7 @@ export function ReservationsFilter({ locations }: ReservationsFilterProps) {
             onClick={clearSearch}
             aria-label={t("search.clear")}
             title={t("search.clear")}
-            className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-admin-hover-soft hover:text-admin-foreground focus-visible:ring-3 focus-visible:ring-admin-focus/50 focus-visible:outline-none"
+            className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-admin-hover-soft hover:text-admin-foreground focus-visible:ring-3 focus-visible:ring-admin-focus focus-visible:outline-none"
           >
             <X className="size-3.5" aria-hidden="true" />
           </button>
@@ -234,9 +234,8 @@ export function ReservationsFilter({ locations }: ReservationsFilterProps) {
                 key={option.value}
                 type="button"
                 size="sm"
-                variant={isActive ? "admin" : "admin-outline"}
+                variant={isActive ? "admin-selected" : "admin-outline"}
                 aria-pressed={isActive}
-                className="border-admin-border"
                 onClick={() => handleStatusChange(option.value)}
               >
                 {option.label}

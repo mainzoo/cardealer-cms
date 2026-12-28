@@ -182,22 +182,24 @@
 
   /* ---------------------------------------------------------------------
    * 4. Slots administrativos explícitos
-   * Identidad de marca con contraste verificado:
+   * Acento cian derivado de la vitrina, con contraste verificado:
    * - texto normal `foreground` sobre `canvas`/`surface`: 19.06:1 / 19.9:1
-   * - `nav-active-foreground` sobre `nav-active` y acción: 8.14:1 (AAA)
-   * - `nav-active`/`action` como texto sobre canvas: 7.8:1 (AAA)
-   * - `border` sobre canvas: 4.63:1; `focus` sobre canvas: 7.8:1 (>= 3:1)
+   * - `nav-active-foreground` sobre `nav-active` y acción: 5.57:1 (AA)
+   * - `nav-active`/`action` como texto sobre canvas/surface: 5.34:1 / 5.57:1
+   * - badge sobre tinte al 10%: 4.84:1
+   * - `border` sobre canvas: 4.63:1; foco sólido sobre canvas: 5.34:1
+   * - `text-muted-foreground` sobre `hover-soft`: 4.56:1
    * ------------------------------------------------------------------ */
   --admin-canvas: #FAFAFA;
   --admin-surface: #FFFFFF;
   --admin-foreground: #09090B;
   --admin-border: #71717A;
-  --admin-nav-active: #03595A;
+  --admin-nav-active: #067476;
   --admin-nav-active-foreground: #FFFFFF;
-  --admin-action: #03595A;
+  --admin-action: #067476;
   --admin-action-foreground: #FFFFFF;
-  --admin-hover-soft: #F0FAFA;
-  --admin-focus: #03595A;
+  --admin-hover-soft: #E9FCFD;
+  --admin-focus: #067476;
 
   /* ---------------------------------------------------------------------
    * 5. Slots por sección (derivados de --brand-* / semánticos)

@@ -80,9 +80,9 @@ function SidebarNav({ collapsed, onNavigate }: SidebarNavProps) {
             title={collapsed ? item.label : undefined}
             className={cn(
               "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus/50",
+              "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus",
               isActive
-                ? "bg-admin-nav-active text-admin-nav-active-foreground hover:bg-admin-nav-active/90"
+                ? "bg-admin-nav-active text-admin-nav-active-foreground hover:bg-admin-nav-active/95"
                 : "text-muted-foreground hover:bg-admin-hover-soft hover:text-admin-foreground",
               collapsed && "justify-center px-2",
             )}
@@ -131,7 +131,7 @@ function ProfileBlock({
         title={label}
         aria-label={label}
         aria-current={isActive ? "page" : undefined}
-        className="flex items-center justify-center rounded-full transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus/50"
+        className="flex items-center justify-center rounded-full transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus"
       >
         {avatar}
       </Link>
@@ -145,7 +145,7 @@ function ProfileBlock({
       title={label}
       aria-label={label}
       aria-current={isActive ? "page" : undefined}
-      className="flex items-center gap-2 rounded-lg border border-admin-border bg-admin-canvas/60 px-2 py-2 transition-colors hover:bg-admin-hover-soft focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus/50"
+      className="flex items-center gap-2 rounded-lg border border-admin-border bg-admin-canvas/60 px-2 py-2 transition-colors hover:bg-admin-hover-soft focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus"
     >
       {avatar}
       <div className="min-w-0">

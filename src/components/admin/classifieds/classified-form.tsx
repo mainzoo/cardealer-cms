@@ -1138,7 +1138,7 @@ export function ClassifiedForm({
               <textarea
                 id="classified-description"
                 rows={3}
-                className={`min-h-20 w-full rounded-lg border border-admin-border bg-transparent px-2.5 py-2 text-sm text-admin-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-admin-focus focus-visible:ring-3 focus-visible:ring-admin-focus/50 ${vinRingClass(isVinApplied("description"))}`}
+                className={`min-h-20 w-full rounded-lg border border-admin-border bg-transparent px-2.5 py-2 text-sm text-admin-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-admin-focus focus-visible:ring-3 focus-visible:ring-admin-focus ${vinRingClass(isVinApplied("description"))}`}
                 {...register("description", {
                   onChange: () => clearVinApplied("description"),
                 })}
@@ -1477,7 +1477,7 @@ export function ClassifiedForm({
                 id="classified-features"
                 rows={2}
                 placeholder={t("form.fields.featuresPlaceholder")}
-                className={`min-h-16 w-full rounded-lg border border-admin-border bg-transparent px-2.5 py-2 text-sm text-admin-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-admin-focus focus-visible:ring-3 focus-visible:ring-admin-focus/50 ${vinRingClass(isVinApplied("features"))}`}
+                className={`min-h-16 w-full rounded-lg border border-admin-border bg-transparent px-2.5 py-2 text-sm text-admin-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-admin-focus focus-visible:ring-3 focus-visible:ring-admin-focus ${vinRingClass(isVinApplied("features"))}`}
                 {...register("featuresText", {
                   onChange: () => clearVinApplied("features"),
                 })}
