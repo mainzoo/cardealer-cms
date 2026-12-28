@@ -76,7 +76,7 @@ export function AdminKpiCard({
             className={cn(
               "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold tabular-nums",
               isNeutral && "bg-admin-hover-soft text-muted-foreground",
-              !isNeutral && isPositive && "bg-admin-nav-active/10 text-admin-nav-active",
+              !isNeutral && isPositive && "bg-admin-nav-active/10 text-admin-accent-ink",
               !isNeutral &&
                 !isPositive &&
                 "bg-destructive/10 text-destructive",
@@ -95,7 +95,7 @@ export function AdminKpiCard({
         )}
 
         {!hasChange && isNew && newLabel && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-admin-nav-active/10 px-2 py-0.5 font-semibold text-admin-nav-active">
+          <span className="inline-flex items-center gap-1 rounded-full bg-admin-nav-active/10 px-2 py-0.5 font-semibold text-admin-accent-ink">
             {newLabel}
           </span>
         )}

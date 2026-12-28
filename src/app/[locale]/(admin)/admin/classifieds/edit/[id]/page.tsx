@@ -117,7 +117,7 @@ async function EditClassifiedContent({ id: rawId }: { id: string }) {
         <CardContent>
           <Link
             href={routes.admin.classifieds}
-            className="text-xs font-semibold text-admin-nav-active underline-offset-4 hover:underline"
+            className="text-xs font-semibold text-admin-accent-ink underline-offset-4 hover:underline"
           >
             {t("edit.backToList")}
           </Link>
@@ -196,7 +196,7 @@ export default async function AdminEditClassifiedPage({
         </div>
         <Link
           href={routes.admin.classifieds}
-          className="text-xs font-semibold text-admin-nav-active underline-offset-4 hover:underline"
+          className="text-xs font-semibold text-admin-accent-ink underline-offset-4 hover:underline"
         >
           {t("edit.backToList")}
         </Link>

@@ -183,7 +183,7 @@ export function ClassifiedsTable({ rows, locale }: ClassifiedsTableProps) {
                   onChange={toggleAll}
                   disabled={eligibleRows.length === 0 || isPending}
                   aria-label={t("table.selectAll")}
-                  className="size-4 rounded border-admin-border accent-admin-action disabled:opacity-40"
+                  className="size-4 rounded border-admin-border accent-admin-focus disabled:opacity-40"
                 />
               </th>
               <th
@@ -262,7 +262,7 @@ export function ClassifiedsTable({ rows, locale }: ClassifiedsTableProps) {
                         title={
                           canDelete ? undefined : t("table.soldNotSelectable")
                         }
-                        className="size-4 rounded border-admin-border accent-admin-action disabled:opacity-40"
+                        className="size-4 rounded border-admin-border accent-admin-focus disabled:opacity-40"
                       />
                     </td>
                     <td className="px-3 py-3 align-middle">

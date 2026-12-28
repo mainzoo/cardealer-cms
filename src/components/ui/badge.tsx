@@ -9,7 +9,7 @@ const badgeVariants = cva(
       variant: {
         default: "border-transparent bg-primary/10 text-primary",
         admin:
-          "border-transparent bg-admin-nav-active/10 text-admin-nav-active",
+          "border-transparent bg-admin-nav-active/10 text-admin-accent-ink",
         "admin-outline": "border-admin-border text-admin-foreground",
         secondary: "border-transparent bg-muted text-muted-foreground",
         outline: "border-border text-foreground",

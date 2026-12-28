@@ -33,7 +33,7 @@ const toneStyles: Record<
   InventoryTone,
   { bar: string; badge: "admin" | "admin-outline" }
 > = {
-  live: { bar: "bg-admin-action", badge: "admin" },
+  live: { bar: "bg-admin-accent-ink", badge: "admin" },
   draft: { bar: "bg-admin-border", badge: "admin-outline" },
   sold: { bar: "bg-chart-3", badge: "admin-outline" },
 };

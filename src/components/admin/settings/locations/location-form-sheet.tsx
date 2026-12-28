@@ -408,7 +408,7 @@ export function LocationFormSheet({
                       checked={phone.isPrimary}
                       disabled={isPending}
                       onChange={() => setPrimaryPhone(phone.key)}
-                      className="size-3.5 accent-admin-action"
+                      className="size-3.5 accent-admin-focus"
                     />
                     {t("form.phones.primary")}
                   </label>
@@ -422,7 +422,7 @@ export function LocationFormSheet({
                           isWhatsapp: event.target.checked,
                         })
                       }
-                      className="size-3.5 accent-admin-action"
+                      className="size-3.5 accent-admin-focus"
                     />
                     {t("form.phones.whatsapp")}
                   </label>

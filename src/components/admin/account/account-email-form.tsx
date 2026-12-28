@@ -112,7 +112,7 @@ export function AccountEmailForm({ currentEmail }: AccountEmailFormProps) {
           role={feedback.success ? "status" : "alert"}
           className={
             feedback.success
-              ? "rounded-lg border border-admin-nav-active/20 bg-admin-nav-active/10 px-3 py-2 text-xs font-medium text-admin-nav-active"
+              ? "rounded-lg border border-admin-accent-ink/30 bg-admin-nav-active/10 px-3 py-2 text-xs font-medium text-admin-accent-ink"
               : "rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
           }
         >

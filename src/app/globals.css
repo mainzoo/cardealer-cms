@@ -70,6 +70,7 @@
   --color-admin-action-foreground: var(--admin-action-foreground);
   --color-admin-hover-soft: var(--admin-hover-soft);
   --color-admin-focus: var(--admin-focus);
+  --color-admin-accent-ink: var(--admin-accent-ink);
   --font-heading: var(--font-heading), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-body: var(--font-body), system-ui, ui-sans-serif, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --color-background: var(--background);
@@ -182,24 +183,25 @@
 
   /* ---------------------------------------------------------------------
    * 4. Slots administrativos explícitos
-   * Acento cian derivado de la vitrina, con contraste verificado:
-   * - texto normal `foreground` sobre `canvas`/`surface`: 19.06:1 / 19.9:1
-   * - `nav-active-foreground` sobre `nav-active` y acción: 5.57:1 (AA)
-   * - `nav-active`/`action` como texto sobre canvas/surface: 5.34:1 / 5.57:1
-   * - badge sobre tinte al 10%: 4.84:1
-   * - `border` sobre canvas: 4.63:1; foco sólido sobre canvas: 5.34:1
+   * Acento con el cian exacto de la vitrina (`--brand-primary`) y texto
+   * oscuro de marca, con contraste verificado:
+   * - `admin-foreground` oscuro sobre nav/acción (`#0BD2D3`): 10.59:1 (AAA)
+   * - `admin-accent-ink` (cian oscuro) sobre canvas/surface: 5.34:1 / 5.57:1
+   * - `admin-accent-ink` sobre tinte al 10%: 5.17:1
+   * - bordes sobre canvas: 4.63:1; foco (cian oscuro) sobre canvas: 5.34:1
    * - `text-muted-foreground` sobre `hover-soft`: 4.56:1
    * ------------------------------------------------------------------ */
   --admin-canvas: #FAFAFA;
   --admin-surface: #FFFFFF;
   --admin-foreground: #09090B;
   --admin-border: #71717A;
-  --admin-nav-active: #067476;
-  --admin-nav-active-foreground: #FFFFFF;
-  --admin-action: #067476;
-  --admin-action-foreground: #FFFFFF;
+  --admin-nav-active: var(--brand-primary);
+  --admin-nav-active-foreground: var(--brand-dark);
+  --admin-action: var(--brand-primary);
+  --admin-action-foreground: var(--brand-dark);
   --admin-hover-soft: #E9FCFD;
   --admin-focus: #067476;
+  --admin-accent-ink: #067476;
 
   /* ---------------------------------------------------------------------
    * 5. Slots por sección (derivados de --brand-* / semánticos)
@@ -309,6 +311,7 @@
   --admin-action-foreground: #09090B;
   --admin-hover-soft: #123638;
   --admin-focus: #45E6E7;
+  --admin-accent-ink: var(--brand-primary);
 
   /* Slots por sección en tema oscuro (derivados de marca/semánticos). */
   --navbar: color-mix(in srgb, var(--brand-primary) 82%, transparent);

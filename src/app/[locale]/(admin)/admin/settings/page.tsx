@@ -76,7 +76,7 @@ async function SettingsContent() {
           <CardAction>
             <Link
               href={routes.admin.settingsLocations}
-              className="text-xs font-semibold text-admin-nav-active underline-offset-4 hover:underline"
+              className="text-xs font-semibold text-admin-accent-ink underline-offset-4 hover:underline"
             >
               {t("locations.manage")}
             </Link>
@@ -122,7 +122,7 @@ async function SettingsContent() {
           <CardAction>
             <Link
               href={routes.admin.settingsTaxonomy}
-              className="text-xs font-semibold text-admin-nav-active underline-offset-4 hover:underline"
+              className="text-xs font-semibold text-admin-accent-ink underline-offset-4 hover:underline"
             >
               {t("taxonomy.manage")}
             </Link>
@@ -175,7 +175,7 @@ async function SettingsContent() {
                     {t(`locales.${locale}`)}
                   </span>
                   {isDefault && (
-                    <span className="rounded-full bg-admin-nav-active/10 px-2 py-0.5 text-[11px] font-semibold text-admin-nav-active">
+                    <span className="rounded-full bg-admin-nav-active/10 px-2 py-0.5 text-[11px] font-semibold text-admin-accent-ink">
                       {t("locales.default")}
                     </span>
                   )}

@@ -64,7 +64,7 @@ export function RecentCustomersCard({
         <CardAction>
           <Link
             href={routes.admin.customers}
-            className="text-xs font-semibold text-admin-nav-active underline-offset-4 hover:underline"
+            className="text-xs font-semibold text-admin-accent-ink underline-offset-4 hover:underline"
           >
             {viewAllLabel}
           </Link>

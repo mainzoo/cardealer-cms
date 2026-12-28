@@ -52,7 +52,7 @@ export function SalesAreaChart({
   const chartConfig = {
     sales: {
       label: seriesLabel,
-      color: "var(--admin-action)",
+      color: "var(--admin-accent-ink)",
     },
   } satisfies ChartConfig;
 

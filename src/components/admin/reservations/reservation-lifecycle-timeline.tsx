@@ -65,7 +65,7 @@ export function ReservationLifecycleTimeline({
               <li key={event.id} className="relative">
                 <span
                   aria-hidden="true"
-                  className="absolute top-1 -left-[1.32rem] size-2 rounded-full bg-admin-action"
+                  className="absolute top-1 -left-[1.32rem] size-2 rounded-full bg-admin-accent-ink"
                 />
 
                 <div className="flex flex-wrap items-center gap-1 text-xs">

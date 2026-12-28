@@ -175,7 +175,7 @@ function VinBadge() {
     <span
       title={t("form.vin.autofilled")}
       aria-label={t("form.vin.autofilled")}
-      className="inline-flex items-center rounded-full bg-admin-nav-active/10 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-admin-nav-active uppercase"
+      className="inline-flex items-center rounded-full bg-admin-nav-active/10 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-admin-accent-ink uppercase"
     >
       {t("form.vin.badge")}
     </span>
@@ -1504,7 +1504,7 @@ export function ClassifiedForm({
           {mainImage && (
             <div className="flex flex-col gap-2 rounded-lg border border-admin-border bg-admin-canvas/60 p-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center rounded-full bg-admin-nav-active/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-admin-nav-active uppercase">
+                <span className="inline-flex items-center rounded-full bg-admin-nav-active/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-admin-accent-ink uppercase">
                   {t("form.mainImage")}
                 </span>
                 <Button
@@ -1595,7 +1595,7 @@ export function ClassifiedForm({
                             checked={image.isMain}
                             onChange={() => setMainImage(index)}
                             aria-label={`${t("form.mainImage")} ${index + 1}`}
-                            className="size-4 accent-admin-action"
+                            className="size-4 accent-admin-focus"
                           />
                           {t("form.mainImage")}
                         </label>
