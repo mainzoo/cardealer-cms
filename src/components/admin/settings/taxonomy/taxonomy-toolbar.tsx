@@ -158,9 +158,9 @@ export function TaxonomyToolbar({
               key={value}
               type="button"
               size="sm"
-              variant={isActive ? "default" : "outline"}
+              variant={isActive ? "admin" : "admin-outline"}
               aria-pressed={isActive}
-              className="gap-1.5 border-border"
+              className="gap-1.5 border-admin-border"
               onClick={() => changeTab(value)}
             >
               {tabLabels[value]}
@@ -178,7 +178,7 @@ export function TaxonomyToolbar({
             className="absolute top-2.5 left-2.5 size-4 text-muted-foreground"
             aria-hidden="true"
           />
-          <Input
+          <Input tone="admin"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t("search.placeholder")}
@@ -191,7 +191,7 @@ export function TaxonomyToolbar({
               onClick={clearSearch}
               aria-label={t("search.clear")}
               title={t("search.clear")}
-              className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-admin-hover-soft hover:text-admin-foreground focus-visible:ring-3 focus-visible:ring-admin-focus/50 focus-visible:outline-none"
             >
               <X className="size-3.5" aria-hidden="true" />
             </button>
@@ -211,13 +211,13 @@ export function TaxonomyToolbar({
                 })),
               ]}
             >
-              <SelectTrigger
+              <SelectTrigger tone="admin"
                 aria-label={t("filters.makeLabel")}
-                className="w-[12rem] border-border"
+                className="w-[12rem] border-admin-border"
               >
                 <SelectValue placeholder={t("filters.allMakes")} />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent tone="admin">
                 <SelectItem value={ALL_FILTER}>
                   {t("filters.allMakes")}
                 </SelectItem>
@@ -242,13 +242,13 @@ export function TaxonomyToolbar({
                 })),
               ]}
             >
-              <SelectTrigger
+              <SelectTrigger tone="admin"
                 aria-label={t("filters.modelLabel")}
-                className="w-[14rem] border-border"
+                className="w-[14rem] border-admin-border"
               >
                 <SelectValue placeholder={t("filters.allModels")} />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent tone="admin">
                 <SelectItem value={ALL_FILTER}>
                   {t("filters.allModels")}
                 </SelectItem>
@@ -261,7 +261,7 @@ export function TaxonomyToolbar({
             </Select>
           )}
 
-          <Button
+          <Button variant="admin"
             type="button"
             size="sm"
             className="gap-1.5"

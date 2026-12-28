@@ -54,19 +54,19 @@ export function AdminKpiCard({
   const isPositive = hasChange && change > 0;
 
   return (
-    <article className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm">
+    <article className="flex flex-col gap-4 rounded-2xl border border-admin-border bg-admin-surface p-5 text-admin-foreground shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {title}
         </h2>
         {Icon && (
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-foreground">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-admin-hover-soft text-admin-foreground">
             <Icon className="size-4" aria-hidden="true" />
           </span>
         )}
       </div>
 
-      <p className="text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
+      <p className="text-3xl font-extrabold tracking-tight text-admin-foreground tabular-nums">
         {formattedValue}
       </p>
 
@@ -75,8 +75,8 @@ export function AdminKpiCard({
           <span
             className={cn(
               "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold tabular-nums",
-              isNeutral && "bg-muted text-muted-foreground",
-              !isNeutral && isPositive && "bg-primary/10 text-primary",
+              isNeutral && "bg-admin-hover-soft text-muted-foreground",
+              !isNeutral && isPositive && "bg-admin-nav-active/10 text-admin-nav-active",
               !isNeutral &&
                 !isPositive &&
                 "bg-destructive/10 text-destructive",
@@ -95,7 +95,7 @@ export function AdminKpiCard({
         )}
 
         {!hasChange && isNew && newLabel && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-semibold text-primary">
+          <span className="inline-flex items-center gap-1 rounded-full bg-admin-nav-active/10 px-2 py-0.5 font-semibold text-admin-nav-active">
             {newLabel}
           </span>
         )}

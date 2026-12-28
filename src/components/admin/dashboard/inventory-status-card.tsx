@@ -31,11 +31,11 @@ interface InventoryStatusCardProps {
 
 const toneStyles: Record<
   InventoryTone,
-  { bar: string; badge: "default" | "secondary" | "outline" }
+  { bar: string; badge: "admin" | "admin-outline" }
 > = {
-  live: { bar: "bg-primary", badge: "default" },
-  draft: { bar: "bg-muted-foreground", badge: "secondary" },
-  sold: { bar: "bg-chart-3", badge: "outline" },
+  live: { bar: "bg-admin-action", badge: "admin" },
+  draft: { bar: "bg-admin-border", badge: "admin-outline" },
+  sold: { bar: "bg-chart-3", badge: "admin-outline" },
 };
 
 export function InventoryStatusCard({
@@ -52,7 +52,7 @@ export function InventoryStatusCard({
   });
 
   return (
-    <Card className={className}>
+    <Card variant="admin" className={className}>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
@@ -70,7 +70,7 @@ export function InventoryStatusCard({
                     aria-hidden="true"
                     className={cn("size-2.5 shrink-0 rounded-full", styles.bar)}
                   />
-                  <span className="truncate text-sm font-medium text-foreground">
+                  <span className="truncate text-sm font-medium text-admin-foreground">
                     {item.label}
                   </span>
                   <Badge variant={styles.badge}>{item.count}</Badge>
@@ -85,7 +85,7 @@ export function InventoryStatusCard({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(item.percentage)}
-                className="h-2 w-full overflow-hidden rounded-full bg-muted"
+                className="h-2 w-full overflow-hidden rounded-full bg-admin-hover-soft"
               >
                 <div
                   className={cn("h-full rounded-full", styles.bar)}

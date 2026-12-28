@@ -12,7 +12,7 @@ export function LocationCreateButton() {
 
   return (
     <>
-      <Button type="button" size="sm" onClick={() => setOpen(true)} className="gap-1.5">
+      <Button variant="admin" type="button" size="sm" onClick={() => setOpen(true)} className="gap-1.5">
         <Plus className="size-4" aria-hidden="true" />
         {t("create")}
       </Button>

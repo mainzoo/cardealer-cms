@@ -66,13 +66,13 @@ export function ReservationsPagination({
     <nav
       aria-label={t("pagination.label")}
       aria-busy={isPending}
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2 text-card-foreground"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-admin-border bg-admin-surface px-3 py-2 text-admin-foreground"
     >
       <Button
         type="button"
-        variant="outline"
+        variant="admin-outline"
         size="sm"
-        className="border-border"
+        className="border-admin-border"
         disabled={current <= 1 || isPending}
         onClick={() => goToPage(current - 1)}
       >
@@ -95,7 +95,7 @@ export function ReservationsPagination({
               <Button
                 type="button"
                 size="icon-sm"
-                variant={candidate === current ? "default" : "ghost"}
+                variant={candidate === current ? "admin" : "admin-ghost"}
                 aria-current={candidate === current ? "page" : undefined}
                 aria-label={t("pagination.pageNumber", { page: candidate })}
                 className={cn(candidate !== current && "text-muted-foreground")}
@@ -111,9 +111,9 @@ export function ReservationsPagination({
 
       <Button
         type="button"
-        variant="outline"
+        variant="admin-outline"
         size="sm"
-        className="border-border"
+        className="border-admin-border"
         disabled={current >= safeTotal || isPending}
         onClick={() => goToPage(current + 1)}
       >

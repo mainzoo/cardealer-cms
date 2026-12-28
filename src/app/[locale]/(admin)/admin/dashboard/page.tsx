@@ -252,11 +252,11 @@ function DashboardKpiSkeleton() {
       {Array.from({ length: 6 }, (_, index) => (
         <div
           key={index}
-          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5"
+          className="flex flex-col gap-4 rounded-2xl border border-admin-border bg-admin-surface p-5"
         >
-          <div className="h-3 w-24 rounded-full bg-muted" />
-          <div className="h-8 w-20 rounded-md bg-muted" />
-          <div className="h-3 w-32 rounded-full bg-muted" />
+          <div className="h-3 w-24 rounded-full bg-admin-hover-soft" />
+          <div className="h-8 w-20 rounded-md bg-admin-hover-soft" />
+          <div className="h-3 w-32 rounded-full bg-admin-hover-soft" />
         </div>
       ))}
     </div>
@@ -372,9 +372,9 @@ function DashboardOperationsSkeleton() {
       aria-hidden="true"
       className="grid animate-pulse grid-cols-1 gap-6 xl:grid-cols-3"
     >
-      <div className="h-80 rounded-xl border border-border bg-card xl:col-span-2" />
-      <div className="h-80 rounded-xl border border-border bg-card" />
-      <div className="h-64 rounded-xl border border-border bg-card xl:col-span-3" />
+      <div className="h-80 rounded-xl border border-admin-border bg-admin-surface xl:col-span-2" />
+      <div className="h-80 rounded-xl border border-admin-border bg-admin-surface" />
+      <div className="h-64 rounded-xl border border-admin-border bg-admin-surface xl:col-span-3" />
     </div>
   );
 }
@@ -509,7 +509,7 @@ export default async function AdminDashboardPage({
   return (
     <section className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6 px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="text-2xl font-extrabold tracking-tight text-admin-foreground sm:text-3xl">
           {t("title")}
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">

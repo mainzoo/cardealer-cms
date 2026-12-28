@@ -43,8 +43,8 @@ function readStatus(
 function LocationsSkeleton() {
   return (
     <div aria-hidden="true" className="flex animate-pulse flex-col gap-4">
-      <div className="h-10 w-48 rounded-lg bg-muted" />
-      <div className="h-96 rounded-xl border border-border bg-card" />
+      <div className="h-10 w-48 rounded-lg bg-admin-hover-soft" />
+      <div className="h-96 rounded-xl border border-admin-border bg-admin-surface" />
     </div>
   );
 }
@@ -160,7 +160,7 @@ export default async function AdminLocationsPage({
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-        <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="text-2xl font-extrabold tracking-tight text-admin-foreground sm:text-3xl">
           {t("pageTitle")}
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">

@@ -80,10 +80,10 @@ export function LocationRowActions({ location }: LocationRowActionsProps) {
               <Button
                 type="button"
                 size="sm"
-                variant="outline"
+                variant="admin-outline"
                 disabled={isPending}
                 aria-label={t("actions.label", { name: location.name })}
-                className="gap-1.5 border-border"
+                className="gap-1.5 border-admin-border"
               />
             }
           >
@@ -91,7 +91,7 @@ export function LocationRowActions({ location }: LocationRowActionsProps) {
             {t("actions.menuLabel")}
             <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="z-50 min-w-56">
+          <DropdownMenuContent tone="admin" align="end" className="z-50 min-w-56">
             <DropdownMenuGroup>
               <DropdownMenuLabel>
                 {t("actions.current")}:{" "}

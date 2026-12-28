@@ -25,8 +25,8 @@ interface EditClassifiedPageProps {
 function EditClassifiedSkeleton() {
   return (
     <div aria-hidden="true" className="flex animate-pulse flex-col gap-4">
-      <div className="h-96 rounded-xl border border-border bg-card" />
-      <div className="h-12 w-40 self-end rounded-lg bg-muted" />
+      <div className="h-96 rounded-xl border border-admin-border bg-admin-surface" />
+      <div className="h-12 w-40 self-end rounded-lg bg-admin-hover-soft" />
     </div>
   );
 }
@@ -109,7 +109,7 @@ async function EditClassifiedContent({ id: rawId }: { id: string }) {
 
   if (classified.status === "SOLD") {
     return (
-      <Card>
+      <Card variant="admin">
         <CardHeader>
           <CardTitle>{t("edit.soldTitle")}</CardTitle>
           <CardDescription>{t("edit.soldDescription")}</CardDescription>
@@ -117,7 +117,7 @@ async function EditClassifiedContent({ id: rawId }: { id: string }) {
         <CardContent>
           <Link
             href={routes.admin.classifieds}
-            className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
+            className="text-xs font-semibold text-admin-nav-active underline-offset-4 hover:underline"
           >
             {t("edit.backToList")}
           </Link>
@@ -151,7 +151,7 @@ async function EditClassifiedContent({ id: rawId }: { id: string }) {
   };
 
   return (
-    <Card>
+    <Card variant="admin">
       <CardHeader>
         <CardTitle>{t("edit.title")}</CardTitle>
         <CardDescription>{t("edit.description")}</CardDescription>
@@ -187,7 +187,7 @@ export default async function AdminEditClassifiedPage({
     <section className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6 px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-2xl font-extrabold tracking-tight text-admin-foreground sm:text-3xl">
             {t("edit.title")}
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
@@ -196,7 +196,7 @@ export default async function AdminEditClassifiedPage({
         </div>
         <Link
           href={routes.admin.classifieds}
-          className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
+          className="text-xs font-semibold text-admin-nav-active underline-offset-4 hover:underline"
         >
           {t("edit.backToList")}
         </Link>

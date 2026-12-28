@@ -28,7 +28,7 @@ const COLUMN_COUNT: Record<TaxonomyTableKind, number> = {
 
 const headCellClass =
   "h-9 whitespace-nowrap px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground";
-const bodyCellClass = "px-3 py-3 align-middle text-sm text-foreground";
+const bodyCellClass = "px-3 py-3 align-middle text-sm text-admin-foreground";
 
 export function TaxonomyTable({
   kind,
@@ -39,11 +39,11 @@ export function TaxonomyTable({
   const t = useTranslations("Admin.settings.taxonomy");
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-card">
+    <div className="overflow-x-auto rounded-xl border border-admin-border bg-admin-surface">
       <table className="w-full caption-bottom text-sm">
         <caption className="sr-only">{t("table.caption")}</caption>
         <thead>
-          <tr className="border-b border-border">
+          <tr className="border-b border-admin-border">
             <th scope="col" className={headCellClass}>
               {t("table.name")}
             </th>
@@ -100,10 +100,10 @@ export function TaxonomyTable({
             rows.map((row) => (
               <tr
                 key={`${row.kind}-${row.id}`}
-                className="border-b border-border transition-colors last:border-0 hover:bg-muted/50"
+                className="border-b border-admin-border transition-colors last:border-0 hover:bg-admin-hover-soft/50"
               >
                 <td className={bodyCellClass}>
-                  <span className="font-medium text-foreground">{row.name}</span>
+                  <span className="font-medium text-admin-foreground">{row.name}</span>
                 </td>
 
                 {row.kind === "make" && (

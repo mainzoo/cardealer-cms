@@ -142,7 +142,7 @@ export function CustomersFilter({ locations }: CustomersFilterProps) {
           className="absolute top-2.5 left-2.5 size-4 text-muted-foreground"
           aria-hidden="true"
         />
-        <Input
+        <Input tone="admin"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder={t("search.placeholder")}
@@ -155,7 +155,7 @@ export function CustomersFilter({ locations }: CustomersFilterProps) {
             onClick={clearSearch}
             aria-label={t("search.clear")}
             title={t("search.clear")}
-            className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-admin-hover-soft hover:text-admin-foreground focus-visible:ring-3 focus-visible:ring-admin-focus/50 focus-visible:outline-none"
           >
             <X className="size-3.5" aria-hidden="true" />
           </button>
@@ -175,13 +175,13 @@ export function CustomersFilter({ locations }: CustomersFilterProps) {
             })),
           ]}
         >
-          <SelectTrigger
+          <SelectTrigger tone="admin"
             aria-label={t("filters.location.label")}
-            className="w-[12rem] border-border"
+            className="w-[12rem] border-admin-border"
           >
             <SelectValue placeholder={t("filters.location.all")} />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent tone="admin">
             <SelectItem value={ALL_FILTER}>
               {t("filters.location.all")}
             </SelectItem>
@@ -206,13 +206,13 @@ export function CustomersFilter({ locations }: CustomersFilterProps) {
             { value: "status_asc", label: t("sort.status_asc") },
           ]}
         >
-          <SelectTrigger
+          <SelectTrigger tone="admin"
             aria-label={t("sort.label")}
-            className="w-[12rem] border-border"
+            className="w-[12rem] border-admin-border"
           >
             <SelectValue placeholder={t("sort.label")} />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent tone="admin">
             <SelectItem value="created_desc">{t("sort.created_desc")}</SelectItem>
             <SelectItem value="created_asc">{t("sort.created_asc")}</SelectItem>
             <SelectItem value="name_asc">{t("sort.name_asc")}</SelectItem>
@@ -233,9 +233,9 @@ export function CustomersFilter({ locations }: CustomersFilterProps) {
                 key={option.value}
                 type="button"
                 size="sm"
-                variant={isActive ? "default" : "outline"}
+                variant={isActive ? "admin" : "admin-outline"}
                 aria-pressed={isActive}
-                className="border-border"
+                className="border-admin-border"
                 onClick={() => handleStatusChange(option.value)}
               >
                 {option.label}

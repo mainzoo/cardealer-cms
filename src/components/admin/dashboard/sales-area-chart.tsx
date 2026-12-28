@@ -52,7 +52,7 @@ export function SalesAreaChart({
   const chartConfig = {
     sales: {
       label: seriesLabel,
-      color: "var(--chart-1)",
+      color: "var(--admin-action)",
     },
   } satisfies ChartConfig;
 
@@ -72,7 +72,7 @@ export function SalesAreaChart({
   const hasSales = data.some((point) => point.sales > 0);
 
   return (
-    <Card className={className}>
+    <Card variant="admin" className={className}>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
@@ -131,7 +131,7 @@ export function SalesAreaChart({
                             <span className="text-muted-foreground">
                               {seriesLabel}
                             </span>
-                            <span className="font-mono font-medium tabular-nums text-foreground">
+                            <span className="font-mono font-medium tabular-nums text-admin-foreground">
                               {fullCurrency.format(Number(value))}
                             </span>
                           </div>
@@ -139,7 +139,7 @@ export function SalesAreaChart({
                             <span className="text-muted-foreground">
                               {countLabel}
                             </span>
-                            <span className="font-mono font-medium tabular-nums text-foreground">
+                            <span className="font-mono font-medium tabular-nums text-admin-foreground">
                               {point?.count ?? 0}
                             </span>
                           </div>
@@ -159,7 +159,7 @@ export function SalesAreaChart({
             </AreaChart>
           </ChartContainer>
         ) : (
-          <p className="flex h-64 items-center justify-center rounded-lg border border-dashed border-border bg-muted/40 px-4 text-center text-sm text-muted-foreground">
+          <p className="flex h-64 items-center justify-center rounded-lg border border-dashed border-admin-border bg-admin-hover-soft/40 px-4 text-center text-sm text-muted-foreground">
             {emptyLabel}
           </p>
         )}

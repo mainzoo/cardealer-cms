@@ -39,9 +39,9 @@ function AccountSkeleton() {
       aria-hidden="true"
       className="grid animate-pulse gap-4 lg:grid-cols-2"
     >
-      <div className="h-40 rounded-xl border border-border bg-card lg:col-span-2" />
-      <div className="h-72 rounded-xl border border-border bg-card" />
-      <div className="h-72 rounded-xl border border-border bg-card" />
+      <div className="h-40 rounded-xl border border-admin-border bg-admin-surface lg:col-span-2" />
+      <div className="h-72 rounded-xl border border-admin-border bg-admin-surface" />
+      <div className="h-72 rounded-xl border border-admin-border bg-admin-surface" />
     </div>
   );
 }
@@ -77,34 +77,34 @@ async function AccountContent({ locale }: { locale: Locale }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Card className="lg:col-span-2">
+      <Card variant="admin" className="lg:col-span-2">
         <CardHeader>
           <CardTitle>{t("summary.title")}</CardTitle>
           <CardDescription>{t("summary.description")}</CardDescription>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-3 sm:grid-cols-3">
-            <div className="flex flex-col gap-1 rounded-lg border border-border px-3 py-2">
+            <div className="flex flex-col gap-1 rounded-lg border border-admin-border px-3 py-2">
               <dt className="text-xs text-muted-foreground">
                 {t("summary.email")}
               </dt>
-              <dd className="font-mono text-sm break-all text-foreground">
+              <dd className="font-mono text-sm break-all text-admin-foreground">
                 {user.email}
               </dd>
             </div>
-            <div className="flex flex-col gap-1 rounded-lg border border-border px-3 py-2">
+            <div className="flex flex-col gap-1 rounded-lg border border-admin-border px-3 py-2">
               <dt className="text-xs text-muted-foreground">
                 {t("summary.role")}
               </dt>
               <dd>
-                <Badge>{t(`summary.roles.${user.role}`)}</Badge>
+                <Badge variant="admin">{t(`summary.roles.${user.role}`)}</Badge>
               </dd>
             </div>
-            <div className="flex flex-col gap-1 rounded-lg border border-border px-3 py-2">
+            <div className="flex flex-col gap-1 rounded-lg border border-admin-border px-3 py-2">
               <dt className="text-xs text-muted-foreground">
                 {t("summary.location")}
               </dt>
-              <dd className="font-mono text-sm tabular-nums text-foreground">
+              <dd className="font-mono text-sm tabular-nums text-admin-foreground">
                 {user.locationId === null
                   ? t("summary.noLocation")
                   : `#${user.locationId}`}
@@ -114,7 +114,7 @@ async function AccountContent({ locale }: { locale: Locale }) {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card variant="admin">
         <CardHeader>
           <CardTitle>{t("email.title")}</CardTitle>
           <CardDescription>{t("email.description")}</CardDescription>
@@ -124,7 +124,7 @@ async function AccountContent({ locale }: { locale: Locale }) {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card variant="admin">
         <CardHeader>
           <CardTitle>{t("password.title")}</CardTitle>
           <CardDescription>{t("password.description")}</CardDescription>
@@ -162,7 +162,7 @@ export default async function AdminAccountPage({ params }: AccountPageProps) {
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-        <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="text-2xl font-extrabold tracking-tight text-admin-foreground sm:text-3xl">
           {t("title")}
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">

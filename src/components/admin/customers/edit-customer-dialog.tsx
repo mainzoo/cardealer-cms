@@ -94,7 +94,7 @@ export function EditCustomerDialog({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-md">
+      <SheetContent tone="admin" className="sm:max-w-md">
         <SheetHeader>
           <SheetTitle>{t("edit.title")}</SheetTitle>
           <SheetDescription>{t("edit.description")}</SheetDescription>
@@ -105,7 +105,7 @@ export function EditCustomerDialog({
             <label htmlFor={`customer-first-name-${customer.id}`} className="text-xs font-medium text-muted-foreground">
               {t("edit.fields.firstName")}
             </label>
-            <Input
+            <Input tone="admin"
               id={`customer-first-name-${customer.id}`}
               name="firstName"
               autoComplete="given-name"
@@ -120,7 +120,7 @@ export function EditCustomerDialog({
             <label htmlFor={`customer-last-name-${customer.id}`} className="text-xs font-medium text-muted-foreground">
               {t("edit.fields.lastName")}
             </label>
-            <Input
+            <Input tone="admin"
               id={`customer-last-name-${customer.id}`}
               name="lastName"
               autoComplete="family-name"
@@ -135,7 +135,7 @@ export function EditCustomerDialog({
             <label htmlFor={`customer-email-${customer.id}`} className="text-xs font-medium text-muted-foreground">
               {t("edit.fields.email")}
             </label>
-            <Input
+            <Input tone="admin"
               id={`customer-email-${customer.id}`}
               name="email"
               type="email"
@@ -151,7 +151,7 @@ export function EditCustomerDialog({
             <label htmlFor={`customer-phone-${customer.id}`} className="text-xs font-medium text-muted-foreground">
               {t("edit.fields.phone")}
             </label>
-            <Input
+            <Input tone="admin"
               id={`customer-phone-${customer.id}`}
               name="phone"
               type="tel"
@@ -175,10 +175,10 @@ export function EditCustomerDialog({
           )}
 
           <SheetFooter className="px-0">
-            <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="admin-outline" disabled={isPending} onClick={() => onOpenChange(false)}>
               {t("edit.cancel")}
             </Button>
-            <Button type="submit" disabled={isPending} className="gap-1.5">
+            <Button variant="admin" type="submit" disabled={isPending} className="gap-1.5">
               {isPending ? (
                 <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
               ) : (

@@ -47,19 +47,22 @@ const COLUMN_COUNT = 8;
 
 const headCellClass =
   "h-9 whitespace-nowrap px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground";
-const bodyCellClass = "px-3 py-3 align-middle text-sm text-foreground";
+const bodyCellClass = "px-3 py-3 align-middle text-sm text-admin-foreground";
 
-const customerStatusVariant: Record<CustomerStatus, "default" | "outline"> = {
-  ACTIVE: "default",
-  INACTIVE: "outline",
+const customerStatusVariant: Record<
+  CustomerStatus,
+  "admin" | "admin-outline"
+> = {
+  ACTIVE: "admin",
+  INACTIVE: "admin-outline",
 };
 
 const reservationStatusVariant: Record<
   ActiveReservationStatus,
-  "secondary" | "default"
+  "admin-outline" | "admin"
 > = {
-  PENDING: "secondary",
-  CONFIRMED: "default",
+  PENDING: "admin-outline",
+  CONFIRMED: "admin",
 };
 
 export function CustomersTable({ rows }: CustomersTableProps) {
@@ -67,11 +70,11 @@ export function CustomersTable({ rows }: CustomersTableProps) {
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-card">
+    <div className="overflow-x-auto rounded-xl border border-admin-border bg-admin-surface">
       <table className="w-full caption-bottom text-sm">
         <caption className="sr-only">{t("table.caption")}</caption>
         <thead>
-          <tr className="border-b border-border">
+          <tr className="border-b border-admin-border">
             <th scope="col" className="h-9 w-10 px-3 text-left align-middle">
               <span className="sr-only">{t("table.expandColumn")}</span>
             </th>
@@ -116,11 +119,11 @@ export function CustomersTable({ rows }: CustomersTableProps) {
 
               return (
                 <Fragment key={row.id}>
-                  <tr className="border-b border-border transition-colors last:border-0 hover:bg-muted/50">
+                  <tr className="border-b border-admin-border transition-colors last:border-0 hover:bg-admin-hover-soft/50">
                     <td className="w-10 px-3 py-3 align-top">
                       <Button
                         type="button"
-                        variant="ghost"
+                        variant="admin-ghost"
                         size="icon-xs"
                         aria-expanded={isExpanded}
                         aria-controls={detailsId}
@@ -153,7 +156,7 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                     </td>
                     <td className={bodyCellClass}>
                       <div className="flex flex-col gap-0.5">
-                        <span className="font-medium text-foreground">
+                        <span className="font-medium text-admin-foreground">
                           {row.name}
                         </span>
                         <span className="truncate text-xs text-muted-foreground">
@@ -201,7 +204,7 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                   </tr>
 
                   {isExpanded && hasActiveReservations ? (
-                    <tr id={detailsId} className="border-b border-border bg-muted/30">
+                    <tr id={detailsId} className="border-b border-admin-border bg-admin-hover-soft/30">
                       <td colSpan={COLUMN_COUNT} className="px-6 py-4">
                         <div className="flex flex-col gap-3">
                           <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -218,7 +221,7 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                                   key={reservation.id}
                                   className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm"
                                 >
-                                  <span className="font-medium text-foreground">
+                                  <span className="font-medium text-admin-foreground">
                                     {reservation.vehicleLabel}
                                   </span>
                                   <Badge
@@ -239,7 +242,7 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                           )}
                           <div>
                             <Button
-                              variant="outline"
+                              variant="admin-outline"
                               size="xs"
                               nativeButton={false}
                               render={
@@ -247,7 +250,7 @@ export function CustomersTable({ rows }: CustomersTableProps) {
                                   href={`${routes.admin.reservations}?customerId=${row.id}`}
                                 />
                               }
-                              className="border-border"
+                              className="border-admin-border"
                             >
                               {t("table.viewAllReservations")}
                             </Button>

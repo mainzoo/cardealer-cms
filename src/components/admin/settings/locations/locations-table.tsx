@@ -17,17 +17,17 @@ const COLUMN_COUNT = 8;
 
 const headCellClass =
   "h-9 whitespace-nowrap px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground";
-const bodyCellClass = "px-3 py-3 align-middle text-sm text-foreground";
+const bodyCellClass = "px-3 py-3 align-middle text-sm text-admin-foreground";
 
 export function LocationsTable({ rows }: LocationsTableProps) {
   const t = useTranslations("Admin.settings.locations");
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-card">
+    <div className="overflow-x-auto rounded-xl border border-admin-border bg-admin-surface">
       <table className="w-full caption-bottom text-sm">
         <caption className="sr-only">{t("table.caption")}</caption>
         <thead>
-          <tr className="border-b border-border">
+          <tr className="border-b border-admin-border">
             <th scope="col" className={headCellClass}>{t("table.name")}</th>
             <th scope="col" className={headCellClass}>{t("table.address")}</th>
             <th scope="col" className={headCellClass}>{t("table.cityState")}</th>
@@ -47,10 +47,10 @@ export function LocationsTable({ rows }: LocationsTableProps) {
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={row.id} className="border-b border-border transition-colors last:border-0 hover:bg-muted/50">
+              <tr key={row.id} className="border-b border-admin-border transition-colors last:border-0 hover:bg-admin-hover-soft/50">
                 <td className={bodyCellClass}>
                   <div className="flex flex-col gap-0.5">
-                    <span className="font-medium text-foreground">{row.name}</span>
+                    <span className="font-medium text-admin-foreground">{row.name}</span>
                     <span className="font-mono text-[11px] text-muted-foreground">{row.slug}</span>
                   </div>
                 </td>
@@ -71,7 +71,7 @@ export function LocationsTable({ rows }: LocationsTableProps) {
                   {row.reservationsCount}
                 </td>
                 <td className={bodyCellClass}>
-                  <Badge variant={row.isActive ? "default" : "outline"}>
+                  <Badge variant={row.isActive ? "admin" : "admin-outline"}>
                     {row.isActive ? t("status.active") : t("status.inactive")}
                   </Badge>
                 </td>

@@ -60,7 +60,7 @@ export function AccountEmailForm({ currentEmail }: AccountEmailFormProps) {
         <span className="text-xs font-medium text-muted-foreground">
           {t("email.current")}
         </span>
-        <span className="font-mono text-sm text-foreground">
+        <span className="font-mono text-sm text-admin-foreground">
           {currentEmail}
         </span>
       </div>
@@ -72,7 +72,7 @@ export function AccountEmailForm({ currentEmail }: AccountEmailFormProps) {
         >
           {t("email.new")}
         </label>
-        <Input
+        <Input tone="admin"
           id="account-email"
           type="email"
           autoComplete="email"
@@ -92,7 +92,7 @@ export function AccountEmailForm({ currentEmail }: AccountEmailFormProps) {
         >
           {t("email.currentPassword")}
         </label>
-        <Input
+        <Input tone="admin"
           id="account-email-current-password"
           type="password"
           autoComplete="current-password"
@@ -112,7 +112,7 @@ export function AccountEmailForm({ currentEmail }: AccountEmailFormProps) {
           role={feedback.success ? "status" : "alert"}
           className={
             feedback.success
-              ? "rounded-lg border border-primary/20 bg-primary/10 px-3 py-2 text-xs font-medium text-primary"
+              ? "rounded-lg border border-admin-nav-active/20 bg-admin-nav-active/10 px-3 py-2 text-xs font-medium text-admin-nav-active"
               : "rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
           }
         >
@@ -122,7 +122,7 @@ export function AccountEmailForm({ currentEmail }: AccountEmailFormProps) {
         </p>
       )}
 
-      <Button type="submit" disabled={isPending} className="gap-1.5 self-start">
+      <Button variant="admin" type="submit" disabled={isPending} className="gap-1.5 self-start">
         {isPending ? (
           <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
         ) : (

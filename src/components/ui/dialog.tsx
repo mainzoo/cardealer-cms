@@ -43,17 +43,22 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  tone = "default",
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
+  tone?: "default" | "admin"
 }) {
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        data-tone={tone}
         className={cn(
           "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          tone === "admin" &&
+            "bg-admin-surface text-admin-foreground ring-admin-border [--accent:var(--admin-hover-soft)] [--accent-foreground:var(--admin-foreground)] [--border:var(--admin-border)] [--foreground:var(--admin-foreground)] [--muted:var(--admin-hover-soft)] [--popover:var(--admin-surface)] [--popover-foreground:var(--admin-foreground)]",
           className
         )}
         {...props}
@@ -64,7 +69,7 @@ function DialogContent({
             data-slot="dialog-close"
             render={
               <Button
-                variant="ghost"
+                variant={tone === "admin" ? "admin-ghost" : "ghost"}
                 className="absolute top-2 right-2"
                 size="icon-sm"
               />

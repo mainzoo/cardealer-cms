@@ -8,6 +8,12 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        admin:
+          "bg-admin-action text-admin-action-foreground hover:bg-admin-action/85 focus-visible:border-admin-focus focus-visible:ring-admin-focus/50",
+        "admin-outline":
+          "border-admin-border bg-admin-surface text-admin-foreground hover:bg-admin-hover-soft hover:text-admin-foreground aria-expanded:bg-admin-hover-soft aria-expanded:text-admin-foreground focus-visible:border-admin-focus focus-visible:ring-admin-focus/50",
+        "admin-ghost":
+          "text-admin-foreground hover:bg-admin-hover-soft hover:text-admin-foreground aria-expanded:bg-admin-hover-soft aria-expanded:text-admin-foreground focus-visible:ring-admin-focus/50",
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
