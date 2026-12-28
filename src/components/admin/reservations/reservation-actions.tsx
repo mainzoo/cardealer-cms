@@ -252,10 +252,10 @@ export function ReservationActions({
               <Button
                 type="button"
                 size="sm"
-                variant="outline"
+                variant="admin-outline"
                 disabled={isPending}
                 aria-label={t("actions.label", { name: customerName })}
-                className="gap-1.5 border-border"
+                className="gap-1.5 border-admin-border"
               />
             }
           >
@@ -267,7 +267,7 @@ export function ReservationActions({
             />
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent align="start" className="min-w-52">
+          <DropdownMenuContent tone="admin" align="start" className="min-w-52">
             {confirmActions.map(renderStatusItem)}
 
             <DropdownMenuItem
@@ -327,7 +327,7 @@ export function ReservationActions({
           }
         }}
       >
-        <DialogContent showCloseButton={false}>
+        <DialogContent tone="admin" showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>{t("statusDialog.title")}</DialogTitle>
             <DialogDescription>
@@ -341,7 +341,7 @@ export function ReservationActions({
           </DialogHeader>
 
           {statusTarget === "COMPLETED" && (
-            <p className="rounded-md border border-border bg-muted/40 p-2 text-xs text-muted-foreground">
+            <p className="rounded-md border border-admin-border bg-admin-hover-soft/40 p-2 text-xs text-muted-foreground">
               {t("statusDialog.completeWarning")}
             </p>
           )}
@@ -350,11 +350,11 @@ export function ReservationActions({
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor={`reservation-reason-${id}`}
-                className="text-xs font-medium text-foreground"
+                className="text-xs font-medium text-admin-foreground"
               >
                 {t("statusDialog.reasonLabel")}
               </label>
-              <Input
+              <Input tone="admin"
                 id={`reservation-reason-${id}`}
                 value={reason}
                 maxLength={500}
@@ -374,10 +374,10 @@ export function ReservationActions({
           )}
 
           <DialogFooter showCloseButton={false}>
-            <DialogClose render={<Button type="button" variant="outline" />}>
+            <DialogClose render={<Button type="button" variant="admin-outline" />}>
               {t("statusDialog.dismiss")}
             </DialogClose>
-            <Button
+            <Button variant="admin"
               type="button"
               disabled={isPending}
               onClick={submitStatus}
@@ -404,7 +404,7 @@ export function ReservationActions({
           }
         }}
       >
-        <DialogContent showCloseButton={false}>
+        <DialogContent tone="admin" showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>{t("rescheduleDialog.title")}</DialogTitle>
             <DialogDescription>
@@ -418,11 +418,11 @@ export function ReservationActions({
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor={`reservation-scheduled-${id}`}
-              className="text-xs font-medium text-foreground"
+              className="text-xs font-medium text-admin-foreground"
             >
               {t("rescheduleDialog.scheduledAtLabel")}
             </label>
-            <Input
+            <Input tone="admin"
               id={`reservation-scheduled-${id}`}
               type="datetime-local"
               value={newScheduledAt}
@@ -436,11 +436,11 @@ export function ReservationActions({
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor={`reservation-reschedule-reason-${id}`}
-              className="text-xs font-medium text-foreground"
+              className="text-xs font-medium text-admin-foreground"
             >
               {t("rescheduleDialog.reasonLabel")}
             </label>
-            <Input
+            <Input tone="admin"
               id={`reservation-reschedule-reason-${id}`}
               value={reason}
               maxLength={500}
@@ -456,10 +456,10 @@ export function ReservationActions({
           )}
 
           <DialogFooter showCloseButton={false}>
-            <DialogClose render={<Button type="button" variant="outline" />}>
+            <DialogClose render={<Button type="button" variant="admin-outline" />}>
               {t("rescheduleDialog.dismiss")}
             </DialogClose>
-            <Button
+            <Button variant="admin"
               type="button"
               disabled={isPending}
               onClick={submitReschedule}

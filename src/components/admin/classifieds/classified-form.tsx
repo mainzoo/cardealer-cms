@@ -165,7 +165,7 @@ function stripLocalePrefix(path: string, locale: string): string {
 }
 
 function vinRingClass(applied: boolean | undefined): string {
-  return applied ? "ring-1 ring-primary/40" : "";
+  return applied ? "ring-1 ring-admin-focus/40" : "";
 }
 
 function VinBadge() {
@@ -175,7 +175,7 @@ function VinBadge() {
     <span
       title={t("form.vin.autofilled")}
       aria-label={t("form.vin.autofilled")}
-      className="inline-flex items-center rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-primary uppercase"
+      className="inline-flex items-center rounded-full bg-admin-nav-active/10 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-admin-accent-ink uppercase"
     >
       {t("form.vin.badge")}
     </span>
@@ -958,7 +958,7 @@ export function ClassifiedForm({
       >
         <div className="flex min-w-0 flex-col gap-5">
           <fieldset className="flex flex-col gap-4">
-            <legend className="mb-1 text-sm font-semibold text-foreground">
+            <legend className="mb-1 text-sm font-semibold text-admin-foreground">
               {t("form.sections.basic")}
             </legend>
 
@@ -971,7 +971,7 @@ export function ClassifiedForm({
                 control={control}
                 name="slug"
                 render={({ field }) => (
-                  <Input
+                  <Input tone="admin"
                     id="classified-slug"
                     placeholder="2024-chevrolet-aveo-ls-ab12"
                     name={field.name}
@@ -1002,7 +1002,7 @@ export function ClassifiedForm({
                 error={fieldError(errors.title?.message ?? state.errors?.title)}
                 vinApplied={isVinApplied("title")}
               >
-                <Input
+                <Input tone="admin"
                   id="classified-title"
                   className={vinRingClass(isVinApplied("title"))}
                   {...register("title", {
@@ -1020,7 +1020,7 @@ export function ClassifiedForm({
                   name="vin"
                   render={({ field }) => (
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                      <Input
+                      <Input tone="admin"
                         id="classified-vin"
                         maxLength={17}
                         name={field.name}
@@ -1037,8 +1037,8 @@ export function ClassifiedForm({
                       />
                       <Button
                         type="button"
-                        variant="outline"
-                        className="shrink-0 whitespace-nowrap border-border"
+                        variant="admin-outline"
+                        className="shrink-0 whitespace-nowrap border-admin-border"
                         disabled={!vinReady || isDecodingVin}
                         onClick={handleDecodeVin}
                       >
@@ -1062,7 +1062,7 @@ export function ClassifiedForm({
                   role={vinFeedback.kind === "decoded" ? "status" : "alert"}
                   className={
                     vinFeedback.kind === "decoded"
-                      ? "rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
+                      ? "rounded-lg border border-admin-border bg-admin-hover-soft/40 px-3 py-2 text-xs text-muted-foreground"
                       : "rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive"
                   }
                 >
@@ -1096,8 +1096,8 @@ export function ClassifiedForm({
                         <Button
                           type="button"
                           size="xs"
-                          variant="outline"
-                          className="border-border"
+                          variant="admin-outline"
+                          className="border-admin-border"
                           onClick={() =>
                             applyVinConflicts(
                               pendingVinConflicts.data,
@@ -1110,7 +1110,7 @@ export function ClassifiedForm({
                         <Button
                           type="button"
                           size="xs"
-                          variant="ghost"
+                          variant="admin-ghost"
                           onClick={() => setVinFeedback(null)}
                         >
                           {t("form.vin.dismiss")}
@@ -1138,7 +1138,7 @@ export function ClassifiedForm({
               <textarea
                 id="classified-description"
                 rows={3}
-                className={`min-h-20 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ${vinRingClass(isVinApplied("description"))}`}
+                className={`min-h-20 w-full rounded-lg border border-admin-border bg-transparent px-2.5 py-2 text-sm text-admin-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-admin-focus focus-visible:ring-3 focus-visible:ring-admin-focus ${vinRingClass(isVinApplied("description"))}`}
                 {...register("description", {
                   onChange: () => clearVinApplied("description"),
                 })}
@@ -1147,7 +1147,7 @@ export function ClassifiedForm({
           </fieldset>
 
           <fieldset className="flex flex-col gap-4">
-            <legend className="mb-1 text-sm font-semibold text-foreground">
+            <legend className="mb-1 text-sm font-semibold text-admin-foreground">
               {t("form.sections.taxonomy")}
             </legend>
 
@@ -1245,7 +1245,7 @@ export function ClassifiedForm({
           </fieldset>
 
           <fieldset className="flex flex-col gap-4">
-            <legend className="mb-1 text-sm font-semibold text-foreground">
+            <legend className="mb-1 text-sm font-semibold text-admin-foreground">
               {t("form.sections.specs")}
             </legend>
 
@@ -1256,7 +1256,7 @@ export function ClassifiedForm({
                 error={fieldError(errors.year?.message ?? state.errors?.year)}
                 vinApplied={isVinApplied("year")}
               >
-                <Input
+                <Input tone="admin"
                   id="classified-year"
                   type="number"
                   className={vinRingClass(isVinApplied("year"))}
@@ -1273,7 +1273,7 @@ export function ClassifiedForm({
                   errors.odoReading?.message ?? state.errors?.odoReading,
                 )}
               >
-                <Input
+                <Input tone="admin"
                   id="classified-odo"
                   type="number"
                   min={0}
@@ -1285,7 +1285,7 @@ export function ClassifiedForm({
                 htmlFor="classified-price"
                 error={fieldError(errors.price?.message ?? state.errors?.price)}
               >
-                <Input
+                <Input tone="admin"
                   id="classified-price"
                   type="number"
                   min={0}
@@ -1298,7 +1298,7 @@ export function ClassifiedForm({
                 error={fieldError(errors.doors?.message ?? state.errors?.doors)}
                 vinApplied={isVinApplied("doors")}
               >
-                <Input
+                <Input tone="admin"
                   id="classified-doors"
                   type="number"
                   min={1}
@@ -1316,7 +1316,7 @@ export function ClassifiedForm({
                 error={fieldError(errors.seats?.message ?? state.errors?.seats)}
                 vinApplied={isVinApplied("seats")}
               >
-                <Input
+                <Input tone="admin"
                   id="classified-seats"
                   type="number"
                   min={1}
@@ -1353,13 +1353,13 @@ export function ClassifiedForm({
                         field.onChange(next);
                       }}
                     >
-                      <SelectTrigger
+                      <SelectTrigger tone="admin"
                         id="classified-status"
-                        className="w-full border-input bg-background"
+                        className="w-full border-admin-border bg-admin-canvas"
                       >
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent tone="admin">
                         {statusOptions.map((value) => (
                           <SelectItem key={value} value={value}>
                             {value === "LIVE"
@@ -1444,13 +1444,13 @@ export function ClassifiedForm({
                             if (vinField !== null) clearVinApplied(vinField);
                           }}
                         >
-                          <SelectTrigger
+                          <SelectTrigger tone="admin"
                             id={item.id}
-                            className={`w-full border-input bg-background ${vinRingClass(vinApplied)}`}
+                            className={`w-full border-admin-border bg-admin-canvas ${vinRingClass(vinApplied)}`}
                           >
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent tone="admin">
                             {enumOptions(item.values).map((option) => (
                               <SelectItem key={option.value} value={option.value}>
                                 {option.label}
@@ -1477,7 +1477,7 @@ export function ClassifiedForm({
                 id="classified-features"
                 rows={2}
                 placeholder={t("form.fields.featuresPlaceholder")}
-                className={`min-h-16 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ${vinRingClass(isVinApplied("features"))}`}
+                className={`min-h-16 w-full rounded-lg border border-admin-border bg-transparent px-2.5 py-2 text-sm text-admin-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-admin-focus focus-visible:ring-3 focus-visible:ring-admin-focus ${vinRingClass(isVinApplied("features"))}`}
                 {...register("featuresText", {
                   onChange: () => clearVinApplied("features"),
                 })}
@@ -1486,8 +1486,8 @@ export function ClassifiedForm({
           </fieldset>
         </div>
 
-        <fieldset className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card/60 p-3 lg:p-4">
-          <legend className="mb-1 text-sm font-semibold text-foreground">
+        <fieldset className="flex min-w-0 flex-col gap-3 rounded-xl border border-admin-border bg-admin-surface/60 p-3 lg:p-4">
+          <legend className="mb-1 text-sm font-semibold text-admin-foreground">
             {t("form.sections.images")}
           </legend>
 
@@ -1502,15 +1502,15 @@ export function ClassifiedForm({
           </p>
 
           {mainImage && (
-            <div className="flex flex-col gap-2 rounded-lg border border-border bg-background/60 p-2.5">
+            <div className="flex flex-col gap-2 rounded-lg border border-admin-border bg-admin-canvas/60 p-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-primary uppercase">
+                <span className="inline-flex items-center rounded-full bg-admin-nav-active/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-admin-accent-ink uppercase">
                   {t("form.mainImage")}
                 </span>
                 <Button
                   type="button"
                   size="icon-sm"
-                  variant="ghost"
+                  variant="admin-ghost"
                   disabled={images.length <= 1}
                   onClick={() => removeImage(mainImageIndex)}
                   aria-label={t("form.removeImage")}
@@ -1520,7 +1520,7 @@ export function ClassifiedForm({
                 </Button>
               </div>
 
-              <div className="relative aspect-video w-full overflow-hidden rounded-md border border-border bg-muted/40">
+              <div className="relative aspect-video w-full overflow-hidden rounded-md border border-admin-border bg-admin-hover-soft/40">
                 <ImagePreview
                   src={mainImage.src}
                   alt={mainImage.alt.trim()}
@@ -1529,7 +1529,7 @@ export function ClassifiedForm({
                 />
               </div>
 
-              <Input
+              <Input tone="admin"
                 value={mainImage.src}
                 onChange={(event) =>
                   updateImage(mainImageIndex, { src: event.target.value })
@@ -1537,7 +1537,7 @@ export function ClassifiedForm({
                 placeholder={t("form.imageSrc")}
                 aria-label={`${t("form.imageSrc")} ${mainImageIndex + 1}`}
               />
-              <Input
+              <Input tone="admin"
                 value={mainImage.alt}
                 onChange={(event) =>
                   updateImage(mainImageIndex, { alt: event.target.value })
@@ -1558,9 +1558,9 @@ export function ClassifiedForm({
                 {secondaryImages.map(({ image, index }) => (
                   <div
                     key={image.key}
-                    className="flex min-w-0 gap-2 rounded-lg border border-border bg-background/60 p-2"
+                    className="flex min-w-0 gap-2 rounded-lg border border-admin-border bg-admin-canvas/60 p-2"
                   >
-                    <div className="relative aspect-square w-16 shrink-0 overflow-hidden rounded border border-border bg-muted/40">
+                    <div className="relative aspect-square w-16 shrink-0 overflow-hidden rounded border border-admin-border bg-admin-hover-soft/40">
                       <ImagePreview
                         src={image.src}
                         alt={image.alt.trim()}
@@ -1570,7 +1570,7 @@ export function ClassifiedForm({
                     </div>
 
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <Input
+                      <Input tone="admin"
                         value={image.src}
                         onChange={(event) =>
                           updateImage(index, { src: event.target.value })
@@ -1578,7 +1578,7 @@ export function ClassifiedForm({
                         placeholder={t("form.imageSrc")}
                         aria-label={`${t("form.imageSrc")} ${index + 1}`}
                       />
-                      <Input
+                      <Input tone="admin"
                         value={image.alt}
                         onChange={(event) =>
                           updateImage(index, { alt: event.target.value })
@@ -1588,14 +1588,14 @@ export function ClassifiedForm({
                       />
 
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-foreground">
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-admin-foreground">
                           <input
                             type="radio"
                             name="classified-main-image"
                             checked={image.isMain}
                             onChange={() => setMainImage(index)}
                             aria-label={`${t("form.mainImage")} ${index + 1}`}
-                            className="size-4 accent-primary"
+                            className="size-4 accent-admin-focus"
                           />
                           {t("form.mainImage")}
                         </label>
@@ -1603,7 +1603,7 @@ export function ClassifiedForm({
                         <Button
                           type="button"
                           size="icon-sm"
-                          variant="ghost"
+                          variant="admin-ghost"
                           disabled={images.length <= 1}
                           onClick={() => removeImage(index)}
                           aria-label={t("form.removeImage")}
@@ -1622,8 +1622,8 @@ export function ClassifiedForm({
           <Button
             type="button"
             size="sm"
-            variant="outline"
-            className="self-start border-border"
+            variant="admin-outline"
+            className="self-start border-admin-border"
             disabled={images.length >= 5}
             onClick={addImage}
           >
@@ -1637,15 +1637,15 @@ export function ClassifiedForm({
         {onCancel && (
           <Button
             type="button"
-            variant="outline"
-            className="border-border"
+            variant="admin-outline"
+            className="border-admin-border"
             disabled={isSubmitting}
             onClick={onCancel}
           >
             {t("form.cancel")}
           </Button>
         )}
-        <Button type="submit" disabled={isSubmitting} className="gap-1.5">
+        <Button variant="admin" type="submit" disabled={isSubmitting} className="gap-1.5">
           {isSubmitting ? (
             <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
           ) : (
@@ -1686,8 +1686,8 @@ function OptionSelect({
         {vinApplied && <VinBadge />}
       </div>
       <Select value={value} onValueChange={(next) => onChange(String(next))}>
-        <SelectTrigger
-          className={`w-full border-input bg-background ${vinRingClass(vinApplied)}`}
+        <SelectTrigger tone="admin"
+          className={`w-full border-admin-border bg-admin-canvas ${vinRingClass(vinApplied)}`}
         >
           <span className="truncate text-left">
             {options.find((option) => option.value === value)?.label ??
@@ -1695,7 +1695,7 @@ function OptionSelect({
               ""}
           </span>
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent tone="admin">
           {options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
               {option.label}

@@ -175,10 +175,10 @@ export function CustomerStatusControl({
               <Button
                 type="button"
                 size="sm"
-                variant="outline"
+                variant="admin-outline"
                 disabled={isPending}
                 aria-label={t("statusControl.actionsLabel", { name })}
-                className="gap-1.5 border-border"
+                className="gap-1.5 border-admin-border"
               />
             }
           >
@@ -190,7 +190,7 @@ export function CustomerStatusControl({
             />
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent align="end" className="z-50 min-w-56">
+          <DropdownMenuContent tone="admin" align="end" className="z-50 min-w-56">
             <DropdownMenuItem onClick={() => setEditOpen(true)}>
               <Pencil className="size-4" aria-hidden="true" />
               {t("statusControl.editCustomer")}

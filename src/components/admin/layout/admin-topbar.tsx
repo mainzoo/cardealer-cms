@@ -62,9 +62,9 @@ export function AdminTopbar({
     <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-admin-border bg-admin-canvas/85 px-4 backdrop-blur-md sm:px-6">
       <Button
         type="button"
-        variant="ghost"
+        variant="admin-ghost"
         size="icon-sm"
-        className="text-admin-foreground hover:bg-muted lg:hidden"
+        className="text-admin-foreground hover:bg-admin-hover-soft lg:hidden"
         onClick={onOpenMobile}
         aria-label={t("openMenu")}
       >
@@ -73,9 +73,9 @@ export function AdminTopbar({
 
       <Button
         type="button"
-        variant="ghost"
+        variant="admin-ghost"
         size="icon-sm"
-        className="hidden text-admin-foreground hover:bg-muted lg:inline-flex"
+        className="hidden text-admin-foreground hover:bg-admin-hover-soft lg:inline-flex"
         onClick={onToggleCollapse}
         aria-label={collapsed ? t("expandSidebar") : t("collapseSidebar")}
         aria-expanded={!collapsed}
@@ -97,16 +97,16 @@ export function AdminTopbar({
         <Link
           href={routes.home}
           aria-label={tAccount("backToSite")}
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-admin-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus/50"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-admin-hover-soft hover:text-admin-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus"
         >
           <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
           <span className="hidden whitespace-nowrap sm:inline">
             {tAccount("backToSite")}
           </span>
         </Link>
-        <LocaleSwitcher className="border-admin-border text-admin-foreground hover:bg-muted" />
+        <LocaleSwitcher className="border-admin-border text-admin-foreground hover:bg-admin-hover-soft" />
         <ThemeToggle
-          className="border-admin-border text-admin-foreground hover:bg-muted"
+          className="border-admin-border text-admin-foreground hover:bg-admin-hover-soft"
           label={t("toggleTheme")}
         />
         <div aria-hidden="true" className="hidden h-6 w-px bg-admin-border sm:block" />

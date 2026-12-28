@@ -221,7 +221,7 @@ export function LocationFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-lg">
+      <SheetContent tone="admin" className="sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>
             {mode === "create" ? t("form.createTitle") : t("form.editTitle")}
@@ -239,7 +239,7 @@ export function LocationFormSheet({
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label={t("form.fields.name")} htmlFor="location-name">
-              <Input
+              <Input tone="admin"
                 id="location-name"
                 value={name}
                 maxLength={120}
@@ -254,7 +254,7 @@ export function LocationFormSheet({
               />
             </Field>
             <Field label={t("form.fields.slug")} htmlFor="location-slug">
-              <Input
+              <Input tone="admin"
                 id="location-slug"
                 value={slug}
                 maxLength={120}
@@ -267,7 +267,7 @@ export function LocationFormSheet({
             </Field>
           </div>
           <Field label={t("form.fields.address")} htmlFor="location-address">
-            <Input
+            <Input tone="admin"
               id="location-address"
               value={address}
               maxLength={200}
@@ -277,7 +277,7 @@ export function LocationFormSheet({
           </Field>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Field label={t("form.fields.city")} htmlFor="location-city">
-              <Input
+              <Input tone="admin"
                 id="location-city"
                 value={city}
                 maxLength={100}
@@ -286,7 +286,7 @@ export function LocationFormSheet({
               />
             </Field>
             <Field label={t("form.fields.state")} htmlFor="location-state">
-              <Input
+              <Input tone="admin"
                 id="location-state"
                 value={state}
                 maxLength={100}
@@ -295,7 +295,7 @@ export function LocationFormSheet({
               />
             </Field>
             <Field label={t("form.fields.zipCode")} htmlFor="location-zip">
-              <Input
+              <Input tone="admin"
                 id="location-zip"
                 value={zipCode}
                 maxLength={20}
@@ -306,7 +306,7 @@ export function LocationFormSheet({
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label={t("form.fields.country")} htmlFor="location-country">
-              <Input
+              <Input tone="admin"
                 id="location-country"
                 value={country}
                 maxLength={2}
@@ -315,7 +315,7 @@ export function LocationFormSheet({
               />
             </Field>
             <Field label={t("form.fields.timezone")} htmlFor="location-timezone">
-              <Input
+              <Input tone="admin"
                 id="location-timezone"
                 value={timezone}
                 maxLength={100}
@@ -325,7 +325,7 @@ export function LocationFormSheet({
             </Field>
           </div>
           <Field label={t("form.fields.email")} htmlFor="location-email">
-            <Input
+            <Input tone="admin"
               id="location-email"
               type="email"
               value={email}
@@ -335,7 +335,7 @@ export function LocationFormSheet({
             />
           </Field>
           <Field label={t("form.fields.businessHours")} htmlFor="location-hours">
-            <Input
+            <Input tone="admin"
               id="location-hours"
               value={businessHours}
               maxLength={500}
@@ -345,7 +345,7 @@ export function LocationFormSheet({
           </Field>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label={t("form.fields.latitude")} htmlFor="location-latitude">
-              <Input
+              <Input tone="admin"
                 id="location-latitude"
                 type="number"
                 step="any"
@@ -355,7 +355,7 @@ export function LocationFormSheet({
               />
             </Field>
             <Field label={t("form.fields.longitude")} htmlFor="location-longitude">
-              <Input
+              <Input tone="admin"
                 id="location-longitude"
                 type="number"
                 step="any"
@@ -367,7 +367,7 @@ export function LocationFormSheet({
           </div>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="text-xs font-semibold text-foreground">
+            <legend className="text-xs font-semibold text-admin-foreground">
               {t("form.phones.title")}
             </legend>
             <p className="text-[11px] text-muted-foreground">
@@ -376,10 +376,10 @@ export function LocationFormSheet({
             {phones.map((phone, index) => (
               <div
                 key={phone.key}
-                className="flex flex-col gap-2 rounded-lg border border-border p-2.5"
+                className="flex flex-col gap-2 rounded-lg border border-admin-border p-2.5"
               >
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <Input
+                  <Input tone="admin"
                     value={phone.label}
                     maxLength={80}
                     disabled={isPending}
@@ -389,7 +389,7 @@ export function LocationFormSheet({
                       updatePhone(phone.key, { label: event.target.value })
                     }
                   />
-                  <Input
+                  <Input tone="admin"
                     value={phone.number}
                     maxLength={30}
                     disabled={isPending}
@@ -408,7 +408,7 @@ export function LocationFormSheet({
                       checked={phone.isPrimary}
                       disabled={isPending}
                       onChange={() => setPrimaryPhone(phone.key)}
-                      className="size-3.5 accent-primary"
+                      className="size-3.5 accent-admin-focus"
                     />
                     {t("form.phones.primary")}
                   </label>
@@ -422,14 +422,14 @@ export function LocationFormSheet({
                           isWhatsapp: event.target.checked,
                         })
                       }
-                      className="size-3.5 accent-primary"
+                      className="size-3.5 accent-admin-focus"
                     />
                     {t("form.phones.whatsapp")}
                   </label>
                   <Button
                     type="button"
                     size="icon-xs"
-                    variant="ghost"
+                    variant="admin-ghost"
                     disabled={isPending || phones.length <= 1}
                     aria-label={t("form.phones.remove", { index: index + 1 })}
                     onClick={() => removePhone(phone.key)}
@@ -442,9 +442,9 @@ export function LocationFormSheet({
             <Button
               type="button"
               size="xs"
-              variant="outline"
+              variant="admin-outline"
               disabled={isPending || phones.length >= 5}
-              className="self-start border-border"
+              className="self-start border-admin-border"
               onClick={addPhone}
             >
               <Plus className="size-3.5" aria-hidden="true" />
@@ -459,13 +459,13 @@ export function LocationFormSheet({
           <SheetFooter className="px-0">
             <Button
               type="button"
-              variant="outline"
+              variant="admin-outline"
               disabled={isPending}
               onClick={() => onOpenChange(false)}
             >
               {t("form.cancel")}
             </Button>
-            <Button type="submit" disabled={isPending} className="gap-1.5">
+            <Button variant="admin" type="submit" disabled={isPending} className="gap-1.5">
               {isPending ? (
                 <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
               ) : (

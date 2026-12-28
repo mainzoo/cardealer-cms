@@ -16,7 +16,7 @@ interface AdminLayoutProps {
 }
 
 function AdminShellSkeleton() {
-  return <div aria-hidden="true" className="min-h-screen bg-background" />;
+  return <div aria-hidden="true" className="min-h-screen bg-admin-canvas" />;
 }
 
 /**

@@ -105,11 +105,11 @@ function ClassifiedsSkeleton() {
   return (
     <div aria-hidden="true" className="flex animate-pulse flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="h-8 w-64 rounded-lg bg-muted" />
-        <div className="h-8 w-36 rounded-lg bg-muted" />
+        <div className="h-8 w-64 rounded-lg bg-admin-hover-soft" />
+        <div className="h-8 w-36 rounded-lg bg-admin-hover-soft" />
       </div>
-      <div className="h-96 rounded-xl border border-border bg-card" />
-      <div className="h-12 rounded-xl border border-border bg-card" />
+      <div className="h-96 rounded-xl border border-admin-border bg-admin-surface" />
+      <div className="h-12 rounded-xl border border-admin-border bg-admin-surface" />
     </div>
   );
 }
@@ -284,7 +284,7 @@ export default async function AdminClassifiedsPage({
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-        <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="text-2xl font-extrabold tracking-tight text-admin-foreground sm:text-3xl">
           {t("title")}
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">

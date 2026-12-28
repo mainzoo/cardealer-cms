@@ -37,17 +37,17 @@ const COLUMN_COUNT = 7;
 
 const headCellClass =
   "h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground";
-const bodyCellClass = "px-3 py-3 align-top text-sm text-foreground";
+const bodyCellClass = "px-3 py-3 align-top text-sm text-admin-foreground";
 
 const statusVariant: Record<
   ReservationStatus,
-  "default" | "secondary" | "outline" | "destructive"
+  "admin" | "admin-outline" | "destructive"
 > = {
-  PENDING: "secondary",
-  CONFIRMED: "default",
-  COMPLETED: "outline",
+  PENDING: "admin-outline",
+  CONFIRMED: "admin",
+  COMPLETED: "admin-outline",
   CANCELLED: "destructive",
-  NO_SHOW: "outline",
+  NO_SHOW: "admin-outline",
 };
 
 export function ReservationsTable({ rows }: ReservationsTableProps) {
@@ -71,11 +71,11 @@ export function ReservationsTable({ rows }: ReservationsTableProps) {
   };
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-card">
+    <div className="overflow-x-auto rounded-xl border border-admin-border bg-admin-surface">
       <table className="w-full caption-bottom text-sm">
         <caption className="sr-only">{t("table.caption")}</caption>
         <thead>
-          <tr className="border-b border-border">
+          <tr className="border-b border-admin-border">
             <th scope="col" className="h-9 w-10 px-3 text-left align-middle">
               <span className="sr-only">{t("history.columnLabel")}</span>
             </th>
@@ -117,13 +117,13 @@ export function ReservationsTable({ rows }: ReservationsTableProps) {
               return (
                 <Fragment key={row.id}>
                   <tr
-                    className="border-b border-border transition-colors hover:bg-muted/50"
+                    className="border-b border-admin-border transition-colors hover:bg-admin-hover-soft/50"
                   >
                     <td className="w-10 px-3 py-3 align-top">
                       <Button
                         type="button"
                         size="icon-xs"
-                        variant="ghost"
+                        variant="admin-ghost"
                         aria-expanded={isExpanded}
                         aria-controls={historyPanelId}
                         aria-label={
@@ -147,7 +147,7 @@ export function ReservationsTable({ rows }: ReservationsTableProps) {
                     </td>
                     <td className={bodyCellClass}>
                       <div className="flex flex-col gap-0.5">
-                        <span className="font-medium text-foreground">
+                        <span className="font-medium text-admin-foreground">
                           {row.customerName}
                         </span>
                         <span className="truncate text-xs text-muted-foreground">
@@ -208,7 +208,7 @@ export function ReservationsTable({ rows }: ReservationsTableProps) {
                   </tr>
 
                   {isExpanded && (
-                    <tr id={historyPanelId} className="border-b border-border bg-muted/20">
+                    <tr id={historyPanelId} className="border-b border-admin-border bg-admin-hover-soft/20">
                       <td colSpan={COLUMN_COUNT} className="px-3 py-4">
                         <ReservationLifecycleTimeline events={row.history} />
                       </td>

@@ -48,11 +48,11 @@ const DELETABLE_STATUSES: readonly ClassifiedStatus[] = ["DRAFT", "LIVE"];
 
 const statusVariant: Record<
   ClassifiedStatus,
-  "default" | "secondary" | "outline"
+  "admin" | "admin-outline"
 > = {
-  LIVE: "default",
-  DRAFT: "secondary",
-  SOLD: "outline",
+  LIVE: "admin",
+  DRAFT: "admin-outline",
+  SOLD: "admin-outline",
 };
 
 function isExternalSrc(src: string | null): boolean {
@@ -132,9 +132,9 @@ export function ClassifiedsTable({ rows, locale }: ClassifiedsTableProps) {
   return (
     <div className="flex flex-col gap-3">
       {selectedIds.length > 0 && (
-        <div className="flex flex-col gap-2 rounded-xl border border-border bg-muted/50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 rounded-xl border border-admin-border bg-admin-hover-soft/50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-foreground">
+            <span className="text-xs font-medium text-admin-foreground">
               {t("bulk.selected", { count: selectedIds.length })}
             </span>
             <span className="text-[11px] text-muted-foreground">
@@ -171,11 +171,11 @@ export function ClassifiedsTable({ rows, locale }: ClassifiedsTableProps) {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-border bg-card">
+      <div className="overflow-x-auto rounded-xl border border-admin-border bg-admin-surface">
         <table className="w-full caption-bottom text-sm">
           <caption className="sr-only">{t("table.caption")}</caption>
           <thead>
-            <tr className="border-b border-border">
+            <tr className="border-b border-admin-border">
               <th scope="col" className="h-9 w-10 px-3 text-left align-middle">
                 <input
                   type="checkbox"
@@ -183,7 +183,7 @@ export function ClassifiedsTable({ rows, locale }: ClassifiedsTableProps) {
                   onChange={toggleAll}
                   disabled={eligibleRows.length === 0 || isPending}
                   aria-label={t("table.selectAll")}
-                  className="size-4 rounded border-border accent-primary disabled:opacity-40"
+                  className="size-4 rounded border-admin-border accent-admin-focus disabled:opacity-40"
                 />
               </th>
               <th
@@ -248,8 +248,8 @@ export function ClassifiedsTable({ rows, locale }: ClassifiedsTableProps) {
                 return (
                   <tr
                     key={row.id}
-                    className={`border-b border-border transition-colors last:border-0 hover:bg-muted/50 ${
-                      isSelected ? "bg-muted/40" : ""
+                    className={`border-b border-admin-border transition-colors last:border-0 hover:bg-admin-hover-soft/50 ${
+                      isSelected ? "bg-admin-hover-soft/40" : ""
                     }`}
                   >
                     <td className="px-3 py-3 align-middle">
@@ -262,7 +262,7 @@ export function ClassifiedsTable({ rows, locale }: ClassifiedsTableProps) {
                         title={
                           canDelete ? undefined : t("table.soldNotSelectable")
                         }
-                        className="size-4 rounded border-border accent-primary disabled:opacity-40"
+                        className="size-4 rounded border-admin-border accent-admin-focus disabled:opacity-40"
                       />
                     </td>
                     <td className="px-3 py-3 align-middle">
@@ -277,7 +277,7 @@ export function ClassifiedsTable({ rows, locale }: ClassifiedsTableProps) {
                           className="h-12 w-16 shrink-0 rounded-md object-cover"
                         />
                         <div className="flex min-w-0 flex-col gap-0.5">
-                          <span className="truncate font-medium text-foreground">
+                          <span className="truncate font-medium text-admin-foreground">
                             {row.title}
                           </span>
                           <span className="truncate text-xs text-muted-foreground">
@@ -294,7 +294,7 @@ export function ClassifiedsTable({ rows, locale }: ClassifiedsTableProps) {
                         {row.vin ?? t("table.noVin")}
                       </span>
                     </td>
-                    <td className="px-3 py-3 align-middle whitespace-nowrap tabular-nums text-foreground">
+                    <td className="px-3 py-3 align-middle whitespace-nowrap tabular-nums text-admin-foreground">
                       {odometerFormatter.format(row.odoReading)}{" "}
                       <span className="text-xs text-muted-foreground">
                         {t(`table.odoUnits.${row.odoUnit}`)}
@@ -312,7 +312,7 @@ export function ClassifiedsTable({ rows, locale }: ClassifiedsTableProps) {
                         {statusLabels[row.status]}
                       </Badge>
                     </td>
-                    <td className="px-3 py-3 align-middle font-medium tabular-nums text-foreground">
+                    <td className="px-3 py-3 align-middle font-medium tabular-nums text-admin-foreground">
                       {row.priceLabel}
                     </td>
                     <td className="px-3 py-3 align-middle">
@@ -339,7 +339,7 @@ export function ClassifiedsTable({ rows, locale }: ClassifiedsTableProps) {
           }
         }}
       >
-        <DialogContent showCloseButton={false}>
+        <DialogContent tone="admin" showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>{t("bulk.confirmTitle")}</DialogTitle>
             <DialogDescription>
@@ -347,7 +347,7 @@ export function ClassifiedsTable({ rows, locale }: ClassifiedsTableProps) {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter showCloseButton={false}>
-            <DialogClose render={<Button type="button" variant="outline" />}>
+            <DialogClose render={<Button type="button" variant="admin-outline" />}>
               {t("bulk.dismiss")}
             </DialogClose>
             <Button

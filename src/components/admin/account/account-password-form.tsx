@@ -51,7 +51,7 @@ export function AccountPasswordForm() {
         >
           {t("password.current")}
         </label>
-        <Input
+        <Input tone="admin"
           id="account-current-password"
           type="password"
           autoComplete="current-password"
@@ -70,7 +70,7 @@ export function AccountPasswordForm() {
         >
           {t("password.new")}
         </label>
-        <Input
+        <Input tone="admin"
           id="account-new-password"
           type="password"
           autoComplete="new-password"
@@ -92,7 +92,7 @@ export function AccountPasswordForm() {
         >
           {t("password.confirm")}
         </label>
-        <Input
+        <Input tone="admin"
           id="account-confirm-password"
           type="password"
           autoComplete="new-password"
@@ -106,7 +106,7 @@ export function AccountPasswordForm() {
 
       <p
         role="note"
-        className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground"
+        className="rounded-lg border border-admin-border bg-admin-hover-soft/50 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground"
       >
         {t("password.revokeWarning")}
       </p>
@@ -120,7 +120,7 @@ export function AccountPasswordForm() {
         </p>
       )}
 
-      <Button type="submit" disabled={isPending} className="gap-1.5 self-start">
+      <Button variant="admin" type="submit" disabled={isPending} className="gap-1.5 self-start">
         {isPending ? (
           <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
         ) : (

@@ -18,7 +18,10 @@ export function AdminShell({ children, userEmail }: AdminShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen flex-col bg-admin-canvas text-admin-foreground lg:flex-row">
+    <div
+      data-admin-theme="true"
+      className="flex min-h-screen flex-col bg-admin-canvas text-admin-foreground lg:flex-row"
+    >
       <AdminSidebar
         collapsed={collapsed}
         mobileOpen={mobileOpen}

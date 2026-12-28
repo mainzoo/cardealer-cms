@@ -37,15 +37,15 @@ interface RecentCustomersCardProps {
 
 const statusVariant: Record<
   CustomerStatus,
-  "default" | "secondary" | "outline" | "destructive"
+  "admin" | "admin-outline" | "destructive"
 > = {
-  ACTIVE: "default",
-  INACTIVE: "outline",
+  ACTIVE: "admin",
+  INACTIVE: "admin-outline",
 };
 
 const headCellClass =
   "h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground";
-const bodyCellClass = "px-3 py-3 align-middle text-sm text-foreground";
+const bodyCellClass = "px-3 py-3 align-middle text-sm text-admin-foreground";
 
 export function RecentCustomersCard({
   title,
@@ -57,14 +57,14 @@ export function RecentCustomersCard({
   className,
 }: RecentCustomersCardProps) {
   return (
-    <Card className={className}>
+    <Card variant="admin" className={className}>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
         <CardAction>
           <Link
             href={routes.admin.customers}
-            className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
+            className="text-xs font-semibold text-admin-accent-ink underline-offset-4 hover:underline"
           >
             {viewAllLabel}
           </Link>
@@ -72,7 +72,7 @@ export function RecentCustomersCard({
       </CardHeader>
       <CardContent>
         {rows.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-border bg-muted/40 px-4 py-8 text-center text-sm text-muted-foreground">
+          <p className="rounded-lg border border-dashed border-admin-border bg-admin-hover-soft/40 px-4 py-8 text-center text-sm text-muted-foreground">
             {emptyLabel}
           </p>
         ) : (
@@ -80,7 +80,7 @@ export function RecentCustomersCard({
             <table className="w-full caption-bottom text-sm">
               <caption className="sr-only">{title}</caption>
               <thead>
-                <tr className="border-b border-border">
+                <tr className="border-b border-admin-border">
                   <th scope="col" className={headCellClass}>
                     {headers.customer}
                   </th>
@@ -96,11 +96,11 @@ export function RecentCustomersCard({
                 {rows.map((row) => (
                   <tr
                     key={row.id}
-                    className="border-b border-border transition-colors last:border-0 hover:bg-muted/50"
+                    className="border-b border-admin-border transition-colors last:border-0 hover:bg-admin-hover-soft/50"
                   >
                     <td className={bodyCellClass}>
                       <div className="flex flex-col gap-0.5">
-                        <span className="font-medium text-foreground">
+                        <span className="font-medium text-admin-foreground">
                           {row.name}
                         </span>
                         <span className="truncate text-xs text-muted-foreground">

@@ -72,7 +72,7 @@ export function CreateClassifiedDialog({
 
   return (
     <>
-      <Button
+      <Button variant="admin"
         type="button"
         size="sm"
         className="gap-1.5"
@@ -83,9 +83,9 @@ export function CreateClassifiedDialog({
       </Button>
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent
+        <SheetContent tone="admin"
           side="right"
-          className="w-full overflow-y-auto bg-card text-card-foreground sm:max-w-2xl lg:max-w-4xl"
+          className="w-full overflow-y-auto bg-admin-surface text-admin-foreground sm:max-w-2xl lg:max-w-4xl"
         >
           <SheetHeader>
             <SheetTitle>{t("form.title")}</SheetTitle>

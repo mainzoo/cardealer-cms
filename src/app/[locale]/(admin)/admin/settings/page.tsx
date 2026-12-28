@@ -31,10 +31,10 @@ interface SettingsPageProps {
 function SettingsSkeleton() {
   return (
     <div aria-hidden="true" className="grid animate-pulse gap-4 md:grid-cols-2">
-      <div className="h-64 rounded-xl border border-border bg-card" />
-      <div className="h-64 rounded-xl border border-border bg-card" />
-      <div className="h-64 rounded-xl border border-border bg-card" />
-      <div className="h-48 rounded-xl border border-border bg-card md:col-span-2" />
+      <div className="h-64 rounded-xl border border-admin-border bg-admin-surface" />
+      <div className="h-64 rounded-xl border border-admin-border bg-admin-surface" />
+      <div className="h-64 rounded-xl border border-admin-border bg-admin-surface" />
+      <div className="h-48 rounded-xl border border-admin-border bg-admin-surface md:col-span-2" />
     </div>
   );
 }
@@ -69,14 +69,14 @@ async function SettingsContent() {
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <Card>
+      <Card variant="admin">
         <CardHeader>
           <CardTitle>{t("locations.title")}</CardTitle>
           <CardDescription>{t("locations.description")}</CardDescription>
           <CardAction>
             <Link
               href={routes.admin.settingsLocations}
-              className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
+              className="text-xs font-semibold text-admin-accent-ink underline-offset-4 hover:underline"
             >
               {t("locations.manage")}
             </Link>
@@ -98,7 +98,7 @@ async function SettingsContent() {
                     key={location.id}
                     className="flex flex-col gap-0.5 py-2 first:pt-0 last:pb-0"
                   >
-                    <span className="text-sm font-medium text-foreground">
+                    <span className="text-sm font-medium text-admin-foreground">
                       {location.name}
                     </span>
                     <span className="text-xs text-muted-foreground">
@@ -115,14 +115,14 @@ async function SettingsContent() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card variant="admin">
         <CardHeader>
           <CardTitle>{t("taxonomy.title")}</CardTitle>
           <CardDescription>{t("taxonomy.description")}</CardDescription>
           <CardAction>
             <Link
               href={routes.admin.settingsTaxonomy}
-              className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
+              className="text-xs font-semibold text-admin-accent-ink underline-offset-4 hover:underline"
             >
               {t("taxonomy.manage")}
             </Link>
@@ -141,10 +141,10 @@ async function SettingsContent() {
             ].map((item) => (
               <div
                 key={item.key}
-                className="rounded-lg border border-border px-3 py-2"
+                className="rounded-lg border border-admin-border px-3 py-2"
               >
                 <dt className="text-xs text-muted-foreground">{item.label}</dt>
-                <dd className="text-lg font-semibold tabular-nums text-foreground">
+                <dd className="text-lg font-semibold tabular-nums text-admin-foreground">
                   {item.value}
                 </dd>
               </div>
@@ -153,7 +153,7 @@ async function SettingsContent() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card variant="admin">
         <CardHeader>
           <CardTitle>{t("locales.title")}</CardTitle>
           <CardDescription>{t("locales.description")}</CardDescription>
@@ -166,16 +166,16 @@ async function SettingsContent() {
               return (
                 <li
                   key={locale}
-                  className="flex items-center justify-between rounded-lg border border-border px-3 py-2"
+                  className="flex items-center justify-between rounded-lg border border-admin-border px-3 py-2"
                 >
-                  <span className="flex items-center gap-2 text-sm text-foreground">
+                  <span className="flex items-center gap-2 text-sm text-admin-foreground">
                     <span className="font-mono text-xs uppercase text-muted-foreground">
                       {locale}
                     </span>
                     {t(`locales.${locale}`)}
                   </span>
                   {isDefault && (
-                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                    <span className="rounded-full bg-admin-nav-active/10 px-2 py-0.5 text-[11px] font-semibold text-admin-accent-ink">
                       {t("locales.default")}
                     </span>
                   )}
@@ -186,13 +186,13 @@ async function SettingsContent() {
         </CardContent>
       </Card>
 
-      <Card className="md:col-span-2">
+      <Card variant="admin" className="md:col-span-2">
         <CardHeader>
           <CardTitle>{t("rules.title")}</CardTitle>
           <CardDescription>{t("rules.description")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-foreground">
+          <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-admin-foreground">
             <li>{t("rules.soldGuard")}</li>
             <li>{t("rules.saleClosing")}</li>
             <li>{t("rules.utcStorage")}</li>
@@ -227,7 +227,7 @@ export default async function AdminSettingsPage({
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-        <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="text-2xl font-extrabold tracking-tight text-admin-foreground sm:text-3xl">
           {t("title")}
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">

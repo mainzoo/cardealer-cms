@@ -212,9 +212,9 @@ export function ClassifiedRowActions({
               <Button
                 type="button"
                 size="sm"
-                variant="outline"
+                variant="admin-outline"
                 disabled={isPending}
-                className="gap-1.5 border-border"
+                className="gap-1.5 border-admin-border"
               />
             }
           >
@@ -226,7 +226,7 @@ export function ClassifiedRowActions({
             />
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent align="end" className="z-50 min-w-56">
+          <DropdownMenuContent tone="admin" align="end" className="z-50 min-w-56">
             {statusOptions.map((value) => {
               const isCurrent = status === value;
               const reason = blockReason(value);
@@ -335,13 +335,13 @@ export function ClassifiedRowActions({
           }
         }}
       >
-        <DialogContent showCloseButton={false}>
+        <DialogContent tone="admin" showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>{t("actions.deleteDialogTitle")}</DialogTitle>
             <DialogDescription>{t("actions.confirmDelete")}</DialogDescription>
           </DialogHeader>
           <DialogFooter showCloseButton={false}>
-            <DialogClose render={<Button type="button" variant="outline" />}>
+            <DialogClose render={<Button type="button" variant="admin-outline" />}>
               {t("actions.dismiss")}
             </DialogClose>
             <Button

@@ -54,7 +54,7 @@ export function ReservationLifecycleTimeline({
       {events.length === 0 ? (
         <p className="text-xs text-muted-foreground">{t("history.empty")}</p>
       ) : (
-        <ol className="flex flex-col gap-3 border-l border-border pl-4">
+        <ol className="flex flex-col gap-3 border-l border-admin-border pl-4">
           {events.map((event) => {
             const oldLabel =
               event.oldStatus === null
@@ -65,11 +65,11 @@ export function ReservationLifecycleTimeline({
               <li key={event.id} className="relative">
                 <span
                   aria-hidden="true"
-                  className="absolute top-1 -left-[1.32rem] size-2 rounded-full bg-primary"
+                  className="absolute top-1 -left-[1.32rem] size-2 rounded-full bg-admin-accent-ink"
                 />
 
                 <div className="flex flex-wrap items-center gap-1 text-xs">
-                  <span className="font-medium text-foreground">
+                  <span className="font-medium text-admin-foreground">
                     {oldLabel} → {statusLabels[event.newStatus]}
                   </span>
                   <span className="text-muted-foreground">
@@ -103,7 +103,7 @@ export function ReservationLifecycleTimeline({
                 </div>
 
                 {event.reason !== null && (
-                  <p className="mt-1 text-xs text-foreground/80">
+                  <p className="mt-1 text-xs text-admin-foreground/80">
                     {t("history.reason")}:{" "}
                     {event.reason === "CUSTOMER_DEACTIVATED"
                       ? t("history.reasons.CUSTOMER_DEACTIVATED")

@@ -80,10 +80,10 @@ function SidebarNav({ collapsed, onNavigate }: SidebarNavProps) {
             title={collapsed ? item.label : undefined}
             className={cn(
               "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus/50",
+              "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus",
               isActive
-                ? "bg-admin-nav-active/10 text-admin-nav-active"
-                : "text-muted-foreground hover:bg-muted hover:text-admin-foreground",
+                ? "bg-admin-nav-active text-admin-nav-active-foreground hover:bg-admin-nav-active/95"
+                : "text-muted-foreground hover:bg-admin-hover-soft hover:text-admin-foreground",
               collapsed && "justify-center px-2",
             )}
           >
@@ -118,7 +118,7 @@ function ProfileBlock({
   const initials = userEmail ? userEmail.slice(0, 2).toUpperCase() : null;
 
   const avatar = (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-admin-nav-active text-[11px] font-bold text-primary-foreground">
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-admin-nav-active text-[11px] font-bold text-admin-nav-active-foreground">
       {initials ?? <UserRound className="size-4" aria-hidden="true" />}
     </span>
   );
@@ -131,7 +131,7 @@ function ProfileBlock({
         title={label}
         aria-label={label}
         aria-current={isActive ? "page" : undefined}
-        className="flex items-center justify-center rounded-full transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus/50"
+        className="flex items-center justify-center rounded-full transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus"
       >
         {avatar}
       </Link>
@@ -145,7 +145,7 @@ function ProfileBlock({
       title={label}
       aria-label={label}
       aria-current={isActive ? "page" : undefined}
-      className="flex items-center gap-2 rounded-lg border border-admin-border bg-admin-canvas/60 px-2 py-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus/50"
+      className="flex items-center gap-2 rounded-lg border border-admin-border bg-admin-canvas/60 px-2 py-2 transition-colors hover:bg-admin-hover-soft focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus"
     >
       {avatar}
       <div className="min-w-0">
@@ -194,7 +194,7 @@ export function AdminSidebar({
             href={routes.admin.dashboard}
             className="flex items-center gap-2 font-extrabold tracking-tight text-admin-foreground"
           >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-admin-nav-active text-xs font-bold text-primary-foreground">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-admin-nav-active text-xs font-bold text-admin-nav-active-foreground">
               CD
             </span>
             <span className={cn("text-sm", collapsed && "sr-only")}>
@@ -212,7 +212,7 @@ export function AdminSidebar({
 
       {/* Móvil: Sheet */}
       <Sheet open={mobileOpen} onOpenChange={onMobileOpenChange}>
-        <SheetContent
+        <SheetContent tone="admin"
           side="left"
           className="w-72 max-w-xs border-r border-admin-border bg-admin-surface p-0 text-admin-foreground"
         >

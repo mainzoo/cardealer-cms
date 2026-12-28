@@ -218,7 +218,7 @@ export function TaxonomyFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-lg">
+      <SheetContent tone="admin" className="sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>
             {mode === "create"
@@ -240,7 +240,7 @@ export function TaxonomyFormSheet({
             label={t("form.fields.name")}
             htmlFor={`taxonomy-${kind}-name`}
           >
-            <Input
+            <Input tone="admin"
               id={`taxonomy-${kind}-name`}
               value={name}
               maxLength={NAME_MAX_LENGTH}
@@ -254,7 +254,7 @@ export function TaxonomyFormSheet({
               label={t("form.fields.image")}
               htmlFor="taxonomy-make-image"
             >
-              <Input
+              <Input tone="admin"
                 id="taxonomy-make-image"
                 value={image}
                 maxLength={IMAGE_MAX_LENGTH}
@@ -280,14 +280,14 @@ export function TaxonomyFormSheet({
                   label: option.name,
                 }))}
               >
-                <SelectTrigger
+                <SelectTrigger tone="admin"
                   id="taxonomy-model-make"
                   aria-label={t("form.fields.make")}
-                  className="w-full border-border"
+                  className="w-full border-admin-border"
                 >
                   <SelectValue placeholder={t("form.fields.makePlaceholder")} />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent tone="admin">
                   {makeOptions.map((option) => (
                     <SelectItem key={option.id} value={String(option.id)}>
                       {option.name}
@@ -314,16 +314,16 @@ export function TaxonomyFormSheet({
                     label: `${option.makeName} · ${option.name}`,
                   }))}
                 >
-                  <SelectTrigger
+                  <SelectTrigger tone="admin"
                     id="taxonomy-variant-model"
                     aria-label={t("form.fields.model")}
-                    className="w-full border-border"
+                    className="w-full border-admin-border"
                   >
                     <SelectValue
                       placeholder={t("form.fields.modelPlaceholder")}
                     />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent tone="admin">
                     {modelsByMake.map((group) => (
                       <SelectGroup key={group.makeName}>
                         <SelectLabel>{group.makeName}</SelectLabel>
@@ -343,7 +343,7 @@ export function TaxonomyFormSheet({
                   label={t("form.fields.yearStart")}
                   htmlFor="taxonomy-variant-year-start"
                 >
-                  <Input
+                  <Input tone="admin"
                     id="taxonomy-variant-year-start"
                     type="number"
                     inputMode="numeric"
@@ -359,7 +359,7 @@ export function TaxonomyFormSheet({
                   label={t("form.fields.yearEnd")}
                   htmlFor="taxonomy-variant-year-end"
                 >
-                  <Input
+                  <Input tone="admin"
                     id="taxonomy-variant-year-end"
                     type="number"
                     inputMode="numeric"
@@ -384,13 +384,13 @@ export function TaxonomyFormSheet({
           <SheetFooter className="px-0">
             <Button
               type="button"
-              variant="outline"
+              variant="admin-outline"
               disabled={isPending}
               onClick={() => onOpenChange(false)}
             >
               {t("form.cancel")}
             </Button>
-            <Button type="submit" disabled={isPending} className="gap-1.5">
+            <Button variant="admin" type="submit" disabled={isPending} className="gap-1.5">
               {isPending ? (
                 <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
               ) : (

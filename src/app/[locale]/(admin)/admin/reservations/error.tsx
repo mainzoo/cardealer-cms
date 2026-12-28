@@ -24,7 +24,7 @@ export default function ReservationsError({
       role="alert"
       className="flex flex-col items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/5 p-6 text-sm"
     >
-      <h2 className="text-base font-semibold text-foreground">
+      <h2 className="text-base font-semibold text-admin-foreground">
         {t("errors.title")}
       </h2>
       <p className="text-muted-foreground">{t("errors.message")}</p>
@@ -33,7 +33,7 @@ export default function ReservationsError({
           {t("errors.digest", { digest: error.digest })}
         </p>
       )}
-      <Button type="button" size="sm" onClick={reset}>
+      <Button variant="admin" type="button" size="sm" onClick={reset}>
         {t("errors.retry")}
       </Button>
     </div>

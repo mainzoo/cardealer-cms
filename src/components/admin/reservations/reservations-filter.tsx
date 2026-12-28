@@ -143,7 +143,7 @@ export function ReservationsFilter({ locations }: ReservationsFilterProps) {
           className="absolute top-2.5 left-2.5 size-4 text-muted-foreground"
           aria-hidden="true"
         />
-        <Input
+        <Input tone="admin"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder={t("search.placeholder")}
@@ -156,7 +156,7 @@ export function ReservationsFilter({ locations }: ReservationsFilterProps) {
             onClick={clearSearch}
             aria-label={t("search.clear")}
             title={t("search.clear")}
-            className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-admin-hover-soft hover:text-admin-foreground focus-visible:ring-3 focus-visible:ring-admin-focus focus-visible:outline-none"
           >
             <X className="size-3.5" aria-hidden="true" />
           </button>
@@ -175,13 +175,13 @@ export function ReservationsFilter({ locations }: ReservationsFilterProps) {
             })),
           ]}
         >
-          <SelectTrigger
+          <SelectTrigger tone="admin"
             aria-label={t("filters.location.label")}
-            className="w-[11rem] border-border"
+            className="w-[11rem] border-admin-border"
           >
             <SelectValue placeholder={t("filters.location.all")} />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent tone="admin">
             <SelectItem value={ALL_FILTER}>
               {t("filters.location.all")}
             </SelectItem>
@@ -203,13 +203,13 @@ export function ReservationsFilter({ locations }: ReservationsFilterProps) {
             { value: "created_asc", label: t("sort.created_asc") },
           ]}
         >
-          <SelectTrigger
+          <SelectTrigger tone="admin"
             aria-label={t("sort.label")}
-            className="w-[12rem] border-border"
+            className="w-[12rem] border-admin-border"
           >
             <SelectValue placeholder={t("sort.label")} />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent tone="admin">
             <SelectItem value="scheduled_asc">
               {t("sort.scheduled_asc")}
             </SelectItem>
@@ -234,9 +234,8 @@ export function ReservationsFilter({ locations }: ReservationsFilterProps) {
                 key={option.value}
                 type="button"
                 size="sm"
-                variant={isActive ? "default" : "outline"}
+                variant={isActive ? "admin-selected" : "admin-outline"}
                 aria-pressed={isActive}
-                className="border-border"
                 onClick={() => handleStatusChange(option.value)}
               >
                 {option.label}
