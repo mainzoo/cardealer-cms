@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { parseAsString, useQueryStates } from "nuqs";
+import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import { Button } from "@/components/ui/button";
 
 const LOCATION_STATUS_FILTERS = ["all", "active", "inactive"] as const;
@@ -14,7 +14,7 @@ function isStatusFilter(value: string): value is LocationStatusFilter {
 export function LocationsFilter() {
   const t = useTranslations("Admin.settings.locations");
   const [filters, setFilters] = useQueryStates(
-    { status: parseAsString },
+    { status: parseAsString, page: parseAsInteger },
     { shallow: false },
   );
 
@@ -30,7 +30,7 @@ export function LocationsFilter() {
   ];
 
   const handleChange = (value: LocationStatusFilter) => {
-    void setFilters({ status: value === "all" ? null : value });
+    void setFilters({ status: value === "all" ? null : value, page: null });
   };
 
   return (

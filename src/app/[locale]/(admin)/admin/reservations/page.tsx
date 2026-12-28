@@ -232,9 +232,8 @@ async function ReservationsContent({
     select: reservationSelect,
   });
 
-  const [total, requestedRows, locations] = await Promise.all([
+  const [total, locations] = await Promise.all([
     prisma.reservation.count({ where }),
-    prisma.reservation.findMany(listQuery(requestedPage)),
     prisma.location.findMany({
       select: { id: true, name: true },
       orderBy: { name: "asc" },
@@ -243,10 +242,7 @@ async function ReservationsContent({
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(requestedPage, totalPages);
-  const reservations =
-    page === requestedPage
-      ? requestedRows
-      : await prisma.reservation.findMany(listQuery(page));
+  const reservations = await prisma.reservation.findMany(listQuery(page));
 
   const dateTimeFormatter = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
@@ -309,7 +305,11 @@ async function ReservationsContent({
         <ReservationsTable rows={rows} />
       </div>
 
-      <ReservationsPagination totalPages={totalPages} />
+      <ReservationsPagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={total}
+      />
     </div>
   );
 }

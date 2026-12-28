@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Plus, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
+  parseAsInteger,
   parseAsString,
   useQueryStates,
 } from "nuqs";
@@ -56,6 +57,7 @@ export function TaxonomyToolbar({
       q: parseAsString,
       makeId: parseAsString,
       modelId: parseAsString,
+      page: parseAsInteger,
     },
     { shallow: false },
   );
@@ -80,7 +82,7 @@ export function TaxonomyToolbar({
       const current = (filters.q ?? "").trim();
 
       if (next !== current) {
-        void setFilters({ q: next === "" ? null : next });
+        void setFilters({ q: next === "" ? null : next, page: null });
       }
     }, 350);
 
@@ -122,6 +124,7 @@ export function TaxonomyToolbar({
       tab: next,
       makeId: null,
       modelId: null,
+      page: null,
     });
   };
 
@@ -129,18 +132,20 @@ export function TaxonomyToolbar({
     void setFilters({
       makeId: value === null || value === ALL_FILTER ? null : value,
       modelId: null,
+      page: null,
     });
   };
 
   const handleModelChange = (value: string | null) => {
     void setFilters({
       modelId: value === null || value === ALL_FILTER ? null : value,
+      page: null,
     });
   };
 
   const clearSearch = () => {
     setSearch("");
-    void setFilters({ q: null });
+    void setFilters({ q: null, page: null });
   };
 
   return (

@@ -12,6 +12,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { TaxonomyTable, type TaxonomyTableRow } from "@/components/admin/settings/taxonomy/taxonomy-table";
+import { TaxonomyPagination } from "@/components/admin/settings/taxonomy/taxonomy-pagination";
 import { TaxonomyToolbar } from "@/components/admin/settings/taxonomy/taxonomy-toolbar";
 import type {
   TaxonomyMakeOption,
@@ -29,9 +30,20 @@ interface TaxonomyPageProps {
 type TaxonomyTab = "makes" | "models" | "variants";
 
 const TABS: readonly TaxonomyTab[] = ["makes", "models", "variants"];
+const PAGE_SIZE = 10;
 
 function readSingle(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
+}
+
+function readPage(value: string | string[] | undefined): number {
+  const raw = readSingle(value);
+
+  if (!/^\d+$/.test(raw)) return 1;
+
+  const parsed = Number(raw);
+
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 1;
 }
 
 function readTab(value: string | string[] | undefined): TaxonomyTab {
@@ -76,6 +88,7 @@ async function TaxonomyContent({
   const query = readSingle(resolved.q).trim();
   const makeFilter = readPositiveInt(resolved.makeId);
   const modelFilter = readPositiveInt(resolved.modelId);
+  const requestedPage = readPage(resolved.page);
 
   const nameFilter = {
     name: { contains: query, mode: "insensitive" as const },
@@ -91,71 +104,40 @@ async function TaxonomyContent({
     ...(makeFilter === null ? {} : { model: { makeId: makeFilter } }),
   };
 
-  const [
-    makes,
-    models,
-    variants,
-    makeTotal,
-    modelTotal,
-    variantTotal,
-  ] = await Promise.all([
-    prisma.make.findMany({
-      where: makeWhere,
-      select: {
-        id: true,
-        name: true,
-        image: true,
-        _count: { select: { models: true, classifieds: true } },
-      },
-      orderBy: { name: "asc" },
-    }),
-    prisma.model.findMany({
-      where: modelWhere,
-      select: {
-        id: true,
-        name: true,
-        makeId: true,
-        make: { select: { name: true } },
-        _count: { select: { modelVariants: true, classifieds: true } },
-      },
-      orderBy: { name: "asc" },
-    }),
-    prisma.modelVariant.findMany({
-      where: variantWhere,
-      select: {
-        id: true,
-        name: true,
-        modelId: true,
-        yearStart: true,
-        yearEnd: true,
-        model: { select: { name: true, make: { select: { name: true } } } },
-        _count: { select: { classifieds: true } },
-      },
-      orderBy: { name: "asc" },
-    }),
-    prisma.make.count(),
-    prisma.model.count(),
-    prisma.modelVariant.count(),
-  ]);
+  const activeCount =
+    tab === "makes"
+      ? prisma.make.count({ where: makeWhere })
+      : tab === "models"
+        ? prisma.model.count({ where: modelWhere })
+        : prisma.modelVariant.count({ where: variantWhere });
+
+  const [total, makeTotal, modelTotal, variantTotal, allMakes, allModels] =
+    await Promise.all([
+      activeCount,
+      prisma.make.count(),
+      prisma.model.count(),
+      prisma.modelVariant.count(),
+      prisma.make.findMany({
+        select: { id: true, name: true },
+        orderBy: { name: "asc" },
+      }),
+      prisma.model.findMany({
+        select: {
+          id: true,
+          name: true,
+          makeId: true,
+          make: { select: { name: true } },
+        },
+        orderBy: { name: "asc" },
+      }),
+    ]);
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = Math.min(requestedPage, totalPages);
+  const skip = (page - 1) * PAGE_SIZE;
 
   // Los formularios necesitan todas las opciones, no solo las filtradas por el
   // buscador; se cargan aparte para no depender del filtro de la tabla.
-  const [allMakes, allModels] = await Promise.all([
-    prisma.make.findMany({
-      select: { id: true, name: true },
-      orderBy: { name: "asc" },
-    }),
-    prisma.model.findMany({
-      select: {
-        id: true,
-        name: true,
-        makeId: true,
-        make: { select: { name: true } },
-      },
-      orderBy: { name: "asc" },
-    }),
-  ]);
-
   const formMakeOptions: TaxonomyMakeOption[] = allMakes;
   const formModelOptions: TaxonomyModelOption[] = allModels
     .map((model) => ({
@@ -172,6 +154,19 @@ async function TaxonomyContent({
   let rows: TaxonomyTableRow[] = [];
 
   if (tab === "makes") {
+    const makes = await prisma.make.findMany({
+      where: makeWhere,
+      select: {
+        id: true,
+        name: true,
+        image: true,
+        _count: { select: { models: true, classifieds: true } },
+      },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+      skip,
+      take: PAGE_SIZE,
+    });
+
     rows = makes.map((make) => ({
       kind: "make",
       id: make.id,
@@ -181,6 +176,20 @@ async function TaxonomyContent({
       classifiedsCount: make._count.classifieds,
     }));
   } else if (tab === "models") {
+    const models = await prisma.model.findMany({
+      where: modelWhere,
+      select: {
+        id: true,
+        name: true,
+        makeId: true,
+        make: { select: { name: true } },
+        _count: { select: { modelVariants: true, classifieds: true } },
+      },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+      skip,
+      take: PAGE_SIZE,
+    });
+
     rows = models.map((model) => ({
       kind: "model",
       id: model.id,
@@ -191,6 +200,22 @@ async function TaxonomyContent({
       classifiedsCount: model._count.classifieds,
     }));
   } else {
+    const variants = await prisma.modelVariant.findMany({
+      where: variantWhere,
+      select: {
+        id: true,
+        name: true,
+        modelId: true,
+        yearStart: true,
+        yearEnd: true,
+        model: { select: { name: true, make: { select: { name: true } } } },
+        _count: { select: { classifieds: true } },
+      },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+      skip,
+      take: PAGE_SIZE,
+    });
+
     rows = variants.map((variant) => ({
       kind: "variant",
       id: variant.id,
@@ -216,13 +241,18 @@ async function TaxonomyContent({
         }}
       />
       <p className="text-xs text-muted-foreground">
-        {t("count", { count: rows.length })}
+        {t("count", { count: total })}
       </p>
       <TaxonomyTable
         kind={tab === "makes" ? "make" : tab === "models" ? "model" : "variant"}
         rows={rows}
         makeOptions={formMakeOptions}
         modelOptions={formModelOptions}
+      />
+      <TaxonomyPagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={total}
       />
     </div>
   );

@@ -244,7 +244,8 @@
         "label": "Paginación de anuncios",
         "previous": "Anterior",
         "next": "Siguiente",
-        "pageNumber": "Ir a la página {page}"
+        "pageNumber": "Ir a la página {page}",
+        "range": "Mostrando {start}–{end} de {total}"
       },
       "form": {
         "title": "Crear anuncio",
@@ -479,7 +480,8 @@
         "label": "Paginación de clientes",
         "previous": "Anterior",
         "next": "Siguiente",
-        "pageNumber": "Ir a la página {page}"
+        "pageNumber": "Ir a la página {page}",
+        "range": "Mostrando {start}–{end} de {total}"
       },
       "errors": {
         "title": "No se pudo cargar la lista de clientes",
@@ -612,7 +614,8 @@
         "label": "Paginación de reservas",
         "previous": "Anterior",
         "next": "Siguiente",
-        "pageNumber": "Ir a la página {page}"
+        "pageNumber": "Ir a la página {page}",
+        "range": "Mostrando {start}–{end} de {total}"
       },
       "errors": {
         "title": "No se pudo cargar la lista de reservas",
@@ -730,6 +733,13 @@
             "CONFLICT": "Otro cambio actualizó esta sede antes. Refresca e inténtalo de nuevo.",
             "ERROR": "No pudimos guardar la sede. Inténtalo de nuevo."
           }
+        },
+        "pagination": {
+          "label": "Paginación de sedes",
+          "previous": "Anterior",
+          "next": "Siguiente",
+          "pageNumber": "Ir a la página {page}",
+          "range": "Mostrando {start}–{end} de {total}"
         }
       },
       "taxonomy": {
@@ -866,6 +876,13 @@
             "CONFLICT": "Otro cambio actualizó este registro antes. Refresca e inténtalo de nuevo.",
             "ERROR": "No pudimos guardar el registro. Inténtalo de nuevo."
           }
+        },
+        "pagination": {
+          "label": "Paginación de taxonomía",
+          "previous": "Anterior",
+          "next": "Siguiente",
+          "pageNumber": "Ir a la página {page}",
+          "range": "Mostrando {start}–{end} de {total}"
         }
       },
       "locales": {
@@ -995,7 +1012,8 @@
     "next": "Siguiente",
     "goToPreviousPage": "Ir a la página anterior",
     "goToNextPage": "Ir a la página siguiente",
-    "morePages": "Más páginas"
+    "morePages": "Más páginas",
+    "label": "Paginación"
   },
   "InventoryStats": {
     "title": "Vehículos usados de calidad listos para conducir",
