@@ -901,6 +901,43 @@
       },
       "values": {
         "noTimezone": "No timezone configured"
+      },
+      "appearance": {
+        "title": "Appearance",
+        "description": "Choose the global palette preset applied to the public site and the admin panel.",
+        "manage": "Manage appearance",
+        "preview": "Brand palette preview",
+        "pageTitle": "Appearance",
+        "pageDescription": "Select the color palette used across the site. The preset is stored globally and applied after saving.",
+        "breadcrumb": {
+          "label": "Breadcrumb",
+          "admin": "Admin",
+          "settings": "Settings",
+          "current": "Appearance"
+        },
+        "cardTitle": "Color palette",
+        "cardDescription": "Presets update brand accents, active navigation and focus states while surfaces stay neutral.",
+        "choose": "Choose a palette preset",
+        "active": "Active",
+        "hint": "Only one preset can be active. The change applies to both locales.",
+        "success": "Appearance preset updated.",
+        "applying": "Applying preset...",
+        "presets": {
+          "grayscale": {
+            "name": "Grayscale",
+            "description": "Neutral monochrome palette with high-contrast surfaces for a sober catalog."
+          },
+          "miami-vice": {
+            "name": "Miami Vice",
+            "description": "Cyan and pink accents inspired by the public showcase."
+          }
+        },
+        "errors": {
+          "UNAUTHORIZED": "Your session is not authorized for this action.",
+          "FORBIDDEN": "Your account does not have permission to manage appearance.",
+          "INVALID_INPUT": "Select a valid palette preset.",
+          "ERROR": "We could not update the appearance preset. Please try again."
+        }
       }
     },
     "account": {
