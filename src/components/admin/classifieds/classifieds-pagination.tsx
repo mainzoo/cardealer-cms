@@ -64,7 +64,7 @@ export function ClassifiedsPagination({
               <Button
                 type="button"
                 size="icon-sm"
-                variant={candidate === current ? "admin" : "admin-ghost"}
+                variant={candidate === current ? "admin-selected" : "admin-ghost"}
                 aria-current={candidate === current ? "page" : undefined}
                 aria-label={t("pagination.pageNumber", { page: candidate })}
                 className={cn(candidate !== current && "text-muted-foreground")}
