@@ -68,7 +68,7 @@ function isSubscribeMessageCode(code: string): code is SubscribeMessageCode {
  * ambos temas.
  */
 const fieldClassName =
-  "border-footer-border bg-white/5 text-footer-foreground text-xs placeholder:text-footer-foreground/60 focus-visible:border-footer-hover focus-visible:ring-footer-hover/30 disabled:bg-white/10 dark:border-footer-border dark:bg-white/5 dark:disabled:bg-white/10";
+  "border-footer-border bg-footer-foreground/5 text-footer-foreground text-xs placeholder:text-footer-foreground/60 focus-visible:border-footer-hover focus-visible:ring-footer-hover/30 disabled:bg-footer-foreground/10 dark:border-footer-border dark:bg-footer-foreground/5 dark:disabled:bg-footer-foreground/10";
 
 export function NewsletterForm() {
   const t = useTranslations("Footer");
@@ -195,7 +195,7 @@ export function NewsletterForm() {
       <Button
         type="submit"
         disabled={isPending}
-        className="w-full bg-footer-hover text-xs font-semibold uppercase tracking-wider text-mv-black hover:bg-footer-hover/85 focus-visible:border-footer-hover focus-visible:ring-footer-hover/40"
+        className="w-full bg-footer-hover text-xs font-semibold uppercase tracking-wider text-brand-dark hover:bg-footer-hover/85 focus-visible:border-footer-hover focus-visible:ring-footer-hover/40"
         size="sm"
       >
         {isPending ? (

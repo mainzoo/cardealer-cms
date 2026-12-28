@@ -59,12 +59,12 @@ export function AdminTopbar({
   const sectionTitle = resolveSectionTitle();
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-admin-border bg-admin-canvas/85 px-4 backdrop-blur-md sm:px-6">
       <Button
         type="button"
         variant="ghost"
         size="icon-sm"
-        className="text-foreground hover:bg-muted lg:hidden"
+        className="text-admin-foreground hover:bg-muted lg:hidden"
         onClick={onOpenMobile}
         aria-label={t("openMenu")}
       >
@@ -75,7 +75,7 @@ export function AdminTopbar({
         type="button"
         variant="ghost"
         size="icon-sm"
-        className="hidden text-foreground hover:bg-muted lg:inline-flex"
+        className="hidden text-admin-foreground hover:bg-muted lg:inline-flex"
         onClick={onToggleCollapse}
         aria-label={collapsed ? t("expandSidebar") : t("collapseSidebar")}
         aria-expanded={!collapsed}
@@ -88,7 +88,7 @@ export function AdminTopbar({
       </Button>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-semibold text-foreground">
+        <span className="truncate text-sm font-semibold text-admin-foreground">
           {sectionTitle}
         </span>
       </div>
@@ -97,19 +97,19 @@ export function AdminTopbar({
         <Link
           href={routes.home}
           aria-label={tAccount("backToSite")}
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-admin-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-admin-focus/50"
         >
           <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
           <span className="hidden whitespace-nowrap sm:inline">
             {tAccount("backToSite")}
           </span>
         </Link>
-        <LocaleSwitcher className="border-border text-foreground hover:bg-muted" />
+        <LocaleSwitcher className="border-admin-border text-admin-foreground hover:bg-muted" />
         <ThemeToggle
-          className="border-border text-foreground hover:bg-muted"
+          className="border-admin-border text-admin-foreground hover:bg-muted"
           label={t("toggleTheme")}
         />
-        <div aria-hidden="true" className="hidden h-6 w-px bg-border sm:block" />
+        <div aria-hidden="true" className="hidden h-6 w-px bg-admin-border sm:block" />
         <SignOutForm />
       </div>
     </header>

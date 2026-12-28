@@ -45,22 +45,22 @@ const getKeyClassifiedInfo = (
     return [
         {
             id: "odoReading",
-            icon: <GaugeCircle className="w-4 h-4 shrink-0 text-mv-cyan-dark dark:text-mv-cyan" />,
+            icon: <GaugeCircle className="w-4 h-4 shrink-0 text-brand-primary-dark dark:text-brand-primary" />,
             value: `${classified.odoReading.toLocaleString()} ${translateVehicleValue(classified.odoUnit, translate)}`,
         },
         {
             id: "transmission",
-            icon: <Cog className="w-4 h-4 shrink-0 text-mv-cyan-dark dark:text-mv-cyan" />,
+            icon: <Cog className="w-4 h-4 shrink-0 text-brand-primary-dark dark:text-brand-primary" />,
             value: translateVehicleValue(classified.transmission, translate),
         },
         {
             id: "fuelType",
-            icon: <Fuel className="w-4 h-4 shrink-0 text-mv-cyan-dark dark:text-mv-cyan" />,
+            icon: <Fuel className="w-4 h-4 shrink-0 text-brand-primary-dark dark:text-brand-primary" />,
             value: translateVehicleValue(classified.fuelType, translate),
         },
         {
             id: "color",
-            icon: <Paintbrush className="w-4 h-4 shrink-0 text-mv-cyan-dark dark:text-mv-cyan" />,
+            icon: <Paintbrush className="w-4 h-4 shrink-0 text-brand-primary-dark dark:text-brand-primary" />,
             value: translateVehicleValue(classified.color, translate),
         },
     ];
@@ -112,11 +112,11 @@ export const ClassifiedCard = (props: ClassifiedCardProps) => {
                     initial={{ opacity: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.2 }}
-                    className="group relative overflow-hidden rounded-xl border border-inventory-border bg-inventory text-inventory-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-mv-pink hover:shadow-lg hover:shadow-mv-pink/10 dark:hover:border-mv-cyan dark:hover:shadow-mv-cyan/10 flex flex-col justify-between min-w-0"
+                    className="group relative overflow-hidden rounded-xl border border-inventory-border bg-inventory text-inventory-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-secondary hover:shadow-lg hover:shadow-brand-secondary/10 dark:hover:border-brand-primary dark:hover:shadow-brand-primary/10 flex flex-col justify-between min-w-0"
                 >
                     <div className="relative min-w-0">
                         <FavouriteButton classifiedId={classified.id} isFavourite={isFav} />
-                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-mv-white-dark dark:bg-mv-black-light">
+                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-brand-light-muted dark:bg-brand-dark-soft">
                             <ClassifiedImage
                                 placeholder="blur"
                                 blurDataURL={blurDataURL}
@@ -130,10 +130,10 @@ export const ClassifiedCard = (props: ClassifiedCardProps) => {
                         </div>
                         <div className="p-4 flex flex-col gap-2">
                             <div className="flex items-center justify-between">
-                                <span className="inline-flex items-center rounded-md border border-white/15 bg-mv-black/80 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-mv-white backdrop-blur-xs">
+                                <span className="inline-flex items-center rounded-md border border-white/15 bg-brand-dark/80 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-brand-light backdrop-blur-xs">
                                     {classified.year}
                                 </span>
-                                <span className="inline-flex items-center rounded-lg bg-mv-cyan px-2.5 py-1 text-base font-bold text-mv-black shadow-xs">
+                                <span className="inline-flex items-center rounded-lg bg-brand-primary px-2.5 py-1 text-base font-bold text-brand-dark shadow-xs">
                                     ${classified.price.toLocaleString()}
                                 </span>
                             </div>
@@ -167,7 +167,7 @@ export const ClassifiedCard = (props: ClassifiedCardProps) => {
                             <Button
                                 variant="outline"
                                 size="sm"
-                                className="flex-1 border-inventory-border dark:border-inventory-border dark:bg-transparent transition-colors hover:border-mv-cyan hover:bg-mv-cyan hover:text-mv-black dark:hover:border-mv-cyan dark:hover:bg-mv-cyan dark:hover:text-mv-black py-2 lg:py-2.5 h-full text-xs md:text-sm xl:text-base"
+                                className="flex-1 border-inventory-border dark:border-inventory-border dark:bg-transparent transition-colors hover:border-brand-primary hover:bg-brand-primary hover:text-brand-dark dark:hover:border-brand-primary dark:hover:bg-brand-primary dark:hover:text-brand-dark py-2 lg:py-2.5 h-full text-xs md:text-sm xl:text-base"
                                 render={<Link href={routes.singleClassified(classified.slug)} prefetch={false} />}
                             >
                                 {t("viewDetails")}

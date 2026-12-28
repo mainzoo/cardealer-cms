@@ -70,7 +70,7 @@ function MobilePhoneDropdown({
             size="sm"
             className="h-8 gap-1.5 px-2.5 text-xs font-semibold text-navbar-foreground hover:bg-navbar-hover dark:hover:bg-navbar-hover aria-expanded:bg-navbar-hover aria-expanded:text-navbar-foreground"
           >
-            <Phone className="h-3.5 w-3.5 text-mv-black shrink-0" />
+            <Phone className="h-3.5 w-3.5 text-brand-dark shrink-0" />
             <span>{callLocationsLabel}</span>
             <ChevronDown className="h-3.5 w-3.5 text-navbar-foreground/70 shrink-0" />
           </Button>
@@ -133,7 +133,7 @@ async function LocationPhoneTicker() {
               href={`tel:${cleanPhone}`}
               className="inline-flex items-center gap-2 transition-opacity hover:opacity-80"
             >
-              <Phone className="h-4 w-4 shrink-0 text-mv-black" />
+              <Phone className="h-4 w-4 shrink-0 text-brand-dark" />
               <span className="text-navbar-foreground/80">
                 {location.name.toUpperCase()}
                 {phone.label ? ` · ${phone.label}` : ""}:
@@ -197,7 +197,7 @@ function NavbarDecorativeLine() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-linear-to-r from-mv-black via-mv-pink to-mv-black"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-linear-to-r from-brand-dark via-brand-secondary to-brand-dark"
     />
   );
 }

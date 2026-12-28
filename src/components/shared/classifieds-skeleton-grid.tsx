@@ -18,7 +18,7 @@ export function ClassifiedsSkeletonGrid({
           className="group relative overflow-hidden rounded-xl border border-inventory-border bg-inventory text-inventory-foreground shadow-sm flex flex-col justify-between min-w-0 p-0 gap-0"
         >
           <div className="relative min-w-0">
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-mv-white-dark dark:bg-mv-black-light">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-brand-light-muted dark:bg-brand-dark-soft">
               <Skeleton className="h-full w-full rounded-none" />
             </div>
             <div className="p-4 flex flex-col gap-2">

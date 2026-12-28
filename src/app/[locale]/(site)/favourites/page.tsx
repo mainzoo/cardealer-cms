@@ -39,14 +39,14 @@ async function FavouritesResults() {
   if (favourites.ids.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-inventory-border bg-inventory text-inventory-foreground p-10 text-center shadow-xs">
-        <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-mv-pink-dark/25 bg-mv-pink-lighter/50 text-mv-pink-dark dark:border-mv-pink/35 dark:bg-mv-pink/15 dark:text-mv-pink">
+        <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-brand-secondary-dark/25 bg-brand-secondary-lighter/50 text-brand-secondary-dark dark:border-brand-secondary/35 dark:bg-brand-secondary/15 dark:text-brand-secondary">
           <Heart className="size-6" />
         </div>
         <p className="text-inventory-foreground font-bold">{t("empty")}</p>
         <Button
           nativeButton={false}
           render={<Link href={routes.home} />}
-          className="bg-mv-cyan text-mv-black font-semibold hover:bg-mv-cyan-light shadow-md shadow-mv-cyan/20"
+          className="bg-brand-primary text-brand-dark font-semibold hover:bg-brand-primary-light shadow-md shadow-brand-primary/20"
         >
           {t("exploreInventory")}
         </Button>

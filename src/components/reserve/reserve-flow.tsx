@@ -180,14 +180,14 @@ export function ReserveFlow({ classified }: ReserveFlowProps) {
           <p className="text-sm leading-relaxed text-muted-foreground">
             {t("welcome.description")}
           </p>
-          <div className="flex flex-col gap-1 rounded-xl border border-inventory-border bg-mv-white-dark/60 p-4 dark:bg-mv-black-light/80">
+          <div className="flex flex-col gap-1 rounded-xl border border-inventory-border bg-brand-light-muted/60 p-4 dark:bg-brand-dark-soft/80">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {t("welcome.vehicle")}
             </span>
             <span className="font-semibold">{classified.title}</span>
             <span className="mt-1 text-sm text-muted-foreground">
               {t("welcome.price")}:{" "}
-              <span className="inline-flex items-center rounded-lg bg-mv-cyan px-2 py-0.5 text-sm font-bold text-mv-black">
+              <span className="inline-flex items-center rounded-lg bg-brand-primary px-2 py-0.5 text-sm font-bold text-brand-dark">
                 {format.number(classified.price, {
                   style: "currency",
                   currency: "USD",
@@ -214,13 +214,13 @@ export function ReserveFlow({ classified }: ReserveFlowProps) {
               {t("date.label")}
             </label>
             <div className="relative">
-              <CalendarClock className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-mv-cyan-dark dark:text-mv-cyan" />
+              <CalendarClock className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-brand-primary-dark dark:text-brand-primary" />
               <Input
                 id="bookingDate"
                 type="datetime-local"
                 disabled={isBusy}
                 aria-invalid={Boolean(errors.bookingDate)}
-                className="border-inventory-border pl-9 focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:bg-transparent dark:focus-visible:border-mv-cyan"
+                className="border-inventory-border pl-9 focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:bg-transparent dark:focus-visible:border-brand-primary"
                 {...register("bookingDate")}
               />
             </div>
@@ -257,7 +257,7 @@ export function ReserveFlow({ classified }: ReserveFlowProps) {
                 autoComplete="given-name"
                 disabled={isBusy}
                 aria-invalid={Boolean(errors.firstName)}
-                className="border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:bg-transparent dark:focus-visible:border-mv-cyan"
+                className="border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:bg-transparent dark:focus-visible:border-brand-primary"
                 {...register("firstName")}
               />
               {errors.firstName?.message && (
@@ -279,7 +279,7 @@ export function ReserveFlow({ classified }: ReserveFlowProps) {
                 autoComplete="family-name"
                 disabled={isBusy}
                 aria-invalid={Boolean(errors.lastName)}
-                className="border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:bg-transparent dark:focus-visible:border-mv-cyan"
+                className="border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:bg-transparent dark:focus-visible:border-brand-primary"
                 {...register("lastName")}
               />
               {errors.lastName?.message && (
@@ -302,7 +302,7 @@ export function ReserveFlow({ classified }: ReserveFlowProps) {
                 autoComplete="email"
                 disabled={isBusy}
                 aria-invalid={Boolean(errors.email)}
-                className="border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:bg-transparent dark:focus-visible:border-mv-cyan"
+                className="border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:bg-transparent dark:focus-visible:border-brand-primary"
                 {...register("email")}
               />
               {errors.email?.message && (
@@ -325,7 +325,7 @@ export function ReserveFlow({ classified }: ReserveFlowProps) {
                 autoComplete="tel"
                 disabled={isBusy}
                 aria-invalid={Boolean(errors.phone)}
-                className="border-inventory-border focus-visible:border-mv-cyan-dark focus-visible:ring-2 focus-visible:ring-mv-cyan/35 dark:bg-transparent dark:focus-visible:border-mv-cyan"
+                className="border-inventory-border focus-visible:border-brand-primary-dark focus-visible:ring-2 focus-visible:ring-brand-primary/35 dark:bg-transparent dark:focus-visible:border-brand-primary"
                 {...register("phone")}
               />
               {errors.phone?.message && (
@@ -345,7 +345,7 @@ export function ReserveFlow({ classified }: ReserveFlowProps) {
                 setTermsAccepted(event.target.checked);
                 if (event.target.checked) setTermsError(null);
               }}
-              className="mt-0.5 size-4 shrink-0 rounded border-input accent-mv-cyan"
+              className="mt-0.5 size-4 shrink-0 rounded border-input accent-brand-primary"
             />
             <span className="text-muted-foreground">{t("details.terms")}</span>
           </label>
@@ -366,7 +366,7 @@ export function ReserveFlow({ classified }: ReserveFlowProps) {
               goToStep(step === "details" ? "date" : "welcome", "back")
             }
             disabled={isBusy}
-            className="gap-2 border-mv-cyan-dark/50 bg-transparent text-mv-cyan-dark hover:bg-mv-cyan-lighter/40 dark:border-mv-cyan/50 dark:bg-transparent dark:text-mv-cyan dark:hover:bg-mv-cyan/15"
+            className="gap-2 border-brand-primary-dark/50 bg-transparent text-brand-primary-dark hover:bg-brand-primary-lighter/40 dark:border-brand-primary/50 dark:bg-transparent dark:text-brand-primary dark:hover:bg-brand-primary/15"
           >
             {isPrevPending ? (
               <LoaderCircle className="size-4 animate-spin" />
@@ -382,7 +382,7 @@ export function ReserveFlow({ classified }: ReserveFlowProps) {
             type="submit"
             disabled={isBusy}
             className={cn(
-              "gap-2 bg-mv-cyan font-semibold text-mv-black shadow-md shadow-mv-cyan/20 hover:bg-mv-cyan-light",
+              "gap-2 bg-brand-primary font-semibold text-brand-dark shadow-md shadow-brand-primary/20 hover:bg-brand-primary-light",
               isBusy && "opacity-80",
             )}
           >
@@ -400,7 +400,7 @@ export function ReserveFlow({ classified }: ReserveFlowProps) {
             type="button"
             onClick={handleNext}
             disabled={isBusy}
-            className="gap-2 bg-mv-cyan font-semibold text-mv-black shadow-md shadow-mv-cyan/20 hover:bg-mv-cyan-light"
+            className="gap-2 bg-brand-primary font-semibold text-brand-dark shadow-md shadow-brand-primary/20 hover:bg-brand-primary-light"
           >
             {isNextPending ? (
               <LoaderCircle className="size-4 animate-spin" />

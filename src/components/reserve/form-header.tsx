@@ -30,9 +30,9 @@ export function FormHeader() {
             className={cn(
               "flex items-center gap-3 rounded-xl border p-3 text-sm font-medium transition-colors",
               isActive
-                ? "border-mv-cyan bg-mv-cyan text-mv-black shadow-xs"
+                ? "border-brand-primary bg-brand-primary text-brand-dark shadow-xs"
                 : isComplete
-                  ? "border-inventory-border bg-mv-cyan-lighter/40 text-inventory-foreground dark:bg-mv-cyan-dark/20"
+                  ? "border-inventory-border bg-brand-primary-lighter/40 text-inventory-foreground dark:bg-brand-primary-dark/20"
                   : "border-inventory-border bg-inventory text-muted-foreground",
             )}
           >
@@ -40,10 +40,10 @@ export function FormHeader() {
               className={cn(
                 "flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold",
                 isActive
-                  ? "border-mv-black/20 bg-mv-black/10 text-mv-black"
+                  ? "border-brand-dark/20 bg-brand-dark/10 text-brand-dark"
                   : isComplete
-                    ? "border-mv-cyan-dark/40 bg-mv-cyan/20 text-mv-cyan-dark dark:border-mv-cyan/40 dark:bg-mv-cyan/15 dark:text-mv-cyan"
-                    : "border-inventory-border bg-mv-white-dark text-muted-foreground dark:bg-mv-black-light",
+                    ? "border-brand-primary-dark/40 bg-brand-primary/20 text-brand-primary-dark dark:border-brand-primary/40 dark:bg-brand-primary/15 dark:text-brand-primary"
+                    : "border-inventory-border bg-brand-light-muted text-muted-foreground dark:bg-brand-dark-soft",
               )}
             >
               {index + 1}

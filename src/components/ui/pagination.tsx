@@ -53,8 +53,8 @@ function PaginationLink({
       size={size}
       className={cn(
         isActive
-          ? "border-mv-cyan bg-mv-cyan text-mv-black font-semibold shadow-xs hover:bg-mv-cyan-light hover:text-mv-black dark:border-mv-cyan dark:bg-mv-cyan dark:text-mv-black dark:hover:bg-mv-cyan-light dark:hover:text-mv-black"
-          : "text-inventory-foreground hover:bg-mv-cyan-lighter/50 hover:text-mv-cyan-dark dark:hover:bg-mv-cyan-dark/25 dark:hover:text-mv-cyan",
+          ? "border-brand-primary bg-brand-primary text-brand-dark font-semibold shadow-xs hover:bg-brand-primary-light hover:text-brand-dark dark:border-brand-primary dark:bg-brand-primary dark:text-brand-dark dark:hover:bg-brand-primary-light dark:hover:text-brand-dark"
+          : "text-inventory-foreground hover:bg-brand-primary-lighter/50 hover:text-brand-primary-dark dark:hover:bg-brand-primary-dark/25 dark:hover:text-brand-primary",
         className
       )}
       nativeButton={false}

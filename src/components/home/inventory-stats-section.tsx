@@ -28,10 +28,10 @@ export async function InventoryStatsSection({
         </div>
 
         {/* Columna Derecha: Total en Stock + Botón de Inventario */}
-        <div className="flex flex-col justify-between gap-4 rounded-xl border border-stats-border bg-mv-white/80 p-5 backdrop-blur-xs dark:bg-mv-black/60 sm:flex-row sm:items-center lg:col-span-5 lg:flex-col lg:items-stretch xl:flex-row xl:items-center">
+        <div className="flex flex-col justify-between gap-4 rounded-xl border border-stats-border bg-brand-light/80 p-5 backdrop-blur-xs dark:bg-brand-dark/60 sm:flex-row sm:items-center lg:col-span-5 lg:flex-col lg:items-stretch xl:flex-row xl:items-center">
           <div className="flex flex-col gap-1">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              <CarFront className="h-4 w-4 text-mv-cyan-dark dark:text-mv-cyan" />
+              <CarFront className="h-4 w-4 text-brand-primary-dark dark:text-brand-primary" />
               {t("vehiclesInStock")}
             </span>
             <div className="flex items-baseline gap-2">
@@ -46,7 +46,7 @@ export async function InventoryStatsSection({
 
           <Button
             size="lg"
-            className="shrink-0 gap-2 font-semibold shadow-sm shadow-mv-cyan/20 bg-mv-cyan text-mv-black hover:bg-mv-cyan-light"
+            className="shrink-0 gap-2 font-semibold shadow-sm shadow-brand-primary/20 bg-brand-primary text-brand-dark hover:bg-brand-primary-light"
             render={<Link href={routes.inventory} />}
           >
             {t("viewInventory")} <ArrowRight className="h-4 w-4" />
