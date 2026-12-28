@@ -55,6 +55,15 @@
       "resend": "Reenviar código",
       "resending": "Enviando un nuevo código...",
       "resent": "Enviamos un nuevo código a tu correo.",
+      "demo": {
+        "title": "Modo demo (solo pruebas)",
+        "description": "Este código se generó localmente para pruebas y no se envió por correo.",
+        "noCode": "El modo demo está activo, pero no hay un código de demo disponible en esta sesión. Usa «Reenviar código» para generar uno nuevo.",
+        "emailSkipped": "El envío por correo se omite mientras el modo demo está activo; no se envió ningún mensaje a {email}.",
+        "codeLabel": "Código de demo",
+        "autofill": "Rellenar código",
+        "resent": "Se generó un nuevo código de demo para pruebas."
+      },
       "errors": {
         "CODE_REQUIRED": "Ingresa el código de 6 dígitos.",
         "INVALID_CODE": "El código no es válido. Revísalo e inténtalo de nuevo.",

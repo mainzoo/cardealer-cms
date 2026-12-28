@@ -1,4 +1,5 @@
 import { bcryptPasswordCompare, bcryptPasswordHash } from "@/lib/bcrypt";
+import { isOtpDemoModeEnabled } from "@/lib/otp-demo";
 import {
   otpSendHourlyLimiter,
   otpSendLimiter,
@@ -47,6 +48,13 @@ export type IssueChallengeStatus =
 export interface IssueChallengeResult {
   status: IssueChallengeStatus;
   retryAfterSeconds?: number;
+  /**
+   * Solo presente en modo demo local: código en claro devuelto al llamador para
+   * poder completar el reto sin correo. Nunca se guarda en Redis ni en logs.
+   *
+   * // TODO(remove-before-main): otp-demo-mode
+   */
+  demoCode?: string;
 }
 
 interface ChallengeRecord {
@@ -228,6 +236,9 @@ export async function issueChallenge(
   const challengeId = crypto.randomUUID();
   const key = challengeKey(userId);
 
+  // TODO(remove-before-main): otp-demo-mode
+  const demoMode = isOtpDemoModeEnabled();
+
   await redis.eval<string[], string>(ISSUE_SCRIPT, [key], [
     challengeId,
     codeHash,
@@ -237,7 +248,9 @@ export async function issueChallenge(
   ]);
 
   try {
-    await sendChallengeEmail({ to: email, code, locale });
+    if (!demoMode) {
+      await sendChallengeEmail({ to: email, code, locale });
+    }
   } catch (error) {
     await redis.eval<string[], number>(DELETE_GENERATION_SCRIPT, [key], [
       challengeId,
@@ -245,7 +258,9 @@ export async function issueChallenge(
     throw error;
   }
 
-  return { status: "SENT" };
+  // En demo se devuelve el código en claro solo en esta respuesta de emisión;
+  // Redis conserva exclusivamente el hash.
+  return demoMode ? { status: "SENT", demoCode: code } : { status: "SENT" };
 }
 
 /**

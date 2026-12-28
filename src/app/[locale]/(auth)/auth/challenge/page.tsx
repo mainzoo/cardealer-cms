@@ -7,6 +7,7 @@ import { ShieldCheck } from "lucide-react";
 import { auth } from "@/auth";
 import { OtpForm } from "@/components/auth/otp-form";
 import { Button } from "@/components/ui/button";
+import { isOtpDemoModeEnabled } from "@/lib/otp-demo";
 import { Link, redirect } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { routes } from "@/config/routes";
@@ -61,7 +62,10 @@ export default async function ChallengePage({ params }: ChallengePageProps) {
         {t("hint")}
       </p>
 
-      <OtpForm email={session.user.email ?? undefined} />
+      <OtpForm
+        email={session.user.email ?? undefined}
+        otpDemoEnabled={isOtpDemoModeEnabled()}
+      />
 
       <Button
         variant="link"

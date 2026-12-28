@@ -6,6 +6,7 @@ import { signInSchema } from "@/app/schemas/auth.schema";
 import { routes } from "@/config/routes";
 import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import { isOtpDemoModeEnabled } from "@/lib/otp-demo";
 import { issueChallenge } from "@/lib/otp";
 import { RateLimitError } from "@/lib/otp-rate-limit";
 import { prisma } from "@/lib/prisma";
@@ -23,6 +24,11 @@ export type SignInMessageCode =
 export interface SignInActionState {
   success: boolean;
   message: SignInMessageCode | "";
+  /**
+   * Código OTP en claro solo en modo demo local, para traspasarlo al reto a
+   * través de `sessionStorage`. // TODO(remove-before-main): otp-demo-mode
+   */
+  demoOtpCode?: string;
 }
 
 const validationMessageCodes = [
@@ -66,6 +72,8 @@ export async function signInAction(
   const { email, password } = parsed.data;
   const locale = resolveLocale(formData.get("locale"));
   const redirectTo = getPathname({ href: routes.challenge, locale });
+  // Solo se rellena si el helper de demo está activo y el reto se emitió.
+  let demoOtpCode: string | undefined;
 
   try {
     // `redirect: false` evita que una redirección exitosa de Next.js acabe en
@@ -98,13 +106,23 @@ export async function signInAction(
             challenge.status,
             challenge.retryAfterSeconds,
           );
+        } else if (
+          isOtpDemoModeEnabled() &&
+          challenge.demoCode !== undefined
+        ) {
+          // TODO(remove-before-main): otp-demo-mode
+          demoOtpCode = challenge.demoCode;
         }
       } catch (error) {
         console.error("[auth] Failed to issue 2FA challenge", error);
       }
     }
 
-    return { success: true, message: "" };
+    return {
+      success: true,
+      message: "",
+      ...(demoOtpCode === undefined ? {} : { demoOtpCode }),
+    };
   } catch (error) {
     if (error instanceof RateLimitError) {
       return { success: false, message: "RATE_LIMITED" };
