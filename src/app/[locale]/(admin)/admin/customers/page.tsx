@@ -182,9 +182,8 @@ async function CustomersContent({
     select: customerSelect,
   });
 
-  const [total, requestedRows, locations] = await Promise.all([
+  const [total, locations] = await Promise.all([
     prisma.customer.count({ where }),
-    prisma.customer.findMany(listQuery(requestedPage)),
     prisma.location.findMany({
       select: { id: true, name: true },
       orderBy: { name: "asc" },
@@ -193,10 +192,7 @@ async function CustomersContent({
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(requestedPage, totalPages);
-  const customers =
-    page === requestedPage
-      ? requestedRows
-      : await prisma.customer.findMany(listQuery(page));
+  const customers = await prisma.customer.findMany(listQuery(page));
 
   /*
    * Reservas activas de los clientes de la página actual: una sola consulta
@@ -321,7 +317,11 @@ async function CustomersContent({
         <CustomersTable rows={rows} />
       </div>
 
-      <CustomersPagination totalPages={totalPages} />
+      <CustomersPagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={total}
+      />
     </div>
   );
 }

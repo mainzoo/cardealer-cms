@@ -7,12 +7,22 @@ import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
 
-function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
+type PaginationTone = "default" | "admin"
+
+function Pagination({
+  className,
+  tone = "default",
+  "aria-label": ariaLabel,
+  ...props
+}: React.ComponentProps<"nav"> & { tone?: PaginationTone }) {
+  const t = useTranslations("Pagination")
+
   return (
     <nav
       role="navigation"
-      aria-label="pagination"
+      aria-label={ariaLabel ?? t("label")}
       data-slot="pagination"
+      data-tone={tone}
       className={cn("mx-auto flex w-full justify-center", className)}
       {...props}
     />
@@ -38,23 +48,30 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
 
 type PaginationLinkProps = {
   isActive?: boolean
+  tone?: PaginationTone
 } & Pick<React.ComponentProps<typeof Button>, "size"> &
   React.ComponentProps<"a">
 
 function PaginationLink({
   className,
   isActive,
+  tone = "default",
   size = "icon",
   ...props
 }: PaginationLinkProps) {
+  const adminVariant = isActive ? "admin-selected" : "admin-ghost"
+  const publicVariant = isActive ? "outline" : "ghost"
+
   return (
     <Button
-      variant={isActive ? "outline" : "ghost"}
+      variant={tone === "admin" ? adminVariant : publicVariant}
       size={size}
       className={cn(
-        isActive
-          ? "border-brand-primary bg-brand-primary text-brand-dark font-semibold shadow-xs hover:bg-brand-primary-light hover:text-brand-dark dark:border-brand-primary dark:bg-brand-primary dark:text-brand-dark dark:hover:bg-brand-primary-light dark:hover:text-brand-dark"
-          : "text-inventory-foreground hover:bg-brand-primary-lighter/50 hover:text-brand-primary-dark dark:hover:bg-brand-primary-dark/25 dark:hover:text-brand-primary",
+        tone === "admin"
+          ? !isActive && "text-muted-foreground"
+          : isActive
+            ? "border-brand-primary bg-brand-primary text-brand-dark font-semibold shadow-xs hover:bg-brand-primary-light hover:text-brand-dark dark:border-brand-primary dark:bg-brand-primary dark:text-brand-dark dark:hover:bg-brand-primary-light dark:hover:text-brand-dark"
+            : "text-inventory-foreground hover:bg-brand-primary-lighter/50 hover:text-brand-primary-dark dark:hover:bg-brand-primary-dark/25 dark:hover:text-brand-primary",
         className
       )}
       nativeButton={false}
@@ -112,14 +129,16 @@ function PaginationNext({
 
 function PaginationEllipsis({
   className,
+  tone = "default",
   ...props
-}: React.ComponentProps<"span">) {
+}: React.ComponentProps<"span"> & { tone?: PaginationTone }) {
   const t = useTranslations("Pagination");
 
   return (
     <span
       aria-hidden
       data-slot="pagination-ellipsis"
+      data-tone={tone}
       className={cn(
         "flex size-8 items-center justify-center text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
         className

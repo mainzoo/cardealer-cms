@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { LocationCreateButton } from "@/components/admin/settings/locations/location-create-button";
 import { LocationsFilter } from "@/components/admin/settings/locations/locations-filter";
+import { LocationsPagination } from "@/components/admin/settings/locations/locations-pagination";
 import {
   LocationsTable,
   type LocationTableRow,
@@ -31,6 +32,18 @@ interface LocationsPageProps {
 }
 
 type LocationStatusFilter = "all" | "active" | "inactive";
+
+const PAGE_SIZE = 10;
+
+function readPage(value: string | string[] | undefined): number {
+  const raw = Array.isArray(value) ? value[0] : value;
+
+  if (typeof raw !== "string" || !/^\d+$/.test(raw)) return 1;
+
+  const parsed = Number(raw);
+
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 1;
+}
 
 function readStatus(
   value: string | string[] | undefined,
@@ -59,14 +72,21 @@ async function LocationsContent({
 
   const resolved = await searchParams;
   const status = readStatus(resolved.status);
+  const requestedPage = readPage(resolved.page);
+
+  const where =
+    status === "active"
+      ? { isActive: true }
+      : status === "inactive"
+        ? { isActive: false }
+        : {};
+
+  const total = await prisma.location.count({ where });
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = Math.min(requestedPage, totalPages);
 
   const locations = await prisma.location.findMany({
-    where:
-      status === "active"
-        ? { isActive: true }
-        : status === "inactive"
-          ? { isActive: false }
-          : {},
+    where,
     select: {
       id: true,
       name: true,
@@ -87,7 +107,9 @@ async function LocationsContent({
         select: { classifieds: true, reservations: true },
       },
     },
-    orderBy: { name: "asc" },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+    skip: (page - 1) * PAGE_SIZE,
+    take: PAGE_SIZE,
   });
 
   const rows: LocationTableRow[] = locations.map((location) => {
@@ -122,9 +144,14 @@ async function LocationsContent({
         <LocationCreateButton />
       </div>
       <p className="text-xs text-muted-foreground">
-        {t("count", { count: rows.length })}
+        {t("count", { count: total })}
       </p>
       <LocationsTable rows={rows} />
+      <LocationsPagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={total}
+      />
     </div>
   );
 }

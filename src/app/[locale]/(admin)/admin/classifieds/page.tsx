@@ -47,9 +47,12 @@ function readStatus(
 
 function readPage(value: string | string[] | undefined): number {
   const raw = Array.isArray(value) ? value[0] : value;
+
+  if (typeof raw !== "string" || !/^\d+$/.test(raw)) return 1;
+
   const parsed = Number(raw);
 
-  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 1;
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 1;
 }
 
 function readQuery(value: string | string[] | undefined): string | null {
@@ -254,7 +257,11 @@ async function ClassifiedsContent({
 
       <ClassifiedsTable rows={rows} locale={locale} />
 
-      <ClassifiedsPagination totalPages={totalPages} />
+      <ClassifiedsPagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={total}
+      />
     </div>
   );
 }
