@@ -15,7 +15,14 @@ import {
 import { routes } from "@/config/routes";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import {
+  deleteStoredImageReference,
+  deleteTemporaryStorageKey,
+  promoteStoredImageReference,
+} from "@/lib/storage";
+import { isTemporaryStorageKey } from "@/lib/storage/types";
 import { prisma } from "@/lib/prisma";
+
 import { getAuthorization } from "@/lib/auth/authorization";
 import { decodeVin, type VinDecodedData } from "@/lib/vin-decoder";
 
@@ -209,6 +216,29 @@ function knownMutationError(error: unknown): ClassifiedActionState | null {
   return null;
 }
 
+interface PromotedImage {
+  tempKey: string;
+  finalUrl: string;
+}
+
+async function cleanupPromotedImages(
+  promoted: PromotedImage[],
+): Promise<void> {
+  await Promise.allSettled(
+    promoted.map((image) => deleteStoredImageReference(image.finalUrl)),
+  );
+}
+
+async function cleanupTemporaryImages(
+  keys: readonly string[],
+): Promise<void> {
+  await Promise.allSettled(
+    keys
+      .filter((key) => isTemporaryStorageKey(key))
+      .map((key) => deleteTemporaryStorageKey(key)),
+  );
+}
+
 /** Crea un clasificado con sus imágenes en una sola transacción. */
 export async function createClassifiedAction(
   _prevState: ClassifiedActionState,
@@ -276,8 +306,25 @@ export async function createClassifiedAction(
   }
 
   const data = parsed.data;
+  const originalTempKeys = data.images.map((image) => image.src);
+  const promotedImages: PromotedImage[] = [];
+  const imagesForSave: Array<(typeof data.images)[number]> = [];
+
+  try {
+    for (const image of data.images) {
+      const finalUrl = await promoteStoredImageReference(image.src);
+      promotedImages.push({ tempKey: image.src, finalUrl });
+      imagesForSave.push({ ...image, src: finalUrl });
+    }
+  } catch (error) {
+    await cleanupPromotedImages(promotedImages);
+    await cleanupTemporaryImages(originalTempKeys);
+    console.error("[classifieds] Failed to promote uploaded images", error);
+    return fail("ERROR");
+  }
+
   const mainIndex = Math.max(
-    data.images.findIndex((image) => image.isMain),
+    imagesForSave.findIndex((image) => image.isMain),
     0,
   );
 
@@ -307,7 +354,7 @@ export async function createClassifiedAction(
           color: data.color,
           features: data.features,
           images: {
-            create: data.images.map((image, index) => ({
+            create: imagesForSave.map((image, index) => ({
               src: image.src,
               alt: image.alt,
               thumbhash: THUMBHASH_FALLBACK,
@@ -318,6 +365,8 @@ export async function createClassifiedAction(
       });
     });
   } catch (error) {
+    await cleanupPromotedImages(promotedImages);
+
     const known = knownMutationError(error);
 
     if (known) return known;
@@ -402,7 +451,11 @@ export async function updateClassifiedAction(
 
   const existing = await prisma.classified.findUnique({
     where: { id: data.id },
-    select: { slug: true, status: true, images: { select: { id: true } } },
+    select: {
+      slug: true,
+      status: true,
+      images: { select: { id: true, src: true } },
+    },
   });
 
   if (!existing) {
@@ -424,8 +477,36 @@ export async function updateClassifiedAction(
     return fail("INVALID_INPUT");
   }
 
+  const keptIds = new Set(providedImageIds);
+  const removedExistingImages = existing.images.filter(
+    (image) => !keptIds.has(image.id),
+  );
+  const newTempKeys = data.images
+    .filter((image) => image.id === null)
+    .map((image) => image.src);
+  const promotedImages: PromotedImage[] = [];
+  const imagesForSave: Array<(typeof data.images)[number]> = [];
+
+  try {
+    for (const image of data.images) {
+      if (image.id !== null) {
+        imagesForSave.push(image);
+        continue;
+      }
+
+      const finalUrl = await promoteStoredImageReference(image.src);
+      promotedImages.push({ tempKey: image.src, finalUrl });
+      imagesForSave.push({ ...image, src: finalUrl });
+    }
+  } catch (error) {
+    await cleanupPromotedImages(promotedImages);
+    await cleanupTemporaryImages(newTempKeys);
+    console.error("[classifieds] Failed to promote uploaded images", error);
+    return fail("ERROR");
+  }
+
   const mainIndex = Math.max(
-    data.images.findIndex((image) => image.isMain),
+    imagesForSave.findIndex((image) => image.isMain),
     0,
   );
 
@@ -482,7 +563,6 @@ export async function updateClassifiedAction(
         return { kind: "CONFLICT" } as const;
       }
 
-      const keptIds = new Set(providedImageIds);
       const removedIds = existing.images
         .map((image) => image.id)
         .filter((id) => !keptIds.has(id));
@@ -504,7 +584,7 @@ export async function updateClassifiedAction(
         data: { isMain: false },
       });
 
-      for (const [index, image] of data.images.entries()) {
+      for (const [index, image] of imagesForSave.entries()) {
         const payload = {
           src: image.src,
           alt: image.alt,
@@ -530,11 +610,19 @@ export async function updateClassifiedAction(
       return { kind: "UPDATED" } as const;
     });
 
-    if (result.kind === "NOT_FOUND") return fail("NOT_FOUND");
-    if (result.kind === "ACTIVE_RESERVATIONS") return fail("ACTIVE_RESERVATIONS");
-    if (result.kind === "SOLD_LOCKED") return fail("SOLD_LOCKED");
-    if (result.kind === "CONFLICT") return fail("CONFLICT");
+    if (result.kind !== "UPDATED") {
+      await cleanupPromotedImages(promotedImages);
+
+      if (result.kind === "NOT_FOUND") return fail("NOT_FOUND");
+      if (result.kind === "ACTIVE_RESERVATIONS") {
+        return fail("ACTIVE_RESERVATIONS");
+      }
+      if (result.kind === "SOLD_LOCKED") return fail("SOLD_LOCKED");
+      if (result.kind === "CONFLICT") return fail("CONFLICT");
+    }
   } catch (error) {
+    await cleanupPromotedImages(promotedImages);
+
     const known = knownMutationError(error);
 
     if (known) return known;
@@ -542,6 +630,11 @@ export async function updateClassifiedAction(
     console.error("[classifieds] updateClassifiedAction failed", error);
     return fail("ERROR");
   }
+
+  // Las imágenes removidas se borran solo después del commit exitoso.
+  await Promise.allSettled(
+    removedExistingImages.map((image) => deleteStoredImageReference(image.src)),
+  );
 
   revalidateClassifiedPaths(data.slug);
 

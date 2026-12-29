@@ -20,11 +20,18 @@ import {
   Save,
   ScanSearch,
   Trash2,
+  Upload,
 } from "lucide-react";
 import {
   decodeVinAction,
   type ClassifiedActionState,
 } from "@/app/actions/classified.action";
+import {
+  discardClassifiedImageAction,
+  uploadClassifiedImageAction,
+  type ClassifiedImageMessageCode,
+} from "@/app/actions/classified-image.action";
+import { isTemporaryStorageKey, MAX_IMAGE_BYTES } from "@/lib/storage/types";
 import type { VinDecodedData } from "@/lib/vin-decoder";
 import {
   bodyTypeValues,
@@ -75,6 +82,9 @@ interface ImageRow {
   src: string;
   alt: string;
   isMain: boolean;
+  previewUrl: string | null;
+  uploading: boolean;
+  error: ClassifiedImageMessageCode | null;
 }
 
 type VinFieldKey =
@@ -146,6 +156,56 @@ function slugify(value: string): string {
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+}
+
+const MAX_CLIENT_SOURCE_BYTES = 12 * 1024 * 1024;
+const COMPRESS_MAX_DIMENSION = 2000;
+
+function altFromFileName(fileName: string): string {
+  return fileName
+    .replace(/\.[^.]+$/, "")
+    .replace(/[-_]+/g, " ")
+    .trim()
+    .slice(0, 160);
+}
+
+/** Compresión opcional en cliente: reescala a 2000px y convierte a WebP. */
+async function prepareImageFile(file: File, compress: boolean): Promise<File> {
+  if (!compress) return file;
+
+  try {
+    const bitmap = await createImageBitmap(file);
+
+    try {
+      const scale = Math.min(
+        1,
+        COMPRESS_MAX_DIMENSION / Math.max(bitmap.width, bitmap.height),
+      );
+      const width = Math.max(1, Math.round(bitmap.width * scale));
+      const height = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+
+      const context = canvas.getContext("2d");
+      if (!context) return file;
+
+      context.drawImage(bitmap, 0, 0, width, height);
+
+      const blob = await new Promise<Blob | null>((resolve) => {
+        canvas.toBlob(resolve, "image/webp", 0.82);
+      });
+
+      if (!blob || blob.size === 0) return file;
+
+      const baseName = file.name.replace(/\.[^.]+$/, "") || "image";
+      return new File([blob], `${baseName}.webp`, { type: "image/webp" });
+    } finally {
+      bitmap.close();
+    }
+  } catch {
+    return file;
+  }
 }
 
 /**
@@ -239,9 +299,36 @@ export function ClassifiedForm({
           src: image.src,
           alt: image.alt,
           isMain: index === 0,
+          previewUrl: null,
+          uploading: false,
+          error: null,
         }))
-      : [{ key: "initial", id: null, src: "", alt: "", isMain: true }],
+      : [
+          {
+            key: "initial",
+            id: null,
+            src: "",
+            alt: "",
+            isMain: true,
+            previewUrl: null,
+            uploading: false,
+            error: null,
+          },
+        ],
   );
+  const [compressImages, setCompressImages] = useState(true);
+  const objectUrlsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    const urls = objectUrlsRef.current;
+
+    return () => {
+      for (const url of urls) {
+        URL.revokeObjectURL(url);
+      }
+      urls.clear();
+    };
+  }, []);
   const didHandleSuccess = useRef(false);
   const [isTransitionPending, startTransition] = useTransition();
   const [state, formAction, isActionPending] = useActionState(
@@ -322,7 +409,8 @@ export function ClassifiedForm({
     clearErrors,
   ]);
 
-  const isSubmitting = isActionPending || isTransitionPending;
+  const isUploading = images.some((image) => image.uploading);
+  const isSubmitting = isActionPending || isTransitionPending || isUploading;
   const [vinFeedback, setVinFeedback] = useState<VinFeedback | null>(null);
   const [isDecodingVin, startVinTransition] = useTransition();
   const [vinAppliedFields, setVinAppliedFields] = useState<VinAppliedField[]>(
@@ -732,6 +820,8 @@ export function ClassifiedForm({
         return t("form.errors.INVALID_NUMBER");
       case "INVALID_IMAGE_URL":
         return t("form.errors.INVALID_IMAGE_URL");
+      case "INVALID_IMAGE_REFERENCE":
+        return t("form.errors.INVALID_IMAGE_REFERENCE");
       case "IMAGE_ALT_REQUIRED":
         return t("form.errors.IMAGE_ALT_REQUIRED");
       case "IMAGE_REQUIRED":
@@ -787,6 +877,169 @@ export function ClassifiedForm({
       label: translateVehicleValue(value, tValues),
     }));
 
+  const imageUploadError = (code: ClassifiedImageMessageCode | null) => {
+    switch (code) {
+      case "INVALID_FILE":
+        return t("form.imageUpload.errors.INVALID_FILE");
+      case "INVALID_TYPE":
+        return t("form.imageUpload.errors.INVALID_TYPE");
+      case "INVALID_SIZE":
+        return t("form.imageUpload.errors.INVALID_SIZE");
+      case "INVALID_DIMENSIONS":
+        return t("form.imageUpload.errors.INVALID_DIMENSIONS");
+      case "INVALID_IMAGE":
+        return t("form.imageUpload.errors.INVALID_IMAGE");
+      case "UNAUTHORIZED":
+        return t("form.imageUpload.errors.UNAUTHORIZED");
+      case "FORBIDDEN":
+        return t("form.imageUpload.errors.FORBIDDEN");
+      case "ERROR":
+        return t("form.imageUpload.errors.ERROR");
+      case "SUCCESS":
+      case null:
+        return null;
+    }
+  };
+
+  const revokePreviewUrl = (url: string | null) => {
+    if (url === null) return;
+
+    URL.revokeObjectURL(url);
+    objectUrlsRef.current.delete(url);
+  };
+
+  const discardTemporaryImage = (key: string) => {
+    if (!isTemporaryStorageKey(key)) return;
+
+    const formData = new FormData();
+    formData.append("key", key);
+    void discardClassifiedImageAction(formData).catch(() => undefined);
+  };
+
+  const handleImageFile = async (index: number, file: File) => {
+    const previous = images[index];
+    if (!previous) return;
+
+    if (file.size > MAX_CLIENT_SOURCE_BYTES) {
+      setImages((current) =>
+        current.map((image) =>
+          image.key === previous.key
+            ? { ...image, uploading: false, error: "INVALID_SIZE" }
+            : image,
+        ),
+      );
+      return;
+    }
+
+    const previousPreviewUrl = previous.previewUrl;
+
+    setImages((current) =>
+      current.map((image) =>
+        image.key === previous.key
+          ? {
+              ...image,
+              previewUrl: previousPreviewUrl,
+              uploading: true,
+              error: null,
+            }
+          : image,
+      ),
+    );
+
+    const uploadFile = await prepareImageFile(file, compressImages);
+
+    if (uploadFile.size > MAX_IMAGE_BYTES) {
+      setImages((current) =>
+        current.map((image) =>
+          image.key === previous.key
+            ? {
+                ...image,
+                uploading: false,
+                error: "INVALID_SIZE",
+              }
+            : image,
+        ),
+      );
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(uploadFile);
+    objectUrlsRef.current.add(previewUrl);
+
+    setImages((current) =>
+      current.map((image) =>
+        image.key === previous.key
+          ? {
+              ...image,
+              previewUrl,
+              uploading: true,
+              alt:
+                image.alt.trim() === ""
+                  ? altFromFileName(file.name)
+                  : image.alt,
+            }
+          : image,
+      ),
+    );
+
+    const formData = new FormData();
+    formData.append("file", uploadFile);
+
+    try {
+      const result = await uploadClassifiedImageAction(formData);
+
+      if (result.success && result.key) {
+        if (previous.id === null) {
+          discardTemporaryImage(previous.src);
+        }
+        revokePreviewUrl(previousPreviewUrl);
+
+        setImages((current) =>
+          current.map((image) =>
+            image.key === previous.key
+              ? {
+                  ...image,
+                  id: null,
+                  src: result.key ?? image.src,
+                  uploading: false,
+                  error: null,
+                }
+              : image,
+          ),
+        );
+      } else {
+        revokePreviewUrl(previewUrl);
+        setImages((current) =>
+          current.map((image) =>
+            image.key === previous.key
+              ? {
+                  ...image,
+                  previewUrl: previousPreviewUrl,
+                  uploading: false,
+                  error:
+                    result.message === "SUCCESS" ? "ERROR" : result.message,
+                }
+              : image,
+          ),
+        );
+      }
+    } catch {
+      revokePreviewUrl(previewUrl);
+      setImages((current) =>
+        current.map((image) =>
+          image.key === previous.key
+            ? {
+                ...image,
+                previewUrl: previousPreviewUrl,
+                uploading: false,
+                error: "ERROR",
+              }
+            : image,
+        ),
+      );
+    }
+  };
+
   const addImage = () => {
     setImages((current) =>
       current.length >= 5
@@ -799,6 +1052,9 @@ export function ClassifiedForm({
               src: "",
               alt: "",
               isMain: current.length === 0,
+              previewUrl: null,
+              uploading: false,
+              error: null,
             },
           ],
     );
@@ -825,10 +1081,17 @@ export function ClassifiedForm({
   };
 
   const removeImage = (index: number) => {
-    setImages((current) => {
-      if (current.length <= 1) return current;
+    const target = images[index];
 
-      const next = current.filter((_, position) => position !== index);
+    if (!target || images.length <= 1) return;
+
+    revokePreviewUrl(target.previewUrl);
+    if (target.id === null) {
+      discardTemporaryImage(target.src);
+    }
+
+    setImages((current) => {
+      const next = current.filter((image) => image.key !== target.key);
 
       // Garantiza exactamente una imagen principal tras el borrado.
       if (!next.some((image) => image.isMain) && next[0]) {
@@ -840,6 +1103,8 @@ export function ClassifiedForm({
   };
 
   const onSubmit = (values: ClassifiedFormValues) => {
+    if (images.some((image) => image.uploading)) return;
+
     const formData = new FormData();
 
     if (recordId !== undefined) {
@@ -874,7 +1139,7 @@ export function ClassifiedForm({
     formData.append("color", values.color);
     formData.append("features", values.featuresText);
     const filledImages = images.filter(
-      (image) => image.src.trim() !== "" || image.alt.trim() !== "",
+      (image) => image.src.trim() !== "",
     );
     const mainIndex = Math.max(
       filledImages.findIndex((image) => image.isMain),
@@ -1501,6 +1766,21 @@ export function ClassifiedForm({
             {t("form.imageHint")}
           </p>
 
+          <div className="flex flex-col gap-1">
+            <label className="inline-flex w-fit cursor-pointer items-center gap-1.5 text-xs font-medium text-admin-foreground">
+              <input
+                type="checkbox"
+                checked={compressImages}
+                onChange={(event) => setCompressImages(event.target.checked)}
+                className="size-4 accent-admin-focus"
+              />
+              {t("form.compressImages")}
+            </label>
+            <p className="text-[10px] text-muted-foreground">
+              {t("form.compressHint")}
+            </p>
+          </div>
+
           {mainImage && (
             <div className="flex flex-col gap-2 rounded-lg border border-admin-border bg-admin-canvas/60 p-2.5">
               <div className="flex items-center justify-between gap-2">
@@ -1522,21 +1802,51 @@ export function ClassifiedForm({
 
               <div className="relative aspect-video w-full overflow-hidden rounded-md border border-admin-border bg-admin-hover-soft/40">
                 <ImagePreview
-                  src={mainImage.src}
+                  src={mainImage.previewUrl ?? mainImage.src}
                   alt={mainImage.alt.trim()}
                   emptyLabel={t("form.imagePreviewEmpty")}
                   invalidLabel={t("form.imagePreviewInvalid")}
                 />
               </div>
 
-              <Input tone="admin"
-                value={mainImage.src}
-                onChange={(event) =>
-                  updateImage(mainImageIndex, { src: event.target.value })
-                }
-                placeholder={t("form.imageSrc")}
-                aria-label={`${t("form.imageSrc")} ${mainImageIndex + 1}`}
-              />
+              <div className="flex flex-col gap-1">
+                <label
+                  className={`inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-md border border-admin-border px-2.5 py-1.5 text-xs font-medium text-admin-foreground transition-colors hover:bg-admin-hover-soft ${
+                    mainImage.uploading ? "pointer-events-none opacity-60" : ""
+                  }`}
+                >
+                  {mainImage.uploading ? (
+                    <LoaderCircle
+                      className="size-3.5 animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Upload className="size-3.5" aria-hidden="true" />
+                  )}
+                  {mainImage.uploading
+                    ? t("form.imageUpload.uploading")
+                    : mainImage.src !== ""
+                      ? t("form.imageUpload.replace")
+                      : t("form.imageUpload.choose")}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    className="sr-only"
+                    disabled={mainImage.uploading}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      if (file) void handleImageFile(mainImageIndex, file);
+                    }}
+                  />
+                </label>
+                {mainImage.error && (
+                  <p role="alert" className="text-[10px] text-destructive">
+                    {imageUploadError(mainImage.error)}
+                  </p>
+                )}
+              </div>
+
               <Input tone="admin"
                 value={mainImage.alt}
                 onChange={(event) =>
@@ -1562,7 +1872,7 @@ export function ClassifiedForm({
                   >
                     <div className="relative aspect-square w-16 shrink-0 overflow-hidden rounded border border-admin-border bg-admin-hover-soft/40">
                       <ImagePreview
-                        src={image.src}
+                        src={image.previewUrl ?? image.src}
                         alt={image.alt.trim()}
                         emptyLabel={t("form.imagePreviewEmpty")}
                         invalidLabel={t("form.imagePreviewInvalid")}
@@ -1570,14 +1880,43 @@ export function ClassifiedForm({
                     </div>
 
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <Input tone="admin"
-                        value={image.src}
-                        onChange={(event) =>
-                          updateImage(index, { src: event.target.value })
-                        }
-                        placeholder={t("form.imageSrc")}
-                        aria-label={`${t("form.imageSrc")} ${index + 1}`}
-                      />
+                      <label
+                        className={`inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-md border border-admin-border px-2 py-1 text-[10px] font-medium text-admin-foreground transition-colors hover:bg-admin-hover-soft ${
+                          image.uploading
+                            ? "pointer-events-none opacity-60"
+                            : ""
+                        }`}
+                      >
+                        {image.uploading ? (
+                          <LoaderCircle
+                            className="size-3 animate-spin"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Upload className="size-3" aria-hidden="true" />
+                        )}
+                        {image.uploading
+                          ? t("form.imageUpload.uploading")
+                          : image.src !== ""
+                            ? t("form.imageUpload.replace")
+                            : t("form.imageUpload.choose")}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,image/avif"
+                          className="sr-only"
+                          disabled={image.uploading}
+                          onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            event.target.value = "";
+                            if (file) void handleImageFile(index, file);
+                          }}
+                        />
+                      </label>
+                      {image.error && (
+                        <p role="alert" className="text-[10px] text-destructive">
+                          {imageUploadError(image.error)}
+                        </p>
+                      )}
                       <Input tone="admin"
                         value={image.alt}
                         onChange={(event) =>
@@ -1720,7 +2059,8 @@ function ImagePreview({
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const value = src.trim();
-  const isSupported = /^https?:\/\//i.test(value) || /^\/[^\s]*$/.test(value);
+  const isSupported =
+    /^https?:\/\//i.test(value) || /^\/[^\s]*$/.test(value) || /^blob:/i.test(value);
   const showFallback = !isSupported || failedSrc === value;
 
   if (showFallback) {
@@ -1740,7 +2080,7 @@ function ImagePreview({
       alt={alt}
       fill
       sizes="160px"
-      unoptimized={/^https?:\/\//i.test(value)}
+      unoptimized={/^https?:\/\//i.test(value) || /^blob:/i.test(value)}
       className="object-cover"
       onError={() => setFailedSrc(value)}
     />
