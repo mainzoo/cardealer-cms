@@ -1,8 +1,16 @@
 import { bcryptPasswordCompare, bcryptPasswordHash } from "@/lib/bcrypt";
+import {
+  getPairRateLimitKey,
+  getUserRateLimitKey,
+} from "@/lib/auth/request-ip";
 import { isOtpDemoModeEnabled } from "@/lib/otp-demo";
 import {
   otpSendHourlyLimiter,
+  otpSendIpLimiter,
+  otpSendIpUserLimiter,
   otpSendLimiter,
+  otpVerifyIpLimiter,
+  otpVerifyIpUserLimiter,
   otpVerifyLimiter,
   secondsUntil,
 } from "@/lib/otp-rate-limit";
@@ -195,9 +203,12 @@ export async function issueChallenge(
   userId: string,
   email: string,
   locale: Locale = routing.defaultLocale,
+  ipKey: string,
   sessionToken?: string,
 ): Promise<IssueChallengeResult> {
-  const sendLimit = await otpSendLimiter.limit(userId);
+  const userKey = getUserRateLimitKey(userId);
+
+  const sendLimit = await otpSendLimiter.limit(userKey);
 
   if (!sendLimit.success) {
     return {
@@ -206,12 +217,32 @@ export async function issueChallenge(
     };
   }
 
-  const hourlyLimit = await otpSendHourlyLimiter.limit(userId);
+  const hourlyLimit = await otpSendHourlyLimiter.limit(userKey);
 
   if (!hourlyLimit.success) {
     return {
       status: "SEND_LIMIT_REACHED",
       retryAfterSeconds: secondsUntil(hourlyLimit.reset),
+    };
+  }
+
+  const ipSendLimit = await otpSendIpLimiter.limit(ipKey);
+
+  if (!ipSendLimit.success) {
+    return {
+      status: "SEND_LIMIT_REACHED",
+      retryAfterSeconds: secondsUntil(ipSendLimit.reset),
+    };
+  }
+
+  const ipUserSendLimit = await otpSendIpUserLimiter.limit(
+    getPairRateLimitKey(ipKey, userKey),
+  );
+
+  if (!ipUserSendLimit.success) {
+    return {
+      status: "SEND_LIMIT_REACHED",
+      retryAfterSeconds: secondsUntil(ipUserSendLimit.reset),
     };
   }
 
@@ -273,13 +304,36 @@ export async function issueChallenge(
 export async function completeChallenge(
   userId: string,
   code: string,
+  ipKey: string,
 ): Promise<CompleteChallengeResult> {
-  const verifyLimit = await otpVerifyLimiter.limit(userId);
+  const userKey = getUserRateLimitKey(userId);
+
+  const verifyLimit = await otpVerifyLimiter.limit(userKey);
 
   if (!verifyLimit.success) {
     return {
       status: "RATE_LIMITED",
       retryAfterSeconds: secondsUntil(verifyLimit.reset),
+    };
+  }
+
+  const ipVerifyLimit = await otpVerifyIpLimiter.limit(ipKey);
+
+  if (!ipVerifyLimit.success) {
+    return {
+      status: "RATE_LIMITED",
+      retryAfterSeconds: secondsUntil(ipVerifyLimit.reset),
+    };
+  }
+
+  const ipUserVerifyLimit = await otpVerifyIpUserLimiter.limit(
+    getPairRateLimitKey(ipKey, userKey),
+  );
+
+  if (!ipUserVerifyLimit.success) {
+    return {
+      status: "RATE_LIMITED",
+      retryAfterSeconds: secondsUntil(ipUserVerifyLimit.reset),
     };
   }
 

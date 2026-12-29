@@ -37,7 +37,7 @@
         "INVALID_PASSWORD": "La contraseña debe tener 200 caracteres o menos.",
         "INVALID_INPUT": "Revisa tus datos e inténtalo de nuevo.",
         "INVALID_CREDENTIALS": "El correo o la contraseña son incorrectos.",
-        "RATE_LIMITED": "Demasiados intentos de inicio de sesión. Espera unos minutos e inténtalo de nuevo.",
+        "RATE_LIMITED": "Demasiados intentos de acceso. Inténtalo de nuevo en {seconds} segundos.",
         "ERROR": "No pudimos iniciar sesión ahora. Inténtalo de nuevo."
       }
     },
@@ -70,7 +70,7 @@
         "CHALLENGE_NOT_FOUND": "Tu código expiró. Solicita uno nuevo.",
         "SESSION_NOT_FOUND": "Tu sesión ya no está activa. Inicia sesión de nuevo.",
         "TOO_MANY_ATTEMPTS": "Demasiados códigos incorrectos. Solicita un código nuevo.",
-        "RATE_LIMITED": "Demasiados intentos de verificación. Espera unos minutos e inténtalo de nuevo.",
+        "RATE_LIMITED": "Demasiados intentos de verificación. Inténtalo de nuevo en {seconds} segundos.",
         "VERIFICATION_IN_PROGRESS": "Ya hay una verificación en curso. Espera un momento.",
         "RESEND_COOLDOWN": "Espera {seconds} segundos antes de solicitar un código nuevo.",
         "SEND_LIMIT_REACHED": "Solicitaste demasiados códigos. Inténtalo de nuevo en {seconds} segundos.",
