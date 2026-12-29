@@ -11,6 +11,7 @@ import {
   type ChallengeStatus,
   type IssueChallengeStatus,
 } from "@/lib/otp";
+import { getClientIpKey } from "@/lib/auth/request-ip";
 import { isOtpDemoModeEnabled } from "@/lib/otp-demo";
 import { routing, type Locale } from "@/i18n/routing";
 
@@ -68,11 +69,21 @@ export async function resendChallengeAction(
     return { success: false, message: "SESSION_NOT_FOUND" };
   }
 
+  let ipKey: string;
+
+  try {
+    ipKey = await getClientIpKey();
+  } catch (error) {
+    console.error("[auth] Failed to read the client IP", error);
+    return { success: false, message: "ERROR" };
+  }
+
   try {
     const result = await issueChallenge(
       userId,
       email,
       resolveLocale(formData.get("locale")),
+      ipKey,
     );
 
     if (result.status !== "SENT") {
@@ -125,7 +136,11 @@ export async function completeChallengeAction(
   }
 
   try {
-    const result = await completeChallenge(userId, parsed.data.code);
+    const result = await completeChallenge(
+      userId,
+      parsed.data.code,
+      await getClientIpKey(),
+    );
 
     return {
       success: result.status === "SUCCESS",

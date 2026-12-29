@@ -226,7 +226,9 @@ export function OtpForm({ email, otpDemoEnabled }: OtpFormProps) {
       case "TOO_MANY_ATTEMPTS":
         return t("errors.TOO_MANY_ATTEMPTS");
       case "RATE_LIMITED":
-        return t("errors.RATE_LIMITED");
+        return t("errors.RATE_LIMITED", {
+          seconds: state.retryAfterSeconds ?? 60,
+        });
       case "VERIFICATION_IN_PROGRESS":
         return t("errors.VERIFICATION_IN_PROGRESS");
       case "ERROR":

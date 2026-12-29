@@ -42,6 +42,54 @@ export const loginFailureLimiter = new Ratelimit({
   analytics: false,
 });
 
+/** 10 intentos de login por 15 minutos y clave de IP opaca. */
+export const loginIpLimiter = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(10, "15 m"),
+  prefix: "cardealer:auth:login-ip",
+  analytics: false,
+});
+
+/** 5 fallos de credenciales por 15 minutos y par IP+email. */
+export const loginIpEmailLimiter = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(5, "15 m"),
+  prefix: "cardealer:auth:login-ip-email",
+  analytics: false,
+});
+
+/** 10 emisiones OTP por hora y clave de IP opaca. */
+export const otpSendIpLimiter = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(10, "1 h"),
+  prefix: "cardealer:otp:send-ip",
+  analytics: false,
+});
+
+/** 5 emisiones OTP por hora y par IP+usuario. */
+export const otpSendIpUserLimiter = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(5, "1 h"),
+  prefix: "cardealer:otp:send-ip-user",
+  analytics: false,
+});
+
+/** 20 verificaciones OTP por 15 minutos y clave de IP opaca. */
+export const otpVerifyIpLimiter = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(20, "15 m"),
+  prefix: "cardealer:otp:verify-ip",
+  analytics: false,
+});
+
+/** 10 verificaciones OTP por 15 minutos y par IP+usuario. */
+export const otpVerifyIpUserLimiter = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(10, "15 m"),
+  prefix: "cardealer:otp:verify-ip-user",
+  analytics: false,
+});
+
 /** Segundos restantes hasta `reset` (nunca menos de 1). */
 export function secondsUntil(reset: number, now: number = Date.now()): number {
   return Math.max(1, Math.ceil((reset - now) / 1000));
@@ -53,4 +101,10 @@ export function secondsUntil(reset: number, now: number = Date.now()): number {
  */
 export class RateLimitError extends CredentialsSignin {
   code = "rate_limited";
+  retryAfterSeconds: number;
+
+  constructor(retryAfterSeconds: number = 60) {
+    super();
+    this.retryAfterSeconds = Math.max(1, Math.ceil(retryAfterSeconds));
+  }
 }

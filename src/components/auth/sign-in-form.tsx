@@ -87,7 +87,9 @@ export function SignInForm() {
       case "INVALID_CREDENTIALS":
         return t("errors.INVALID_CREDENTIALS");
       case "RATE_LIMITED":
-        return t("errors.RATE_LIMITED");
+        return t("errors.RATE_LIMITED", {
+          seconds: state.retryAfterSeconds ?? 60,
+        });
       case "ERROR":
         return t("errors.ERROR");
       case "":

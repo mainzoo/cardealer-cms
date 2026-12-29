@@ -6,9 +6,20 @@ import { signInSchema } from "@/app/schemas/auth.schema";
 import { routes } from "@/config/routes";
 import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import {
+  getClientIpKey,
+  getEmailRateLimitKey,
+  getPairRateLimitKey,
+} from "@/lib/auth/request-ip";
 import { isOtpDemoModeEnabled } from "@/lib/otp-demo";
 import { issueChallenge } from "@/lib/otp";
-import { RateLimitError } from "@/lib/otp-rate-limit";
+import {
+  loginFailureLimiter,
+  loginIpEmailLimiter,
+  loginIpLimiter,
+  RateLimitError,
+  secondsUntil,
+} from "@/lib/otp-rate-limit";
 import { prisma } from "@/lib/prisma";
 
 export type SignInMessageCode =
@@ -24,6 +35,8 @@ export type SignInMessageCode =
 export interface SignInActionState {
   success: boolean;
   message: SignInMessageCode | "";
+  /** Segundos de espera cuando el acceso queda limitado. */
+  retryAfterSeconds?: number;
   /**
    * Código OTP en claro solo en modo demo local, para traspasarlo al reto a
    * través de `sessionStorage`. // TODO(remove-before-main): otp-demo-mode
@@ -42,6 +55,27 @@ function isValidationMessageCode(
   value: string | undefined,
 ): value is (typeof validationMessageCodes)[number] {
   return validationMessageCodes.some((code) => code === value);
+}
+
+function rateLimited(retryAfterSeconds: number): SignInActionState {
+  return {
+    success: false,
+    message: "RATE_LIMITED",
+    retryAfterSeconds: Math.max(1, Math.ceil(retryAfterSeconds)),
+  };
+}
+
+/** Reset del límite de fallos por email cuando Auth.js solo expone el código. */
+async function readEmailRetryAfterSeconds(email: string): Promise<number> {
+  try {
+    const { reset } = await loginFailureLimiter.getRemaining(
+      getEmailRateLimitKey(email),
+    );
+
+    return secondsUntil(reset);
+  } catch {
+    return 60;
+  }
 }
 
 function resolveLocale(value: FormDataEntryValue | null): Locale {
@@ -72,10 +106,40 @@ export async function signInAction(
   const { email, password } = parsed.data;
   const locale = resolveLocale(formData.get("locale"));
   const redirectTo = getPathname({ href: routes.challenge, locale });
+  const emailKey = getEmailRateLimitKey(email);
+  let ipKey: string;
+
+  try {
+    ipKey = await getClientIpKey();
+  } catch (error) {
+    console.error("[auth] Failed to read the client IP", error);
+    return { success: false, message: "ERROR" };
+  }
+
+  const pairKey = getPairRateLimitKey(ipKey, emailKey);
   // Solo se rellena si el helper de demo está activo y el reto se emitió.
   let demoOtpCode: string | undefined;
 
   try {
+    // Cuotas previas a autenticar: IP y par IP+email.
+    const ipLimit = await loginIpLimiter.limit(ipKey);
+
+    if (!ipLimit.success) {
+      return rateLimited(secondsUntil(ipLimit.reset));
+    }
+
+    const emailRemaining = await loginFailureLimiter.getRemaining(emailKey);
+
+    if (emailRemaining.remaining <= 0) {
+      return rateLimited(secondsUntil(emailRemaining.reset));
+    }
+
+    const pairRemaining = await loginIpEmailLimiter.getRemaining(pairKey);
+
+    if (pairRemaining.remaining <= 0) {
+      return rateLimited(secondsUntil(pairRemaining.reset));
+    }
+
     // `redirect: false` evita que una redirección exitosa de Next.js acabe en
     // el `catch`; la navegación la hace el cliente con el router localizado.
     await signIn("credentials", {
@@ -96,7 +160,7 @@ export async function signInAction(
 
     if (user) {
       try {
-        const challenge = await issueChallenge(user.id, email, locale);
+        const challenge = await issueChallenge(user.id, email, locale, ipKey);
 
         if (challenge.status !== "SENT") {
           // La sesión ya existe: el reto puede reenviarse desde /auth/challenge,
@@ -125,17 +189,24 @@ export async function signInAction(
     };
   } catch (error) {
     if (error instanceof RateLimitError) {
-      return { success: false, message: "RATE_LIMITED" };
+      return rateLimited(error.retryAfterSeconds);
     }
 
     if (
       error instanceof CredentialsSignin &&
       error.code === "rate_limited"
     ) {
-      return { success: false, message: "RATE_LIMITED" };
+      return rateLimited(await readEmailRetryAfterSeconds(email));
     }
 
     if (error instanceof CredentialsSignin) {
+      // Cada fallo de credenciales también consume la cuota IP+email.
+      try {
+        await loginIpEmailLimiter.limit(pairKey);
+      } catch (limitError) {
+        console.error("[auth] Failed to consume IP+email quota", limitError);
+      }
+
       return { success: false, message: "INVALID_CREDENTIALS" };
     }
 

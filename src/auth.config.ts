@@ -5,7 +5,13 @@ import { UserRole } from "@prisma/client";
 import { signInSchema } from "@/app/schemas/auth.schema";
 import { routes } from "@/config/routes";
 import { bcryptPasswordCompare } from "@/lib/bcrypt";
-import { loginFailureLimiter, RateLimitError } from "@/lib/otp-rate-limit";
+import { hashAuthIdentifier } from "@/lib/auth/request-ip";
+import { normalizeEmail } from "@/lib/normalize-email";
+import {
+  loginFailureLimiter,
+  RateLimitError,
+  secondsUntil,
+} from "@/lib/otp-rate-limit";
 import { prisma } from "@/lib/prisma";
 
 /** 30 días de validez del token de sesión. */
@@ -56,14 +62,16 @@ export const authConfig = {
         }
 
         const { email, password } = parsed.data;
-        const limiterKey = email.trim().toLowerCase();
+        // Clave opaca: Redis nunca recibe el correo en claro.
+        const limiterKey = hashAuthIdentifier("email", normalizeEmail(email));
 
         try {
           // Se comprueba sin consumir: los tokens solo se gastan en fallos.
-          const { remaining } = await loginFailureLimiter.getRemaining(limiterKey);
+          const { remaining, reset } =
+            await loginFailureLimiter.getRemaining(limiterKey);
 
           if (remaining <= 0) {
-            throw new RateLimitError();
+            throw new RateLimitError(secondsUntil(reset));
           }
 
           const user = await prisma.user.findUnique({
