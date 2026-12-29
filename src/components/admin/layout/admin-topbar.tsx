@@ -104,7 +104,7 @@ export function AdminTopbar({
             {tAccount("backToSite")}
           </span>
         </Link>
-        <LocaleSwitcher className="border-admin-border text-admin-foreground hover:bg-admin-hover-soft" />
+        <LocaleSwitcher className="border-admin-border text-admin-foreground hover:bg-admin-hover-soft dark:hover:bg-admin-hover-soft aria-expanded:bg-admin-hover-soft aria-expanded:text-admin-foreground" />
         <ThemeToggle
           className="border-admin-border text-admin-foreground hover:bg-admin-hover-soft"
           label={t("toggleTheme")}
