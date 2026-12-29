@@ -47,7 +47,7 @@ function FavouriteCounterFallback() {
       aria-hidden="true"
       className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-navbar-border bg-transparent text-navbar-foreground"
     >
-      <Heart className="h-5 w-5" />
+      <Heart className="h-5 w-5 text-favorite-heart" />
     </div>
   );
 }

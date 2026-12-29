@@ -47,9 +47,9 @@ export function LocaleSwitcher({ className }: { className?: string | undefined }
             aria-label={t("changeLanguage")}
           >
             {isPending ? (
-              <LoaderCircle className="h-4 w-4 animate-spin text-navbar-foreground" />
+              <LoaderCircle className="h-4 w-4 animate-spin text-current" />
             ) : (
-              <Globe className="h-4 w-4 text-navbar-foreground" />
+              <Globe className="h-4 w-4 text-current" />
             )}
             <span className="uppercase">{locale}</span>
           </Button>

@@ -21,6 +21,8 @@
   --color-brand-light-muted: var(--brand-light-muted);
   --color-brand-light-soft: var(--brand-light-soft);
   --color-brand-light-strong: var(--brand-light-strong);
+  /* Corazón de favoritos: color fijo, independiente del preset */
+  --color-favorite-heart: var(--favorite-heart);
   /* Slots de acento de marca (no colisionan con --accent de shadcn) */
   --color-brand-accent: var(--brand-accent);
   --color-brand-accent-hover: var(--brand-accent-hover);
@@ -121,6 +123,9 @@
    * ------------------------------------------------------------------ */
   --background: var(--brand-light);
   --foreground: var(--brand-dark);
+  /* Acción de favoritos: constante en todas las paletas y temas.
+   * #5F0E24 mantiene >= 3:1 sobre los cuatro navbars (mín. 3.65:1). */
+  --favorite-heart: #5F0E24;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);

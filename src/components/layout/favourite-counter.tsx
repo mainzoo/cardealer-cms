@@ -39,11 +39,9 @@ export function FavouriteCounter({
       className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-navbar-border bg-transparent text-navbar-foreground transition-colors hover:bg-navbar-hover"
     >
       <Heart
-        className={
-          count > 0
-            ? "h-5 w-5 fill-brand-secondary-dark text-brand-secondary-dark"
-            : "h-5 w-5 text-navbar-foreground"
-        }
+        className={`h-5 w-5 text-favorite-heart ${
+          count > 0 ? "fill-favorite-heart" : ""
+        }`}
       />
       <span
         id="favourites-badge-count"
