@@ -8,6 +8,10 @@ import type {
   OdoUnit,
   Transmission,
 } from "@prisma/client";
+import {
+  isStoredImageReference,
+  isTemporaryStorageKey,
+} from "@/lib/storage/types";
 
 export const classifiedStatusValues = [
   "LIVE",
@@ -79,14 +83,14 @@ export const colorValues = [
 
 const currentYear = new Date().getFullYear();
 
+const temporaryImageSrcSchema = z
+  .string()
+  .trim()
+  .max(2048)
+  .refine(isTemporaryStorageKey, { message: "INVALID_IMAGE_REFERENCE" });
+
 const classifiedImageSchema = z.object({
-  src: z
-    .string()
-    .trim()
-    .max(2048)
-    .refine((value) => /^https?:\/\//i.test(value) || /^\/[^\s]*$/.test(value), {
-      message: "INVALID_IMAGE_URL",
-    }),
+  src: temporaryImageSrcSchema,
   alt: z
     .string()
     .trim()
@@ -181,16 +185,10 @@ export const deleteClassifiedsBatchSchema = z.object({
 
 export const batchDeleteStatusValues = ["DRAFT", "LIVE"] as const;
 
-/** Imagen enviada al actualizar: `id` null indica imagen nueva. */
+/** Imagen enviada al actualizar: `id` null indica imagen nueva temporal. */
 export const classifiedImageUpdateSchema = z.object({
   id: z.number().int().positive().nullable(),
-  src: z
-    .string()
-    .trim()
-    .max(2048)
-    .refine((value) => /^https?:\/\//i.test(value) || /^\/[^\s]*$/.test(value), {
-      message: "INVALID_IMAGE_URL",
-    }),
+  src: z.string().trim().max(2048),
   alt: z
     .string()
     .trim()
@@ -200,17 +198,34 @@ export const classifiedImageUpdateSchema = z.object({
 });
 
 /** Contrato del Server Action de edición. */
-export const updateClassifiedSchema = z.object({
-  id: z.number().int().positive(),
-  ...classifiedScalarShape,
-  features: z
-    .array(z.string().trim().min(1).max(80))
-    .max(40, { message: "INVALID_INPUT" }),
-  images: z
-    .array(classifiedImageUpdateSchema)
-    .min(1, { message: "IMAGE_REQUIRED" })
-    .max(5, { message: "IMAGE_LIMIT" }),
-});
+export const updateClassifiedSchema = z
+  .object({
+    id: z.number().int().positive(),
+    ...classifiedScalarShape,
+    features: z
+      .array(z.string().trim().min(1).max(80))
+      .max(40, { message: "INVALID_INPUT" }),
+    images: z
+      .array(classifiedImageUpdateSchema)
+      .min(1, { message: "IMAGE_REQUIRED" })
+      .max(5, { message: "IMAGE_LIMIT" }),
+  })
+  .superRefine((value, ctx) => {
+    value.images.forEach((image, index) => {
+      const valid =
+        image.id === null
+          ? isTemporaryStorageKey(image.src)
+          : isStoredImageReference(image.src);
+
+      if (!valid) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["images", index, "src"],
+          message: "INVALID_IMAGE_REFERENCE",
+        });
+      }
+    });
+  });
 
 export type UpdateClassifiedInput = z.infer<typeof updateClassifiedSchema>;
 
@@ -221,6 +236,7 @@ export type ClassifiedValidationCode =
   | "INVALID_SLUG"
   | "INVALID_NUMBER"
   | "INVALID_IMAGE_URL"
+  | "INVALID_IMAGE_REFERENCE"
   | "IMAGE_ALT_REQUIRED"
   | "IMAGE_REQUIRED"
   | "IMAGE_LIMIT"
