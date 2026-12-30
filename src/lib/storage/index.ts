@@ -51,9 +51,19 @@ export async function deleteStoredImageReference(src: string): Promise<void> {
   const driver = getStorageDriver();
   const key = driver.keyFromUrl(src);
 
-  if (key === null) return;
+  if (key === null) {
+    // Sin exponer la URL original en logs.
+    console.warn("[storage] delete skipped: unmanaged image reference");
+    return;
+  }
 
-  await driver.delete(key);
+  try {
+    await driver.delete(key);
+  } catch (error) {
+    // Sin claves ni URLs en logs; se conserva el contrato de rechazo.
+    console.error("[storage] delete failed");
+    throw error;
+  }
 }
 
 /** Limpia una subida temporal que no llegó a guardarse. */

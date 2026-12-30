@@ -104,8 +104,8 @@ export async function discardClassifiedImageAction(
   try {
     await deleteTemporaryStorageKey(key);
     return { success: true, message: "SUCCESS" };
-  } catch (error) {
-    console.error("[storage] discardClassifiedImageAction failed", error);
+  } catch {
+    console.error("[storage] discardClassifiedImageAction failed");
     return fail("ERROR");
   }
 }
