@@ -743,7 +743,7 @@ export async function updateClassifiedStatusAction(
   return { success: true, message: "SUCCESS" };
 }
 
-/** Elimina un clasificado; las imágenes caen por `onDelete: Cascade`. */
+/** Elimina un clasificado y limpia sus imágenes tras el commit. */
 export async function deleteClassifiedAction(
   formData: FormData,
 ): Promise<ClassifiedActionState> {
@@ -763,6 +763,7 @@ export async function deleteClassifiedAction(
 
   const id = parsed.data.id;
   let deletedSlug: string | null = null;
+  let deletedImageSources: string[] = [];
 
   try {
     /*
@@ -776,6 +777,7 @@ export async function deleteClassifiedAction(
         select: {
           status: true,
           slug: true,
+          images: { select: { src: true } },
           _count: { select: { reservations: true } },
         },
       });
@@ -796,7 +798,11 @@ export async function deleteClassifiedAction(
 
       await tx.classified.delete({ where: { id }, select: { id: true } });
 
-      return { kind: "DELETED", slug: existing.slug } as const;
+      return {
+        kind: "DELETED",
+        slug: existing.slug,
+        imageSources: existing.images.map((image) => image.src),
+      } as const;
     });
 
     if (result.kind === "NOT_FOUND") return fail("NOT_FOUND");
@@ -804,6 +810,7 @@ export async function deleteClassifiedAction(
     if (result.kind === "HAS_RESERVATIONS") return fail("HAS_RESERVATIONS");
 
     deletedSlug = result.slug;
+    deletedImageSources = result.imageSources;
   } catch (error) {
     // RESTRICT de reservas: conflicto de integridad, no un fallo interno.
     if (
@@ -820,6 +827,11 @@ export async function deleteClassifiedAction(
     console.error("[classifieds] deleteClassifiedAction failed", error);
     return fail("ERROR");
   }
+
+  // Best-effort: el clasificado ya está borrado; un fallo de storage no lo revierte.
+  await Promise.allSettled(
+    deletedImageSources.map((src) => deleteStoredImageReference(src)),
+  );
 
   if (deletedSlug !== null) {
     revalidateClassifiedPaths(deletedSlug);
@@ -855,6 +867,7 @@ export async function deleteClassifiedsBatchAction(
   const selectedIds = parsed.data.ids;
   const deletableStatuses = new Set<string>(batchDeleteStatusValues);
   let deletedSlugs: string[] = [];
+  let deletedImageSources: string[] = [];
   let deletedCount = 0;
 
   try {
@@ -869,6 +882,7 @@ export async function deleteClassifiedsBatchAction(
           id: true,
           slug: true,
           status: true,
+          images: { select: { src: true } },
           _count: { select: { reservations: true } },
         },
       });
@@ -900,6 +914,9 @@ export async function deleteClassifiedsBatchAction(
         kind: "DELETED",
         count: removed.count,
         slugs: selected.map((row) => row.slug),
+        imageSources: selected.flatMap((row) =>
+          row.images.map((image) => image.src),
+        ),
       } as const;
     });
 
@@ -908,6 +925,7 @@ export async function deleteClassifiedsBatchAction(
 
     deletedCount = result.count;
     deletedSlugs = result.slugs;
+    deletedImageSources = result.imageSources;
   } catch (error) {
     // RESTRICT de reservas: conflicto de integridad, no un fallo interno.
     if (
@@ -924,6 +942,11 @@ export async function deleteClassifiedsBatchAction(
     console.error("[classifieds] deleteClassifiedsBatchAction failed", error);
     return fail("ERROR");
   }
+
+  // Best-effort: el lote ya está borrado; un fallo de storage no lo revierte.
+  await Promise.allSettled(
+    deletedImageSources.map((src) => deleteStoredImageReference(src)),
+  );
 
   revalidateClassifiedPaths();
 

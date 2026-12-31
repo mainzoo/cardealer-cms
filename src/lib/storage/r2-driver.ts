@@ -140,8 +140,9 @@ export class R2StorageDriver implements StorageDriver {
       await this.config.client.send(
         new DeleteObjectCommand({ Bucket: this.config.bucket, Key: key }),
       );
-    } catch (error) {
-      console.warn("[storage:r2] Failed to delete temporary object", error);
+    } catch {
+      // La limpieza del temporal no debe exponer detalles del objeto.
+      console.warn("[storage] r2 temporary delete failed");
     }
 
     return {
@@ -154,9 +155,15 @@ export class R2StorageDriver implements StorageDriver {
   async delete(key: string): Promise<void> {
     if (!isStorageKey(key)) return;
 
-    await this.config.client.send(
-      new DeleteObjectCommand({ Bucket: this.config.bucket, Key: key }),
-    );
+    try {
+      await this.config.client.send(
+        new DeleteObjectCommand({ Bucket: this.config.bucket, Key: key }),
+      );
+    } catch (error) {
+      // Sin claves, bucket, endpoint ni detalles del error en logs.
+      console.error("[storage] r2 delete failed");
+      throw error;
+    }
   }
 
   keyFromUrl(url: string): string | null {
