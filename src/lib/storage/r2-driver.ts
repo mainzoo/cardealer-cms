@@ -7,10 +7,17 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import {
+  IMAGE_MIME_EXTENSIONS,
+  MAX_IMAGE_BYTES,
+  PRESIGNED_UPLOAD_EXPIRES_SECONDS,
   isFinalStorageKey,
   isStorageKey,
+  isSupportedImageMime,
   isTemporaryStorageKey,
+  type PresignedUploadRequest,
+  type PresignedUploadTicket,
   type StoredObject,
   type StorageDriver,
   type StorageUploadInput,
@@ -113,6 +120,42 @@ export class R2StorageDriver implements StorageDriver {
       key,
       url: publicUrl(this.config.publicBaseUrl, key),
       area: input.area,
+    };
+  }
+
+  async createPresignedUpload(
+    input: PresignedUploadRequest,
+  ): Promise<PresignedUploadTicket> {
+    if (
+      !isSupportedImageMime(input.mimeType) ||
+      !Number.isInteger(input.size) ||
+      input.size <= 0 ||
+      input.size > MAX_IMAGE_BYTES
+    ) {
+      throw new Error("[storage:r2] Invalid presigned upload request");
+    }
+
+    const extension = IMAGE_MIME_EXTENSIONS[input.mimeType];
+    const key = `tmp/${randomUUID()}.${extension}`;
+    const command = new PutObjectCommand({
+      Bucket: this.config.bucket,
+      Key: key,
+      ContentType: input.mimeType,
+      ContentLength: input.size,
+      CacheControl: "no-store",
+    });
+
+    const uploadUrl = await getSignedUrl(this.config.client, command, {
+      expiresIn: PRESIGNED_UPLOAD_EXPIRES_SECONDS,
+      // El PUT debe coincidir exactamente en tipo y tamaño declarados.
+      signableHeaders: new Set(["content-type", "content-length"]),
+    });
+
+    return {
+      uploadUrl,
+      tempKey: key,
+      headers: { "Content-Type": input.mimeType },
+      expiresIn: PRESIGNED_UPLOAD_EXPIRES_SECONDS,
     };
   }
 

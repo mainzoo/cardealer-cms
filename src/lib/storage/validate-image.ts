@@ -1,10 +1,11 @@
 import "server-only";
 
 import sharp from "sharp";
-import type {
-  StorageExtension,
-  SupportedImageMime,
-  ValidatedImage,
+import {
+  IMAGE_MIME_EXTENSIONS,
+  isSupportedImageMime,
+  type SupportedImageMime,
+  type ValidatedImage,
 } from "@/lib/storage/types";
 import { MAX_IMAGE_BYTES } from "@/lib/storage/types";
 
@@ -12,13 +13,6 @@ import { MAX_IMAGE_BYTES } from "@/lib/storage/types";
 export { MAX_IMAGE_BYTES };
 export const MAX_IMAGE_DIMENSION = 6000;
 export const MAX_IMAGE_PIXELS = 36_000_000;
-
-const MIME_EXTENSIONS: Record<SupportedImageMime, StorageExtension> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "image/avif": "avif",
-};
 
 export type ImageValidationError =
   | "INVALID_FILE"
@@ -30,10 +24,6 @@ export type ImageValidationError =
 export type ImageValidationResult =
   | { ok: true; image: ValidatedImage }
   | { ok: false; error: ImageValidationError };
-
-function isSupportedMime(value: string): value is SupportedImageMime {
-  return Object.hasOwn(MIME_EXTENSIONS, value);
-}
 
 function hasValidSignature(
   data: Uint8Array,
@@ -80,7 +70,7 @@ export async function validateImageFile(
     return { ok: false, error: "INVALID_FILE" };
   }
 
-  if (!isSupportedMime(file.type)) {
+  if (!isSupportedImageMime(file.type)) {
     return { ok: false, error: "INVALID_TYPE" };
   }
 
@@ -116,7 +106,7 @@ export async function validateImageFile(
       image: {
         data,
         mimeType: file.type,
-        extension: MIME_EXTENSIONS[file.type],
+        extension: IMAGE_MIME_EXTENSIONS[file.type],
         size: data.byteLength,
         width,
         height,

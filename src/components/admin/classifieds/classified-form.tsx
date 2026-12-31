@@ -32,6 +32,7 @@ import {
 } from "@/app/actions/classified.action";
 import {
   discardClassifiedImageAction,
+  prepareClassifiedImageUploadAction,
   uploadClassifiedImageAction,
   type ClassifiedImageMessageCode,
 } from "@/app/actions/classified-image.action";
@@ -230,6 +231,51 @@ async function prepareImageFile(file: File, compress: boolean): Promise<File> {
   } catch {
     return file;
   }
+}
+
+/** Sube el archivo directo al bucket con progreso real vía XHR. */
+function uploadFileToPresignedUrl(
+  uploadUrl: string,
+  file: File,
+  contentType: string,
+  onProgress: (percent: number) => void,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+
+    xhr.open("PUT", uploadUrl, true);
+    xhr.setRequestHeader("Content-Type", contentType);
+    xhr.timeout = 5 * 60 * 1000;
+
+    xhr.upload.addEventListener("progress", (event) => {
+      if (!event.lengthComputable || event.total <= 0) return;
+
+      onProgress(
+        Math.min(99, Math.max(1, Math.round((event.loaded / event.total) * 100))),
+      );
+    });
+
+    xhr.addEventListener("load", () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        onProgress(100);
+        resolve();
+        return;
+      }
+
+      reject(new Error("Direct upload failed"));
+    });
+    xhr.addEventListener("error", () => {
+      reject(new Error("Direct upload failed"));
+    });
+    xhr.addEventListener("abort", () => {
+      reject(new Error("Direct upload aborted"));
+    });
+    xhr.addEventListener("timeout", () => {
+      reject(new Error("Direct upload timed out"));
+    });
+
+    xhr.send(file);
+  });
 }
 
 /**
@@ -1038,7 +1084,7 @@ export function ClassifiedForm({
                 ...image,
                 previewUrl,
                 stage: "uploading",
-                progress: 70,
+                progress: 1,
                 alt:
                   image.alt.trim() === ""
                     ? altFromFileName(file.name)
@@ -1048,56 +1094,102 @@ export function ClassifiedForm({
         ),
       );
 
-      const formData = new FormData();
-      formData.append("file", uploadFile);
+      const targetFormData = new FormData();
+      targetFormData.append("mimeType", uploadFile.type);
+      targetFormData.append("size", String(uploadFile.size));
 
-      try {
-        const result = await uploadClassifiedImageAction(formData);
-
-        if (result.success && result.key) {
-          const stillPresent = imagesRef.current.some(
-            (image) => image.key === rowKey,
-          );
-
-          if (!stillPresent) {
-            discardTemporaryImage(result.key);
-            revokePreviewUrl(previewUrl);
-            return;
-          }
-
-          if (previous.id === null) {
-            discardTemporaryImage(previous.src);
-          }
-          revokePreviewUrl(previous.previewUrl);
-
-          patchImageRow(rowKey, {
-            id: null,
-            src: result.key,
-            previewUrl,
-            stage: "ready",
-            progress: 100,
-            pendingFile: null,
-            error: null,
-          });
-        } else {
-          revokePreviewUrl(previewUrl);
-          patchImageRow(rowKey, {
-            previewUrl: previous.previewUrl,
-            stage: "error",
-            progress: 100,
-            pendingFile: file,
-            error: result.message === "SUCCESS" ? "ERROR" : result.message,
-          });
-        }
-      } catch {
+      const failUpload = (message: ClassifiedImageMessageCode) => {
         revokePreviewUrl(previewUrl);
         patchImageRow(rowKey, {
           previewUrl: previous.previewUrl,
           stage: "error",
           progress: 100,
           pendingFile: file,
-          error: "ERROR",
+          error: message,
         });
+      };
+
+      let presignedTempKey: string | null = null;
+
+      try {
+        const target =
+          await prepareClassifiedImageUploadAction(targetFormData);
+
+        if (!target.success) {
+          failUpload(target.message);
+          return;
+        }
+
+        let uploadedKey: string | null = null;
+
+        if (target.mode === "presigned") {
+          presignedTempKey = target.tempKey;
+
+          await uploadFileToPresignedUrl(
+            target.uploadUrl,
+            uploadFile,
+            target.headers["Content-Type"],
+            (percent) => {
+              patchImageRow(rowKey, {
+                stage: "uploading",
+                progress: Math.min(99, Math.max(1, percent)),
+              });
+            },
+          );
+          uploadedKey = target.tempKey;
+          presignedTempKey = null;
+        } else {
+          patchImageRow(rowKey, { stage: "uploading", progress: 70 });
+
+          const formData = new FormData();
+          formData.append("file", uploadFile);
+
+          const result = await uploadClassifiedImageAction(formData);
+
+          if (!result.success || !result.key) {
+            failUpload(
+              result.message === "SUCCESS" ? "ERROR" : result.message,
+            );
+            return;
+          }
+
+          uploadedKey = result.key;
+        }
+
+        if (uploadedKey === null) {
+          failUpload("ERROR");
+          return;
+        }
+
+        const stillPresent = imagesRef.current.some(
+          (image) => image.key === rowKey,
+        );
+
+        if (!stillPresent) {
+          discardTemporaryImage(uploadedKey);
+          revokePreviewUrl(previewUrl);
+          return;
+        }
+
+        if (previous.id === null) {
+          discardTemporaryImage(previous.src);
+        }
+        revokePreviewUrl(previous.previewUrl);
+
+        patchImageRow(rowKey, {
+          id: null,
+          src: uploadedKey,
+          previewUrl,
+          stage: "ready",
+          progress: 100,
+          pendingFile: null,
+          error: null,
+        });
+      } catch {
+        if (presignedTempKey !== null) {
+          discardTemporaryImage(presignedTempKey);
+        }
+        failUpload("ERROR");
       }
     } finally {
       if (slotAcquired) releaseUploadSlot();

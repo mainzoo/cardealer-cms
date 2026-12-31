@@ -43,6 +43,11 @@ export class LocalStorageDriver implements StorageDriver {
     return { key, url: publicUrl(key), area: input.area };
   }
 
+  async createPresignedUpload(): Promise<null> {
+    // El driver local usa la Server Action existente para recibir el archivo.
+    return null;
+  }
+
   async promote(key: string): Promise<StoredObject> {
     if (!isTemporaryStorageKey(key)) {
       throw new Error("[storage:local] Only temporary keys can be promoted");
