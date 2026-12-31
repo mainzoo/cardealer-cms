@@ -269,6 +269,16 @@
           "choose": "Choose image",
           "replace": "Replace image",
           "uploading": "Uploading image...",
+          "retry": "Retry upload",
+          "progress": "Upload progress",
+          "resolveErrors": "Retry or remove failed images before saving.",
+          "stages": {
+            "idle": "Pending",
+            "compressing": "Compressing...",
+            "uploading": "Uploading...",
+            "ready": "Ready",
+            "error": "Upload failed"
+          },
           "errors": {
             "INVALID_FILE": "Select an image file.",
             "INVALID_TYPE": "Only JPG, PNG, WebP and AVIF images are allowed.",
@@ -283,7 +293,13 @@
         "otherImages": "Other images",
         "slugHint": "Suggested automatically from year, make, model and trim; edit it if you need a different slug.",
         "addImage": "Add image",
+        "addImages": "Add images",
         "removeImage": "Remove image",
+        "imageControls": {
+          "moveUp": "Move image up",
+          "moveDown": "Move image down",
+          "setMain": "Set as main image"
+        },
         "sections": {
           "basic": "Basic details",
           "taxonomy": "Make and model",
