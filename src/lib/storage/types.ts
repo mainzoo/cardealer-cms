@@ -32,6 +32,35 @@ export interface StorageUploadInput {
   extension: StorageExtension;
 }
 
+/** Extensión canónica por MIME permitido. */
+export const IMAGE_MIME_EXTENSIONS = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/avif": "avif",
+} as const satisfies Record<SupportedImageMime, StorageExtension>;
+
+export function isSupportedImageMime(
+  value: string,
+): value is SupportedImageMime {
+  return Object.hasOwn(IMAGE_MIME_EXTENSIONS, value);
+}
+
+/** Expiración corta de una URL prefirmada de subida directa. */
+export const PRESIGNED_UPLOAD_EXPIRES_SECONDS = 5 * 60;
+
+export interface PresignedUploadRequest {
+  mimeType: SupportedImageMime;
+  size: number;
+}
+
+export interface PresignedUploadTicket {
+  uploadUrl: string;
+  tempKey: string;
+  headers: { "Content-Type": SupportedImageMime };
+  expiresIn: number;
+}
+
 export interface StoredObject {
   key: string;
   url: string;
@@ -41,6 +70,13 @@ export interface StoredObject {
 export interface StorageDriver {
   readonly kind: StorageDriverKind;
   upload(input: StorageUploadInput): Promise<StoredObject>;
+  /**
+   * Genera una subida directa al almacenamiento si el driver lo soporta.
+   * Devuelve `null` cuando debe usarse el flujo server-side (`upload`).
+   */
+  createPresignedUpload(
+    input: PresignedUploadRequest,
+  ): Promise<PresignedUploadTicket | null>;
   /** Mueve/copia una clave temporal al área final y devuelve la referencia. */
   promote(key: string): Promise<StoredObject>;
   /** Borrado best-effort de una clave ya validada. */

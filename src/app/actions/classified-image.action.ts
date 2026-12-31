@@ -2,10 +2,16 @@
 
 import { getAuthorization } from "@/lib/auth/authorization";
 import {
+  createPresignedImageUpload,
   deleteTemporaryStorageKey,
   getStorageDriver,
 } from "@/lib/storage";
-import { isTemporaryStorageKey } from "@/lib/storage/types";
+import {
+  MAX_IMAGE_BYTES,
+  isSupportedImageMime,
+  isTemporaryStorageKey,
+  type SupportedImageMime,
+} from "@/lib/storage/types";
 import { validateImageFile } from "@/lib/storage/validate-image";
 
 export type ClassifiedImageMessageCode =
@@ -30,7 +36,29 @@ export interface ClassifiedImageActionState {
   size?: number;
 }
 
+export type ClassifiedImageUploadTarget =
+  | { success: true; message: "SUCCESS"; mode: "local" }
+  | {
+      success: true;
+      message: "SUCCESS";
+      mode: "presigned";
+      uploadUrl: string;
+      tempKey: string;
+      headers: { "Content-Type": SupportedImageMime };
+      expiresIn: number;
+    }
+  | {
+      success: false;
+      message: Exclude<ClassifiedImageMessageCode, "SUCCESS">;
+    };
+
 function fail(message: ClassifiedImageMessageCode): ClassifiedImageActionState {
+  return { success: false, message };
+}
+
+function failUploadPreparation(
+  message: Exclude<ClassifiedImageMessageCode, "SUCCESS">,
+): ClassifiedImageUploadTarget {
   return { success: false, message };
 }
 
@@ -85,6 +113,54 @@ export async function uploadClassifiedImageAction(
   } catch (error) {
     console.error("[storage] uploadClassifiedImageAction failed", error);
     return fail("ERROR");
+  }
+}
+
+/**
+ * Prepara una subida directa a R2. En modo local devuelve `mode: "local"`
+ * para que el cliente conserve la Server Action de subida existente.
+ */
+export async function prepareClassifiedImageUploadAction(
+  formData: FormData,
+): Promise<ClassifiedImageUploadTarget> {
+  const denied = await readAuthorizationFailure();
+  if (denied !== null) return failUploadPreparation(denied);
+
+  const mimeType = formData.get("mimeType");
+  const rawSize = formData.get("size");
+  const size =
+    typeof rawSize === "string" && rawSize.trim() !== ""
+      ? Number(rawSize)
+      : Number.NaN;
+
+  if (typeof mimeType !== "string" || !isSupportedImageMime(mimeType)) {
+    return failUploadPreparation("INVALID_TYPE");
+  }
+
+  if (!Number.isInteger(size) || size <= 0 || size > MAX_IMAGE_BYTES) {
+    return failUploadPreparation("INVALID_SIZE");
+  }
+
+  try {
+    const ticket = await createPresignedImageUpload({ mimeType, size });
+
+    if (ticket === null) {
+      return { success: true, message: "SUCCESS", mode: "local" };
+    }
+
+    return {
+      success: true,
+      message: "SUCCESS",
+      mode: "presigned",
+      uploadUrl: ticket.uploadUrl,
+      tempKey: ticket.tempKey,
+      headers: ticket.headers,
+      expiresIn: ticket.expiresIn,
+    };
+  } catch {
+    // Sin endpoint, bucket, claves ni detalles del SDK en logs.
+    console.error("[storage] prepareClassifiedImageUploadAction failed");
+    return failUploadPreparation("ERROR");
   }
 }
 

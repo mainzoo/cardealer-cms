@@ -4,6 +4,8 @@ import { LocalStorageDriver } from "@/lib/storage/local-driver";
 import { R2StorageDriver } from "@/lib/storage/r2-driver";
 import {
   isTemporaryStorageKey,
+  type PresignedUploadRequest,
+  type PresignedUploadTicket,
   type StorageDriver,
 } from "@/lib/storage/types";
 
@@ -31,6 +33,16 @@ export function getStorageDriver(): StorageDriver {
   throw new Error(
     `[storage] Unsupported MEDIA_STORAGE_DRIVER "${mode}". Use "local" or "r2".`,
   );
+}
+
+/**
+ * Solicita una subida directa al driver activo. `null` significa que debe
+ * usarse el flujo server-side existente (driver local).
+ */
+export async function createPresignedImageUpload(
+  input: PresignedUploadRequest,
+): Promise<PresignedUploadTicket | null> {
+  return getStorageDriver().createPresignedUpload(input);
 }
 
 /**
