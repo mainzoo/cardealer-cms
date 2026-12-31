@@ -108,7 +108,7 @@ export function ClassifiedCarousel({ images, title }: ClassifiedCarouselProps) {
 
       {/* Thumbnails Strip */}
       {safeImages.length > 1 && (
-        <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+        <div className="grid max-h-[22rem] grid-cols-5 gap-2 overflow-y-auto pr-1 sm:grid-cols-8 lg:grid-cols-10">
           {safeImages.map((img, idx) => (
             <button
               key={img.id}
@@ -125,7 +125,8 @@ export function ClassifiedCarousel({ images, title }: ClassifiedCarouselProps) {
                 alt={img.alt || t("thumbnailAlt", { number: idx + 1 })}
                 className="object-cover"
                 fill
-                sizes="(max-width: 640px) 25vw, 15vw"
+                loading="lazy"
+                sizes="(max-width: 640px) 20vw, (max-width: 1024px) 12.5vw, 10vw"
                 quality={50}
               />
             </button>

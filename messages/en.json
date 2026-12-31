@@ -262,7 +262,7 @@
         "imagePreviewEmpty": "Choose an image to preview it.",
         "imagePreviewInvalid": "The image could not be loaded.",
         "mainImage": "Main image",
-        "imageHint": "Upload JPG, PNG, WebP or AVIF files (max 6 MB each). Up to 5 images.",
+        "imageHint": "Upload JPG, PNG, WebP or AVIF files (max 6 MB each). Up to 20 images.",
         "compressImages": "Compress images before upload",
         "compressHint": "Images are resized to 2000px and converted to WebP when the browser supports it.",
         "imageUpload": {
@@ -323,7 +323,7 @@
           "INVALID_IMAGE_REFERENCE": "Upload a valid image file.",
           "IMAGE_ALT_REQUIRED": "Add alt text for the image.",
           "IMAGE_REQUIRED": "Add at least one image.",
-          "IMAGE_LIMIT": "You can add up to 5 images.",
+          "IMAGE_LIMIT": "You can add up to 20 images.",
           "SLUG_TAKEN": "That slug is already in use.",
           "VIN_TAKEN": "That VIN is already registered.",
           "DUPLICATE": "A classified with those unique values already exists.",
