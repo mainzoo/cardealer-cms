@@ -28,6 +28,9 @@ export const createClassifiedStatusValues = [
   "DRAFT",
 ] as const satisfies readonly ClassifiedStatus[];
 
+/** Máximo de imágenes permitidas por clasificado. */
+export const MAX_CLASSIFIED_IMAGES = 20;
+
 export const odoUnitValues = [
   "MILES",
   "KILOMETERS",
@@ -158,7 +161,7 @@ export const createClassifiedSchema = z.object({
   images: z
     .array(classifiedImageSchema)
     .min(1, { message: "IMAGE_REQUIRED" })
-    .max(5, { message: "IMAGE_LIMIT" }),
+    .max(MAX_CLASSIFIED_IMAGES, { message: "IMAGE_LIMIT" }),
 });
 
 /** Contrato del formulario: las features llegan como texto separado por comas. */
@@ -208,7 +211,7 @@ export const updateClassifiedSchema = z
     images: z
       .array(classifiedImageUpdateSchema)
       .min(1, { message: "IMAGE_REQUIRED" })
-      .max(5, { message: "IMAGE_LIMIT" }),
+      .max(MAX_CLASSIFIED_IMAGES, { message: "IMAGE_LIMIT" }),
   })
   .superRefine((value, ctx) => {
     value.images.forEach((image, index) => {

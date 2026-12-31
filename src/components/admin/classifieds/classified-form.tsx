@@ -41,6 +41,7 @@ import {
   createClassifiedStatusValues,
   drivetrainValues,
   fuelTypeValues,
+  MAX_CLASSIFIED_IMAGES,
   odoUnitValues,
   transmissionValues,
   type ClassifiedFormValues,
@@ -1042,7 +1043,7 @@ export function ClassifiedForm({
 
   const addImage = () => {
     setImages((current) =>
-      current.length >= 5
+      current.length >= MAX_CLASSIFIED_IMAGES
         ? current
         : [
             ...current,
@@ -1864,7 +1865,7 @@ export function ClassifiedForm({
                 {t("form.otherImages")}
               </p>
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">
+              <div className="grid max-h-96 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 2xl:grid-cols-3">
                 {secondaryImages.map(({ image, index }) => (
                   <div
                     key={image.key}
@@ -1876,6 +1877,7 @@ export function ClassifiedForm({
                         alt={image.alt.trim()}
                         emptyLabel={t("form.imagePreviewEmpty")}
                         invalidLabel={t("form.imagePreviewInvalid")}
+                        loading="lazy"
                       />
                     </div>
 
@@ -1963,7 +1965,7 @@ export function ClassifiedForm({
             size="sm"
             variant="admin-outline"
             className="self-start border-admin-border"
-            disabled={images.length >= 5}
+            disabled={images.length >= MAX_CLASSIFIED_IMAGES}
             onClick={addImage}
           >
             <Plus className="size-4" aria-hidden="true" />
@@ -2051,11 +2053,13 @@ function ImagePreview({
   alt,
   emptyLabel,
   invalidLabel,
+  loading = "eager",
 }: {
   src: string;
   alt: string;
   emptyLabel: string;
   invalidLabel: string;
+  loading?: "eager" | "lazy";
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const value = src.trim();
@@ -2080,6 +2084,7 @@ function ImagePreview({
       alt={alt}
       fill
       sizes="160px"
+      loading={loading}
       unoptimized={/^https?:\/\//i.test(value) || /^blob:/i.test(value)}
       className="object-cover"
       onError={() => setFailedSrc(value)}

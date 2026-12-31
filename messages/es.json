@@ -262,7 +262,7 @@
         "imagePreviewEmpty": "Elige una imagen para previsualizarla.",
         "imagePreviewInvalid": "No se pudo cargar la imagen.",
         "mainImage": "Imagen principal",
-        "imageHint": "Sube archivos JPG, PNG, WebP o AVIF (máx. 6 MB cada uno). Hasta 5 imágenes.",
+        "imageHint": "Sube archivos JPG, PNG, WebP o AVIF (máx. 6 MB cada uno). Hasta 20 imágenes.",
         "compressImages": "Comprimir imágenes antes de subirlas",
         "compressHint": "Las imágenes se redimensionan a 2000px y se convierten a WebP cuando el navegador lo admite.",
         "imageUpload": {
@@ -323,7 +323,7 @@
           "INVALID_IMAGE_REFERENCE": "Sube un archivo de imagen válido.",
           "IMAGE_ALT_REQUIRED": "Añade el texto alternativo de la imagen.",
           "IMAGE_REQUIRED": "Añade al menos una imagen.",
-          "IMAGE_LIMIT": "Puedes añadir hasta 5 imágenes.",
+          "IMAGE_LIMIT": "Puedes añadir hasta 20 imágenes.",
           "SLUG_TAKEN": "Ese slug ya está en uso.",
           "VIN_TAKEN": "Ese VIN ya está registrado.",
           "DUPLICATE": "Ya existe un anuncio con esos valores únicos.",
