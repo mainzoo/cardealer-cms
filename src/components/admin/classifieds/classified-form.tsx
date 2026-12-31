@@ -14,11 +14,15 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  ArrowDown,
+  ArrowUp,
   Image as ImageIcon,
   LoaderCircle,
   Plus,
+  RefreshCw,
   Save,
   ScanSearch,
+  Star,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -77,6 +81,13 @@ export interface ClassifiedImageValue {
   alt: string;
 }
 
+type ImageUploadStage =
+  | "idle"
+  | "compressing"
+  | "uploading"
+  | "ready"
+  | "error";
+
 interface ImageRow {
   key: string;
   id: number | null;
@@ -84,8 +95,19 @@ interface ImageRow {
   alt: string;
   isMain: boolean;
   previewUrl: string | null;
-  uploading: boolean;
+  stage: ImageUploadStage;
+  progress: number;
+  /** Archivo original conservado para reintentar una subida fallida. */
+  pendingFile: File | null;
   error: ClassifiedImageMessageCode | null;
+}
+
+function isImageUploading(image: ImageRow): boolean {
+  return (
+    image.stage === "compressing" ||
+    image.stage === "uploading" ||
+    (image.stage === "idle" && image.pendingFile !== null)
+  );
 }
 
 type VinFieldKey =
@@ -161,6 +183,7 @@ function slugify(value: string): string {
 
 const MAX_CLIENT_SOURCE_BYTES = 12 * 1024 * 1024;
 const COMPRESS_MAX_DIMENSION = 2000;
+const MAX_CONCURRENT_UPLOADS = 3;
 
 function altFromFileName(fileName: string): string {
   return fileName
@@ -301,7 +324,9 @@ export function ClassifiedForm({
           alt: image.alt,
           isMain: index === 0,
           previewUrl: null,
-          uploading: false,
+          stage: "ready",
+          progress: 100,
+          pendingFile: null,
           error: null,
         }))
       : [
@@ -312,13 +337,23 @@ export function ClassifiedForm({
             alt: "",
             isMain: true,
             previewUrl: null,
-            uploading: false,
+            stage: "idle",
+            progress: 0,
+            pendingFile: null,
             error: null,
           },
         ],
   );
   const [compressImages, setCompressImages] = useState(true);
   const objectUrlsRef = useRef<Set<string>>(new Set());
+  const imagesRef = useRef(images);
+  const activeUploadsRef = useRef<Set<string>>(new Set());
+  const uploadSlotsRef = useRef(0);
+  const uploadWaitersRef = useRef<Array<() => void>>([]);
+
+  useEffect(() => {
+    imagesRef.current = images;
+  }, [images]);
 
   useEffect(() => {
     const urls = objectUrlsRef.current;
@@ -410,7 +445,8 @@ export function ClassifiedForm({
     clearErrors,
   ]);
 
-  const isUploading = images.some((image) => image.uploading);
+  const isUploading = images.some(isImageUploading);
+  const hasImageErrors = images.some((image) => image.stage === "error");
   const isSubmitting = isActionPending || isTransitionPending || isUploading;
   const [vinFeedback, setVinFeedback] = useState<VinFeedback | null>(null);
   const [isDecodingVin, startVinTransition] = useTransition();
@@ -917,148 +953,225 @@ export function ClassifiedForm({
     void discardClassifiedImageAction(formData).catch(() => undefined);
   };
 
-  const handleImageFile = async (index: number, file: File) => {
-    const previous = images[index];
-    if (!previous) return;
-
-    if (file.size > MAX_CLIENT_SOURCE_BYTES) {
-      setImages((current) =>
-        current.map((image) =>
-          image.key === previous.key
-            ? { ...image, uploading: false, error: "INVALID_SIZE" }
-            : image,
-        ),
-      );
-      return;
-    }
-
-    const previousPreviewUrl = previous.previewUrl;
-
+  const patchImageRow = (key: string, patch: Partial<ImageRow>) => {
     setImages((current) =>
       current.map((image) =>
-        image.key === previous.key
-          ? {
-              ...image,
-              previewUrl: previousPreviewUrl,
-              uploading: true,
-              error: null,
-            }
-          : image,
+        image.key === key ? { ...image, ...patch } : image,
       ),
     );
+  };
 
-    const uploadFile = await prepareImageFile(file, compressImages);
+  const acquireUploadSlot = () =>
+    new Promise<void>((resolve) => {
+      if (uploadSlotsRef.current < MAX_CONCURRENT_UPLOADS) {
+        uploadSlotsRef.current += 1;
+        resolve();
+        return;
+      }
 
-    if (uploadFile.size > MAX_IMAGE_BYTES) {
-      setImages((current) =>
-        current.map((image) =>
-          image.key === previous.key
-            ? {
-                ...image,
-                uploading: false,
-                error: "INVALID_SIZE",
-              }
-            : image,
-        ),
-      );
-      return;
-    }
+      uploadWaitersRef.current.push(() => {
+        uploadSlotsRef.current += 1;
+        resolve();
+      });
+    });
 
-    const previewUrl = URL.createObjectURL(uploadFile);
-    objectUrlsRef.current.add(previewUrl);
+  const releaseUploadSlot = () => {
+    uploadSlotsRef.current = Math.max(0, uploadSlotsRef.current - 1);
+    uploadWaitersRef.current.shift()?.();
+  };
 
-    setImages((current) =>
-      current.map((image) =>
-        image.key === previous.key
-          ? {
-              ...image,
-              previewUrl,
-              uploading: true,
-              alt:
-                image.alt.trim() === ""
-                  ? altFromFileName(file.name)
-                  : image.alt,
-            }
-          : image,
-      ),
-    );
+  const uploadImageFile = async (
+    rowKey: string,
+    file: File,
+    previous: Pick<ImageRow, "id" | "src" | "previewUrl">,
+  ) => {
+    if (activeUploadsRef.current.has(rowKey)) return;
 
-    const formData = new FormData();
-    formData.append("file", uploadFile);
+    activeUploadsRef.current.add(rowKey);
+    let slotAcquired = false;
+
+    patchImageRow(rowKey, {
+      stage: "idle",
+      progress: 0,
+      pendingFile: file,
+      error: null,
+    });
 
     try {
-      const result = await uploadClassifiedImageAction(formData);
-
-      if (result.success && result.key) {
-        if (previous.id === null) {
-          discardTemporaryImage(previous.src);
-        }
-        revokePreviewUrl(previousPreviewUrl);
-
-        setImages((current) =>
-          current.map((image) =>
-            image.key === previous.key
-              ? {
-                  ...image,
-                  id: null,
-                  src: result.key ?? image.src,
-                  uploading: false,
-                  error: null,
-                }
-              : image,
-          ),
-        );
-      } else {
-        revokePreviewUrl(previewUrl);
-        setImages((current) =>
-          current.map((image) =>
-            image.key === previous.key
-              ? {
-                  ...image,
-                  previewUrl: previousPreviewUrl,
-                  uploading: false,
-                  error:
-                    result.message === "SUCCESS" ? "ERROR" : result.message,
-                }
-              : image,
-          ),
-        );
+      if (file.size > MAX_CLIENT_SOURCE_BYTES) {
+        patchImageRow(rowKey, {
+          stage: "error",
+          progress: 100,
+          error: "INVALID_SIZE",
+        });
+        return;
       }
-    } catch {
-      revokePreviewUrl(previewUrl);
+
+      await acquireUploadSlot();
+      slotAcquired = true;
+
+      patchImageRow(rowKey, {
+        stage: "compressing",
+        progress: 25,
+        pendingFile: file,
+        error: null,
+      });
+
+      const uploadFile = await prepareImageFile(file, compressImages);
+
+      if (uploadFile.size > MAX_IMAGE_BYTES) {
+        patchImageRow(rowKey, {
+          stage: "error",
+          progress: 100,
+          error: "INVALID_SIZE",
+        });
+        return;
+      }
+
+      const previewUrl = URL.createObjectURL(uploadFile);
+      objectUrlsRef.current.add(previewUrl);
+
       setImages((current) =>
         current.map((image) =>
-          image.key === previous.key
+          image.key === rowKey
             ? {
                 ...image,
-                previewUrl: previousPreviewUrl,
-                uploading: false,
-                error: "ERROR",
+                previewUrl,
+                stage: "uploading",
+                progress: 70,
+                alt:
+                  image.alt.trim() === ""
+                    ? altFromFileName(file.name)
+                    : image.alt,
               }
             : image,
         ),
       );
+
+      const formData = new FormData();
+      formData.append("file", uploadFile);
+
+      try {
+        const result = await uploadClassifiedImageAction(formData);
+
+        if (result.success && result.key) {
+          const stillPresent = imagesRef.current.some(
+            (image) => image.key === rowKey,
+          );
+
+          if (!stillPresent) {
+            discardTemporaryImage(result.key);
+            revokePreviewUrl(previewUrl);
+            return;
+          }
+
+          if (previous.id === null) {
+            discardTemporaryImage(previous.src);
+          }
+          revokePreviewUrl(previous.previewUrl);
+
+          patchImageRow(rowKey, {
+            id: null,
+            src: result.key,
+            previewUrl,
+            stage: "ready",
+            progress: 100,
+            pendingFile: null,
+            error: null,
+          });
+        } else {
+          revokePreviewUrl(previewUrl);
+          patchImageRow(rowKey, {
+            previewUrl: previous.previewUrl,
+            stage: "error",
+            progress: 100,
+            pendingFile: file,
+            error: result.message === "SUCCESS" ? "ERROR" : result.message,
+          });
+        }
+      } catch {
+        revokePreviewUrl(previewUrl);
+        patchImageRow(rowKey, {
+          previewUrl: previous.previewUrl,
+          stage: "error",
+          progress: 100,
+          pendingFile: file,
+          error: "ERROR",
+        });
+      }
+    } finally {
+      if (slotAcquired) releaseUploadSlot();
+      activeUploadsRef.current.delete(rowKey);
     }
   };
 
-  const addImage = () => {
-    setImages((current) =>
-      current.length >= MAX_CLASSIFIED_IMAGES
-        ? current
-        : [
-            ...current,
-            {
-              key: crypto.randomUUID(),
-              id: null,
-              src: "",
-              alt: "",
-              isMain: current.length === 0,
-              previewUrl: null,
-              uploading: false,
-              error: null,
-            },
-          ],
+  const handleImageFiles = (files: File[]) => {
+    const current = imagesRef.current;
+
+    if (files.length === 0 || current.length >= MAX_CLASSIFIED_IMAGES) return;
+
+    const emptyRowIndex = current.findIndex(
+      (image) =>
+        image.src === "" &&
+        image.stage === "idle" &&
+        image.previewUrl === null &&
+        image.pendingFile === null,
     );
+    const capacity =
+      MAX_CLASSIFIED_IMAGES - current.length + (emptyRowIndex >= 0 ? 1 : 0);
+    const selected = files.slice(0, Math.max(0, capacity));
+
+    if (selected.length === 0) return;
+
+    let fileIndex = 0;
+    const emptyRow = emptyRowIndex >= 0 ? current[emptyRowIndex] : undefined;
+
+    if (emptyRow && selected[0]) {
+      void uploadImageFile(emptyRow.key, selected[0], {
+        id: emptyRow.id,
+        src: emptyRow.src,
+        previewUrl: emptyRow.previewUrl,
+      });
+      fileIndex = 1;
+    }
+
+    const remaining = selected.slice(fileIndex);
+
+    if (remaining.length === 0) return;
+
+    const startsEmpty = current.length === 0;
+    const newRows: ImageRow[] = remaining.map((file, index) => ({
+      key: crypto.randomUUID(),
+      id: null,
+      src: "",
+      alt: altFromFileName(file.name),
+      isMain: startsEmpty && index === 0,
+      previewUrl: null,
+      stage: "idle",
+      progress: 0,
+      pendingFile: null,
+      error: null,
+    }));
+
+    setImages((currentImages) => {
+      const room = MAX_CLASSIFIED_IMAGES - currentImages.length;
+
+      return room > 0
+        ? [...currentImages, ...newRows.slice(0, room)]
+        : currentImages;
+    });
+
+    remaining.forEach((file, index) => {
+      const row = newRows[index];
+
+      if (row) {
+        void uploadImageFile(row.key, file, {
+          id: null,
+          src: "",
+          previewUrl: null,
+        });
+      }
+    });
   };
 
   const updateImage = (
@@ -1072,19 +1185,67 @@ export function ClassifiedForm({
     );
   };
 
-  const setMainImage = (index: number) => {
-    setImages((current) =>
-      current.map((image, position) => ({
+  const setMainImage = (key: string) => {
+    setImages((current) => {
+      const selectedIndex = current.findIndex((image) => image.key === key);
+      const selected = current[selectedIndex];
+
+      if (!selected) return current;
+
+      const next = [
+        selected,
+        ...current.filter((image) => image.key !== key),
+      ];
+
+      // La portada siempre ocupa el índice 0 y es la única con `isMain`.
+      return next.map((image, index) => ({
         ...image,
-        isMain: position === index,
-      })),
-    );
+        isMain: index === 0,
+      }));
+    });
   };
 
-  const removeImage = (index: number) => {
-    const target = images[index];
+  const moveImage = (key: string, offset: -1 | 1) => {
+    setImages((current) => {
+      const from = current.findIndex((image) => image.key === key);
+      const to = from + offset;
+      const moved = current[from];
 
-    if (!target || images.length <= 1) return;
+      // La portada permanece fija en el índice 0.
+      if (!moved || moved.isMain || from < 1) return current;
+      if (to < 1 || to >= current.length) return current;
+
+      const next = [...current];
+      const target = next[to];
+
+      if (!target) return current;
+
+      next[from] = target;
+      next[to] = moved;
+
+      return next;
+    });
+  };
+
+  const retryImage = (key: string) => {
+    const image = imagesRef.current.find((row) => row.key === key);
+
+    if (!image?.pendingFile || isImageUploading(image)) return;
+
+    void uploadImageFile(key, image.pendingFile, {
+      id: image.id,
+      src: image.src,
+      previewUrl: image.previewUrl,
+    });
+  };
+
+  const removeImage = (key: string) => {
+    const target = imagesRef.current.find((image) => image.key === key);
+
+    if (!target) return;
+
+    // Una imagen fallida siempre puede quitarse para desbloquear el formulario.
+    if (imagesRef.current.length <= 1 && target.stage !== "error") return;
 
     revokePreviewUrl(target.previewUrl);
     if (target.id === null) {
@@ -1104,7 +1265,7 @@ export function ClassifiedForm({
   };
 
   const onSubmit = (values: ClassifiedFormValues) => {
-    if (images.some((image) => image.uploading)) return;
+    if (images.some(isImageUploading) || hasImageErrors) return;
 
     const formData = new FormData();
 
@@ -1199,6 +1360,136 @@ export function ClassifiedForm({
   const secondaryImages = images
     .map((image, index) => ({ image, index }))
     .filter(({ index }) => index !== mainImageIndex);
+
+  const imageStageLabel = (stage: ImageUploadStage) => {
+    switch (stage) {
+      case "idle":
+        return t("form.imageUpload.stages.idle");
+      case "compressing":
+        return t("form.imageUpload.stages.compressing");
+      case "uploading":
+        return t("form.imageUpload.stages.uploading");
+      case "ready":
+        return t("form.imageUpload.stages.ready");
+      case "error":
+        return t("form.imageUpload.stages.error");
+    }
+  };
+
+  const renderImageStatus = (image: ImageRow, index: number) => {
+    if (image.stage === "idle" && image.pendingFile === null) return null;
+
+    const label = imageStageLabel(image.stage);
+    const isError = image.stage === "error";
+
+    return (
+      <div className="flex flex-col gap-1" aria-live="polite">
+        <div className="flex items-center justify-between gap-2 text-[10px]">
+          <span
+            className={
+              isError
+                ? "font-medium text-destructive"
+                : "font-medium text-admin-foreground"
+            }
+          >
+            {label}
+          </span>
+          <span className="tabular-nums text-muted-foreground">
+            {image.progress}%
+          </span>
+        </div>
+        <div
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={image.progress}
+          aria-valuetext={label}
+          aria-label={`${t("form.imageUpload.progress")} ${index + 1}`}
+          className="h-1.5 w-full overflow-hidden rounded-full bg-admin-border/60"
+        >
+          <div
+            className={`h-full rounded-full transition-[width] duration-300 ${
+              isError ? "bg-destructive" : "bg-admin-action"
+            }`}
+            style={{ width: `${image.progress}%` }}
+          />
+        </div>
+      </div>
+    );
+  };
+
+  const renderImageActions = (image: ImageRow, index: number) => {
+    const uploading = isImageUploading(image);
+    const canRemove = images.length > 1 || image.stage === "error";
+
+    return (
+      <div className="flex flex-wrap items-center gap-1">
+        <Button
+          type="button"
+          size="icon-lg"
+          variant="admin-ghost"
+          className="size-10"
+          disabled={index <= 1}
+          onClick={() => moveImage(image.key, -1)}
+          aria-label={`${t("form.imageControls.moveUp")} ${index + 1}`}
+          title={t("form.imageControls.moveUp")}
+        >
+          <ArrowUp className="size-4" aria-hidden="true" />
+        </Button>
+        <Button
+          type="button"
+          size="icon-lg"
+          variant="admin-ghost"
+          className="size-10"
+          disabled={image.isMain || index === images.length - 1}
+          onClick={() => moveImage(image.key, 1)}
+          aria-label={`${t("form.imageControls.moveDown")} ${index + 1}`}
+          title={t("form.imageControls.moveDown")}
+        >
+          <ArrowDown className="size-4" aria-hidden="true" />
+        </Button>
+        <Button
+          type="button"
+          size="icon-lg"
+          variant={image.isMain ? "admin-selected" : "admin-ghost"}
+          className="size-10"
+          disabled={image.isMain}
+          onClick={() => setMainImage(image.key)}
+          aria-label={`${t("form.imageControls.setMain")} ${index + 1}`}
+          aria-pressed={image.isMain}
+          title={t("form.imageControls.setMain")}
+        >
+          <Star className="size-4" aria-hidden="true" />
+        </Button>
+        {image.stage === "error" && image.pendingFile && (
+          <Button
+            type="button"
+            size="icon-lg"
+            variant="admin-outline"
+            className="size-10"
+            disabled={uploading}
+            onClick={() => retryImage(image.key)}
+            aria-label={`${t("form.imageUpload.retry")} ${index + 1}`}
+            title={t("form.imageUpload.retry")}
+          >
+            <RefreshCw className="size-4" aria-hidden="true" />
+          </Button>
+        )}
+        <Button
+          type="button"
+          size="icon-lg"
+          variant="admin-ghost"
+          className="size-10"
+          disabled={!canRemove}
+          onClick={() => removeImage(image.key)}
+          aria-label={`${t("form.removeImage")} ${index + 1}`}
+          title={t("form.removeImage")}
+        >
+          <Trash2 className="size-4" aria-hidden="true" />
+        </Button>
+      </div>
+    );
+  };
 
   return (
     <form
@@ -1788,17 +2079,6 @@ export function ClassifiedForm({
                 <span className="inline-flex items-center rounded-full bg-admin-nav-active/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-admin-accent-ink uppercase">
                   {t("form.mainImage")}
                 </span>
-                <Button
-                  type="button"
-                  size="icon-sm"
-                  variant="admin-ghost"
-                  disabled={images.length <= 1}
-                  onClick={() => removeImage(mainImageIndex)}
-                  aria-label={t("form.removeImage")}
-                  title={t("form.removeImage")}
-                >
-                  <Trash2 className="size-4" aria-hidden="true" />
-                </Button>
               </div>
 
               <div className="relative aspect-video w-full overflow-hidden rounded-md border border-admin-border bg-admin-hover-soft/40">
@@ -1813,10 +2093,12 @@ export function ClassifiedForm({
               <div className="flex flex-col gap-1">
                 <label
                   className={`inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-md border border-admin-border px-2.5 py-1.5 text-xs font-medium text-admin-foreground transition-colors hover:bg-admin-hover-soft ${
-                    mainImage.uploading ? "pointer-events-none opacity-60" : ""
+                    isImageUploading(mainImage)
+                      ? "pointer-events-none opacity-60"
+                      : ""
                   }`}
                 >
-                  {mainImage.uploading ? (
+                  {isImageUploading(mainImage) ? (
                     <LoaderCircle
                       className="size-3.5 animate-spin"
                       aria-hidden="true"
@@ -1824,8 +2106,8 @@ export function ClassifiedForm({
                   ) : (
                     <Upload className="size-3.5" aria-hidden="true" />
                   )}
-                  {mainImage.uploading
-                    ? t("form.imageUpload.uploading")
+                  {isImageUploading(mainImage)
+                    ? imageStageLabel(mainImage.stage)
                     : mainImage.src !== ""
                       ? t("form.imageUpload.replace")
                       : t("form.imageUpload.choose")}
@@ -1833,14 +2115,21 @@ export function ClassifiedForm({
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/avif"
                     className="sr-only"
-                    disabled={mainImage.uploading}
+                    disabled={isImageUploading(mainImage)}
                     onChange={(event) => {
                       const file = event.target.files?.[0];
                       event.target.value = "";
-                      if (file) void handleImageFile(mainImageIndex, file);
+                      if (file) {
+                        void uploadImageFile(mainImage.key, file, {
+                          id: mainImage.id,
+                          src: mainImage.src,
+                          previewUrl: mainImage.previewUrl,
+                        });
+                      }
                     }}
                   />
                 </label>
+                {renderImageStatus(mainImage, mainImageIndex)}
                 {mainImage.error && (
                   <p role="alert" className="text-[10px] text-destructive">
                     {imageUploadError(mainImage.error)}
@@ -1856,6 +2145,8 @@ export function ClassifiedForm({
                 placeholder={t("form.imageAlt")}
                 aria-label={`${t("form.imageAlt")} ${mainImageIndex + 1}`}
               />
+
+              {renderImageActions(mainImage, mainImageIndex)}
             </div>
           )}
 
@@ -1884,12 +2175,12 @@ export function ClassifiedForm({
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                       <label
                         className={`inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-md border border-admin-border px-2 py-1 text-[10px] font-medium text-admin-foreground transition-colors hover:bg-admin-hover-soft ${
-                          image.uploading
+                          isImageUploading(image)
                             ? "pointer-events-none opacity-60"
                             : ""
                         }`}
                       >
-                        {image.uploading ? (
+                        {isImageUploading(image) ? (
                           <LoaderCircle
                             className="size-3 animate-spin"
                             aria-hidden="true"
@@ -1897,8 +2188,8 @@ export function ClassifiedForm({
                         ) : (
                           <Upload className="size-3" aria-hidden="true" />
                         )}
-                        {image.uploading
-                          ? t("form.imageUpload.uploading")
+                        {isImageUploading(image)
+                          ? imageStageLabel(image.stage)
                           : image.src !== ""
                             ? t("form.imageUpload.replace")
                             : t("form.imageUpload.choose")}
@@ -1906,14 +2197,21 @@ export function ClassifiedForm({
                           type="file"
                           accept="image/jpeg,image/png,image/webp,image/avif"
                           className="sr-only"
-                          disabled={image.uploading}
+                          disabled={isImageUploading(image)}
                           onChange={(event) => {
                             const file = event.target.files?.[0];
                             event.target.value = "";
-                            if (file) void handleImageFile(index, file);
+                            if (file) {
+                              void uploadImageFile(image.key, file, {
+                                id: image.id,
+                                src: image.src,
+                                previewUrl: image.previewUrl,
+                              });
+                            }
                           }}
                         />
                       </label>
+                      {renderImageStatus(image, index)}
                       {image.error && (
                         <p role="alert" className="text-[10px] text-destructive">
                           {imageUploadError(image.error)}
@@ -1928,31 +2226,7 @@ export function ClassifiedForm({
                         aria-label={`${t("form.imageAlt")} ${index + 1}`}
                       />
 
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-admin-foreground">
-                          <input
-                            type="radio"
-                            name="classified-main-image"
-                            checked={image.isMain}
-                            onChange={() => setMainImage(index)}
-                            aria-label={`${t("form.mainImage")} ${index + 1}`}
-                            className="size-4 accent-admin-focus"
-                          />
-                          {t("form.mainImage")}
-                        </label>
-
-                        <Button
-                          type="button"
-                          size="icon-sm"
-                          variant="admin-ghost"
-                          disabled={images.length <= 1}
-                          onClick={() => removeImage(index)}
-                          aria-label={t("form.removeImage")}
-                          title={t("form.removeImage")}
-                        >
-                          <Trash2 className="size-4" aria-hidden="true" />
-                        </Button>
-                      </div>
+                      {renderImageActions(image, index)}
                     </div>
                   </div>
                 ))}
@@ -1960,21 +2234,46 @@ export function ClassifiedForm({
             </div>
           )}
 
-          <Button
-            type="button"
-            size="sm"
-            variant="admin-outline"
-            className="self-start border-admin-border"
-            disabled={images.length >= MAX_CLASSIFIED_IMAGES}
-            onClick={addImage}
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            {t("form.addImage")}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <label
+              className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-admin-accent-ink/70 bg-admin-surface px-2.5 text-[0.8rem] font-medium text-admin-accent-ink transition-colors hover:bg-admin-hover-soft focus-within:border-admin-focus focus-within:ring-3 focus-within:ring-admin-focus ${
+                images.length >= MAX_CLASSIFIED_IMAGES
+                  ? "pointer-events-none opacity-50"
+                  : ""
+              }`}
+              aria-disabled={images.length >= MAX_CLASSIFIED_IMAGES}
+            >
+              <Plus className="size-4" aria-hidden="true" />
+              {t("form.addImages")}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                className="sr-only"
+                multiple
+                disabled={images.length >= MAX_CLASSIFIED_IMAGES}
+                onChange={(event) => {
+                  const files = Array.from(event.target.files ?? []);
+                  event.target.value = "";
+                  handleImageFiles(files);
+                }}
+              />
+            </label>
+            <span className="text-[10px] tabular-nums text-muted-foreground">
+              {images.length} / {MAX_CLASSIFIED_IMAGES}
+            </span>
+          </div>
         </fieldset>
       </div>
 
       <div className="mt-auto flex flex-row justify-end gap-2">
+        {hasImageErrors && (
+          <p
+            role="alert"
+            className="mr-auto self-center text-xs font-medium text-destructive"
+          >
+            {t("form.imageUpload.resolveErrors")}
+          </p>
+        )}
         {onCancel && (
           <Button
             type="button"
@@ -1986,7 +2285,7 @@ export function ClassifiedForm({
             {t("form.cancel")}
           </Button>
         )}
-        <Button variant="admin" type="submit" disabled={isSubmitting} className="gap-1.5">
+        <Button variant="admin" type="submit" disabled={isSubmitting || hasImageErrors} className="gap-1.5">
           {isSubmitting ? (
             <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
           ) : (

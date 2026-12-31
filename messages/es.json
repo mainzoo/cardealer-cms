@@ -269,6 +269,16 @@
           "choose": "Elegir imagen",
           "replace": "Reemplazar imagen",
           "uploading": "Subiendo imagen...",
+          "retry": "Reintentar subida",
+          "progress": "Progreso de subida",
+          "resolveErrors": "Reintenta o quita las imágenes con error antes de guardar.",
+          "stages": {
+            "idle": "Pendiente",
+            "compressing": "Comprimiendo...",
+            "uploading": "Subiendo...",
+            "ready": "Lista",
+            "error": "Error al subir"
+          },
           "errors": {
             "INVALID_FILE": "Selecciona un archivo de imagen.",
             "INVALID_TYPE": "Solo se permiten imágenes JPG, PNG, WebP y AVIF.",
@@ -283,7 +293,13 @@
         "otherImages": "Otras imágenes",
         "slugHint": "Se sugiere automáticamente con año, marca, modelo y versión; edítalo si necesitas otro slug.",
         "addImage": "Añadir imagen",
+        "addImages": "Añadir imágenes",
         "removeImage": "Quitar imagen",
+        "imageControls": {
+          "moveUp": "Subir imagen",
+          "moveDown": "Bajar imagen",
+          "setMain": "Hacer imagen principal"
+        },
         "sections": {
           "basic": "Datos básicos",
           "taxonomy": "Marca y modelo",
