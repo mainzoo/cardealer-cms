@@ -13,6 +13,7 @@ import {
 } from "@/lib/otp";
 import { getClientIpKey } from "@/lib/auth/request-ip";
 import { isOtpDemoModeEnabled } from "@/lib/otp-demo";
+import { captureUnexpectedError } from "@/lib/observability";
 import { routing, type Locale } from "@/i18n/routing";
 
 export type ChallengeMessageCode =
@@ -74,7 +75,14 @@ export async function resendChallengeAction(
   try {
     ipKey = await getClientIpKey();
   } catch (error) {
-    console.error("[auth] Failed to read the client IP", error);
+    const correlationId = captureUnexpectedError(error, {
+      operation: "auth.challenge.read-client-ip",
+    });
+
+    console.error(
+      "[auth] challenge could not resolve the client IP",
+      correlationId,
+    );
     return { success: false, message: "ERROR" };
   }
 
@@ -104,7 +112,12 @@ export async function resendChallengeAction(
         : {}),
     };
   } catch (error) {
-    console.error("[auth] resendChallengeAction failed", error);
+    const correlationId = captureUnexpectedError(error, {
+      operation: "auth.challenge.resend",
+      tags: { stage: "issue-challenge" },
+    });
+
+    console.error("[auth] challenge resend failed", correlationId);
     return { success: false, message: "ERROR" };
   }
 }
@@ -150,7 +163,12 @@ export async function completeChallengeAction(
         : { retryAfterSeconds: result.retryAfterSeconds }),
     };
   } catch (error) {
-    console.error("[auth] completeChallengeAction failed", error);
+    const correlationId = captureUnexpectedError(error, {
+      operation: "auth.challenge.complete",
+      tags: { stage: "verify-challenge" },
+    });
+
+    console.error("[auth] challenge verification failed", correlationId);
     return { success: false, message: "ERROR" };
   }
 }

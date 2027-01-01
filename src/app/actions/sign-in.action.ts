@@ -14,6 +14,9 @@ import {
 import { isOtpDemoModeEnabled } from "@/lib/otp-demo";
 import { issueChallenge } from "@/lib/otp";
 import {
+  captureUnexpectedError,
+} from "@/lib/observability";
+import {
   loginFailureLimiter,
   loginIpEmailLimiter,
   loginIpLimiter,
@@ -112,7 +115,11 @@ export async function signInAction(
   try {
     ipKey = await getClientIpKey();
   } catch (error) {
-    console.error("[auth] Failed to read the client IP", error);
+    const correlationId = captureUnexpectedError(error, {
+      operation: "auth.sign-in.read-client-ip",
+    });
+
+    console.error("[auth] sign-in could not resolve the client IP", correlationId);
     return { success: false, message: "ERROR" };
   }
 
@@ -178,7 +185,15 @@ export async function signInAction(
           demoOtpCode = challenge.demoCode;
         }
       } catch (error) {
-        console.error("[auth] Failed to issue 2FA challenge", error);
+        const correlationId = captureUnexpectedError(error, {
+          operation: "auth.sign-in.issue-challenge",
+          tags: { stage: "issue-challenge" },
+        });
+
+        console.error(
+          "[auth] sign-in could not issue the 2FA challenge",
+          correlationId,
+        );
       }
     }
 
@@ -204,18 +219,34 @@ export async function signInAction(
       try {
         await loginIpEmailLimiter.limit(pairKey);
       } catch (limitError) {
-        console.error("[auth] Failed to consume IP+email quota", limitError);
+        const correlationId = captureUnexpectedError(limitError, {
+          operation: "auth.sign-in.consume-pair-quota",
+        });
+
+        console.error(
+          "[auth] sign-in could not consume the IP+email quota",
+          correlationId,
+        );
       }
 
       return { success: false, message: "INVALID_CREDENTIALS" };
     }
 
     if (error instanceof AuthError) {
-      console.error("[auth] signInAction failed", error.type);
+      const correlationId = captureUnexpectedError(error, {
+        operation: "auth.sign-in.authorize",
+        tags: { auth_error_type: error.type },
+      });
+
+      console.error("[auth] sign-in failed", error.type, correlationId);
       return { success: false, message: "ERROR" };
     }
 
-    console.error("[auth] signInAction unexpected error", error);
+    const correlationId = captureUnexpectedError(error, {
+      operation: "auth.sign-in",
+    });
+
+    console.error("[auth] sign-in unexpected failure", correlationId);
     return { success: false, message: "ERROR" };
   }
 }

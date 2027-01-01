@@ -21,6 +21,11 @@ import {
   promoteStoredImageReference,
 } from "@/lib/storage";
 import { isTemporaryStorageKey } from "@/lib/storage/types";
+import {
+  captureUnexpectedError,
+  createCorrelationId,
+  reportSettledFailures,
+} from "@/lib/observability";
 import { prisma } from "@/lib/prisma";
 
 import { getAuthorization } from "@/lib/auth/authorization";
@@ -223,20 +228,35 @@ interface PromotedImage {
 
 async function cleanupPromotedImages(
   promoted: PromotedImage[],
+  correlationId: string,
 ): Promise<void> {
-  await Promise.allSettled(
+  const results = await Promise.allSettled(
     promoted.map((image) => deleteStoredImageReference(image.finalUrl)),
   );
+
+  // Fallos absorbidos: se reportan como advertencia con conteo, sin URLs.
+  reportSettledFailures(results, {
+    operation: "classifieds.cleanup-promoted-images",
+    correlationId,
+    tags: { stage: "rollback" },
+  });
 }
 
 async function cleanupTemporaryImages(
   keys: readonly string[],
+  correlationId: string,
 ): Promise<void> {
-  await Promise.allSettled(
+  const results = await Promise.allSettled(
     keys
       .filter((key) => isTemporaryStorageKey(key))
       .map((key) => deleteTemporaryStorageKey(key)),
   );
+
+  reportSettledFailures(results, {
+    operation: "classifieds.cleanup-temporary-images",
+    correlationId,
+    tags: { stage: "rollback" },
+  });
 }
 
 /** Crea un clasificado con sus imágenes en una sola transacción. */
@@ -244,6 +264,7 @@ export async function createClassifiedAction(
   _prevState: ClassifiedActionState,
   formData: FormData,
 ): Promise<ClassifiedActionState> {
+  const correlationId = createCorrelationId();
   const denied = await readAuthorizationFailure();
 
   if (denied !== null) {
@@ -317,9 +338,16 @@ export async function createClassifiedAction(
       imagesForSave.push({ ...image, src: finalUrl });
     }
   } catch (error) {
-    await cleanupPromotedImages(promotedImages);
-    await cleanupTemporaryImages(originalTempKeys);
-    console.error("[classifieds] Failed to promote uploaded images", error);
+    await cleanupPromotedImages(promotedImages, correlationId);
+    await cleanupTemporaryImages(originalTempKeys, correlationId);
+
+    const reportedId = captureUnexpectedError(error, {
+      operation: "classifieds.create.promote-images",
+      correlationId,
+      tags: { stage: "promote" },
+    });
+
+    console.error("[classifieds] image promotion failed", reportedId);
     return fail("ERROR");
   }
 
@@ -365,13 +393,19 @@ export async function createClassifiedAction(
       });
     });
   } catch (error) {
-    await cleanupPromotedImages(promotedImages);
+    await cleanupPromotedImages(promotedImages, correlationId);
 
     const known = knownMutationError(error);
 
     if (known) return known;
 
-    console.error("[classifieds] createClassifiedAction failed", error);
+    const reportedId = captureUnexpectedError(error, {
+      operation: "classifieds.create",
+      correlationId,
+      tags: { stage: "transaction" },
+    });
+
+    console.error("[classifieds] create classified failed", reportedId);
     return fail("ERROR");
   }
 
@@ -385,6 +419,7 @@ export async function updateClassifiedAction(
   _prevState: ClassifiedActionState,
   formData: FormData,
 ): Promise<ClassifiedActionState> {
+  const correlationId = createCorrelationId();
   const denied = await readAuthorizationFailure();
 
   if (denied !== null) {
@@ -499,9 +534,16 @@ export async function updateClassifiedAction(
       imagesForSave.push({ ...image, src: finalUrl });
     }
   } catch (error) {
-    await cleanupPromotedImages(promotedImages);
-    await cleanupTemporaryImages(newTempKeys);
-    console.error("[classifieds] Failed to promote uploaded images", error);
+    await cleanupPromotedImages(promotedImages, correlationId);
+    await cleanupTemporaryImages(newTempKeys, correlationId);
+
+    const reportedId = captureUnexpectedError(error, {
+      operation: "classifieds.update.promote-images",
+      correlationId,
+      tags: { stage: "promote" },
+    });
+
+    console.error("[classifieds] image promotion failed", reportedId);
     return fail("ERROR");
   }
 
@@ -611,7 +653,7 @@ export async function updateClassifiedAction(
     });
 
     if (result.kind !== "UPDATED") {
-      await cleanupPromotedImages(promotedImages);
+      await cleanupPromotedImages(promotedImages, correlationId);
 
       if (result.kind === "NOT_FOUND") return fail("NOT_FOUND");
       if (result.kind === "ACTIVE_RESERVATIONS") {
@@ -621,20 +663,32 @@ export async function updateClassifiedAction(
       if (result.kind === "CONFLICT") return fail("CONFLICT");
     }
   } catch (error) {
-    await cleanupPromotedImages(promotedImages);
+    await cleanupPromotedImages(promotedImages, correlationId);
 
     const known = knownMutationError(error);
 
     if (known) return known;
 
-    console.error("[classifieds] updateClassifiedAction failed", error);
+    const reportedId = captureUnexpectedError(error, {
+      operation: "classifieds.update",
+      correlationId,
+      tags: { stage: "transaction" },
+    });
+
+    console.error("[classifieds] update classified failed", reportedId);
     return fail("ERROR");
   }
 
   // Las imágenes removidas se borran solo después del commit exitoso.
-  await Promise.allSettled(
+  const removedResults = await Promise.allSettled(
     removedExistingImages.map((image) => deleteStoredImageReference(image.src)),
   );
+
+  reportSettledFailures(removedResults, {
+    operation: "classifieds.cleanup-removed-images",
+    correlationId,
+    tags: { stage: "post-commit" },
+  });
 
   revalidateClassifiedPaths(data.slug);
 
@@ -663,6 +717,7 @@ export async function updateClassifiedAction(
 export async function updateClassifiedStatusAction(
   formData: FormData,
 ): Promise<ClassifiedActionState> {
+  const correlationId = createCorrelationId();
   const denied = await readAuthorizationFailure();
 
   if (denied !== null) {
@@ -736,7 +791,13 @@ export async function updateClassifiedStatusAction(
 
     if (known) return known;
 
-    console.error("[classifieds] updateClassifiedStatusAction failed", error);
+    const reportedId = captureUnexpectedError(error, {
+      operation: "classifieds.update-status",
+      correlationId,
+      tags: { stage: "transaction" },
+    });
+
+    console.error("[classifieds] status change failed", reportedId);
     return fail("ERROR");
   }
 
@@ -747,6 +808,7 @@ export async function updateClassifiedStatusAction(
 export async function deleteClassifiedAction(
   formData: FormData,
 ): Promise<ClassifiedActionState> {
+  const correlationId = createCorrelationId();
   const denied = await readAuthorizationFailure();
 
   if (denied !== null) {
@@ -824,14 +886,26 @@ export async function deleteClassifiedAction(
 
     if (known) return known;
 
-    console.error("[classifieds] deleteClassifiedAction failed", error);
+    const reportedId = captureUnexpectedError(error, {
+      operation: "classifieds.delete",
+      correlationId,
+      tags: { stage: "transaction" },
+    });
+
+    console.error("[classifieds] delete failed", reportedId);
     return fail("ERROR");
   }
 
   // Best-effort: el clasificado ya está borrado; un fallo de storage no lo revierte.
-  await Promise.allSettled(
+  const cleanupResults = await Promise.allSettled(
     deletedImageSources.map((src) => deleteStoredImageReference(src)),
   );
+
+  reportSettledFailures(cleanupResults, {
+    operation: "classifieds.cleanup-deleted-images",
+    correlationId,
+    tags: { stage: "post-commit" },
+  });
 
   if (deletedSlug !== null) {
     revalidateClassifiedPaths(deletedSlug);
@@ -844,6 +918,7 @@ export async function deleteClassifiedAction(
 export async function deleteClassifiedsBatchAction(
   formData: FormData,
 ): Promise<ClassifiedActionState> {
+  const correlationId = createCorrelationId();
   const denied = await readAuthorizationFailure();
 
   if (denied !== null) {
@@ -939,14 +1014,26 @@ export async function deleteClassifiedsBatchAction(
 
     if (known) return known;
 
-    console.error("[classifieds] deleteClassifiedsBatchAction failed", error);
+    const reportedId = captureUnexpectedError(error, {
+      operation: "classifieds.delete-batch",
+      correlationId,
+      tags: { stage: "transaction" },
+    });
+
+    console.error("[classifieds] batch delete failed", reportedId);
     return fail("ERROR");
   }
 
   // Best-effort: el lote ya está borrado; un fallo de storage no lo revierte.
-  await Promise.allSettled(
+  const cleanupResults = await Promise.allSettled(
     deletedImageSources.map((src) => deleteStoredImageReference(src)),
   );
+
+  reportSettledFailures(cleanupResults, {
+    operation: "classifieds.cleanup-batch-deleted-images",
+    correlationId,
+    tags: { stage: "post-commit" },
+  });
 
   revalidateClassifiedPaths();
 
