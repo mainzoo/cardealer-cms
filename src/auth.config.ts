@@ -1,5 +1,5 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
-import type { NextAuthConfig } from "next-auth";
+import { CredentialsSignin, type NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { UserRole } from "@prisma/client";
 import { signInSchema } from "@/app/schemas/auth.schema";
@@ -7,6 +7,7 @@ import { routes } from "@/config/routes";
 import { bcryptPasswordCompare } from "@/lib/bcrypt";
 import { hashAuthIdentifier } from "@/lib/auth/request-ip";
 import { normalizeEmail } from "@/lib/normalize-email";
+import { captureUnexpectedError } from "@/lib/observability";
 import {
   loginFailureLimiter,
   RateLimitError,
@@ -114,8 +115,17 @@ export const authConfig = {
             throw error;
           }
 
+          // Credenciales inválidas son un resultado de dominio: no se reportan.
+          if (error instanceof CredentialsSignin) {
+            return null;
+          }
+
           // No se filtra el motivo al cliente: Auth.js responderá CredentialsSignin.
-          console.error("[auth] Credentials authorize failed", error);
+          const correlationId = captureUnexpectedError(error, {
+            operation: "auth.authorize",
+          });
+
+          console.error("[auth] credentials authorize failed", correlationId);
           return null;
         }
       },
@@ -185,7 +195,11 @@ export const authConfig = {
           exp: Math.floor(expires.getTime() / 1000),
         };
       } catch (error) {
-        console.error("[auth] Session decode failed", error);
+        const correlationId = captureUnexpectedError(error, {
+          operation: "auth.session.decode",
+        });
+
+        console.error("[auth] session decode failed", correlationId);
         return null;
       }
     },
@@ -258,7 +272,11 @@ export const authConfig = {
       try {
         await prisma.session.deleteMany({ where: { sessionToken } });
       } catch (error) {
-        console.error("[auth] Failed to delete persisted session", error);
+        const correlationId = captureUnexpectedError(error, {
+          operation: "auth.session.delete-on-sign-out",
+        });
+
+        console.error("[auth] session delete failed", correlationId);
       }
     },
   },

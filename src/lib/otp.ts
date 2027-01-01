@@ -16,7 +16,14 @@ import {
 } from "@/lib/otp-rate-limit";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis-store";
-import { sendChallengeEmail } from "@/lib/resend";
+import {
+  ChallengeEmailDeliveryError,
+  sendChallengeEmail,
+} from "@/lib/resend";
+import {
+  captureUnexpectedError,
+  markErrorAsReported,
+} from "@/lib/observability";
 import { routing, type Locale } from "@/i18n/routing";
 
 /** Vigencia del reto OTP (1 hora). */
@@ -259,7 +266,14 @@ export async function issueChallenge(
       });
 
   if (!session) {
-    throw new Error("[otp] No active session to bind the challenge");
+    const error = new Error("[otp] No active session to bind the challenge");
+    const correlationId = captureUnexpectedError(error, {
+      operation: "otp.issue.session-missing",
+      tags: { stage: "bind-session" },
+    });
+
+    console.error("[otp] challenge issue aborted", correlationId);
+    throw error;
   }
 
   const code = generateChallengeCode();
@@ -283,10 +297,21 @@ export async function issueChallenge(
       await sendChallengeEmail({ to: email, code, locale });
     }
   } catch (error) {
+    // Se reporta una sola vez, sin correo, código ni respuesta del proveedor.
+    const correlationId = captureUnexpectedError(error, {
+      operation: "otp.issue.send-email",
+      tags: { stage: "send-email" },
+    });
+
     await redis.eval<string[], number>(DELETE_GENERATION_SCRIPT, [key], [
       challengeId,
     ]);
-    throw error;
+
+    console.error("[otp] challenge email delivery failed", correlationId);
+
+    const deliveryError = new ChallengeEmailDeliveryError();
+    markErrorAsReported(deliveryError, correlationId);
+    throw deliveryError;
   }
 
   // En demo se devuelve el código en claro solo en esta respuesta de emisión;

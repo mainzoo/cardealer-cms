@@ -22,6 +22,10 @@ import {
   type StorageDriver,
   type StorageUploadInput,
 } from "@/lib/storage/types";
+import {
+  captureUnexpectedError,
+  reportAbsorbedFailure,
+} from "@/lib/observability";
 
 interface R2Config {
   client: S3Client;
@@ -184,8 +188,17 @@ export class R2StorageDriver implements StorageDriver {
         new DeleteObjectCommand({ Bucket: this.config.bucket, Key: key }),
       );
     } catch {
-      // La limpieza del temporal no debe exponer detalles del objeto.
-      console.warn("[storage] r2 temporary delete failed");
+      // La limpieza del temporal no debe exponer detalles del objeto, pero
+      // tampoco desaparecer en silencio: se reporta como fallo absorbido.
+      const correlationId = reportAbsorbedFailure(
+        "R2 temporary object cleanup failed after promotion",
+        {
+          operation: "storage.r2.cleanup-temporary-after-promote",
+          tags: { driver: "r2", stage: "promote-cleanup" },
+        },
+      );
+
+      console.warn("[storage] r2 temporary delete failed", correlationId);
     }
 
     return {
@@ -204,7 +217,12 @@ export class R2StorageDriver implements StorageDriver {
       );
     } catch (error) {
       // Sin claves, bucket, endpoint ni detalles del error en logs.
-      console.error("[storage] r2 delete failed");
+      const correlationId = captureUnexpectedError(error, {
+        operation: "storage.r2.delete",
+        tags: { driver: "r2", stage: "delete" },
+      });
+
+      console.error("[storage] r2 delete failed", correlationId);
       throw error;
     }
   }

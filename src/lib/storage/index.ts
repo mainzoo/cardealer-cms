@@ -8,6 +8,7 @@ import {
   type PresignedUploadTicket,
   type StorageDriver,
 } from "@/lib/storage/types";
+import { captureUnexpectedError } from "@/lib/observability";
 
 let cachedDriver: StorageDriver | null = null;
 
@@ -72,8 +73,14 @@ export async function deleteStoredImageReference(src: string): Promise<void> {
   try {
     await driver.delete(key);
   } catch (error) {
-    // Sin claves ni URLs en logs; se conserva el contrato de rechazo.
-    console.error("[storage] delete failed");
+    // Sin claves ni URLs en logs; el error se reporta saneado y marcado para
+    // que la limpieza que lo invoca no lo duplique.
+    const correlationId = captureUnexpectedError(error, {
+      operation: "storage.delete-image",
+      tags: { driver: driver.kind, stage: "delete" },
+    });
+
+    console.error("[storage] delete failed", correlationId);
     throw error;
   }
 }
@@ -82,5 +89,17 @@ export async function deleteStoredImageReference(src: string): Promise<void> {
 export async function deleteTemporaryStorageKey(key: string): Promise<void> {
   if (!isTemporaryStorageKey(key)) return;
 
-  await getStorageDriver().delete(key);
+  const driver = getStorageDriver();
+
+  try {
+    await driver.delete(key);
+  } catch (error) {
+    const correlationId = captureUnexpectedError(error, {
+      operation: "storage.delete-temporary-image",
+      tags: { driver: driver.kind, stage: "delete-temporary" },
+    });
+
+    console.error("[storage] temporary delete failed", correlationId);
+    throw error;
+  }
 }

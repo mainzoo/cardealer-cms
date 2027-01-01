@@ -13,6 +13,7 @@ import {
   type SupportedImageMime,
 } from "@/lib/storage/types";
 import { validateImageFile } from "@/lib/storage/validate-image";
+import { captureUnexpectedError } from "@/lib/observability";
 
 export type ClassifiedImageMessageCode =
   | "SUCCESS"
@@ -111,7 +112,12 @@ export async function uploadClassifiedImageAction(
       size: validation.image.size,
     };
   } catch (error) {
-    console.error("[storage] uploadClassifiedImageAction failed", error);
+    const correlationId = captureUnexpectedError(error, {
+      operation: "storage.upload-classified-image",
+      tags: { stage: "upload" },
+    });
+
+    console.error("[storage] image upload failed", correlationId);
     return fail("ERROR");
   }
 }
@@ -157,9 +163,14 @@ export async function prepareClassifiedImageUploadAction(
       headers: ticket.headers,
       expiresIn: ticket.expiresIn,
     };
-  } catch {
+  } catch (error) {
     // Sin endpoint, bucket, claves ni detalles del SDK en logs.
-    console.error("[storage] prepareClassifiedImageUploadAction failed");
+    const correlationId = captureUnexpectedError(error, {
+      operation: "storage.prepare-classified-image-upload",
+      tags: { stage: "prepare-upload" },
+    });
+
+    console.error("[storage] presigned upload preparation failed", correlationId);
     return failUploadPreparation("ERROR");
   }
 }
@@ -180,8 +191,13 @@ export async function discardClassifiedImageAction(
   try {
     await deleteTemporaryStorageKey(key);
     return { success: true, message: "SUCCESS" };
-  } catch {
-    console.error("[storage] discardClassifiedImageAction failed");
+  } catch (error) {
+    const correlationId = captureUnexpectedError(error, {
+      operation: "storage.discard-classified-image",
+      tags: { stage: "discard" },
+    });
+
+    console.error("[storage] temporary image discard failed", correlationId);
     return fail("ERROR");
   }
 }

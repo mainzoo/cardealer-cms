@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { withSentryConfig } from "@sentry/nextjs/config";
+import type { SentryBuildOptions } from "@sentry/nextjs/config";
 
 const withNextIntl = createNextIntlPlugin();
 
@@ -71,5 +73,34 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withNextIntl(nextConfig);
+const sentryOrg = process.env.SENTRY_ORG?.trim();
+const sentryProject = process.env.SENTRY_PROJECT?.trim();
+const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN?.trim();
 
+/**
+ * Build de Sentry.
+ *
+ * - Sin `SENTRY_AUTH_TOKEN` no se intenta subir source maps: el build sigue
+ *   funcionando igual y `sourcemaps.disable` evita warnings del plugin.
+ * - `delete: true` retira los mapas del cliente del output desplegable una vez
+ *   que Sentry los ha procesado.
+ * - `org`, `project` y `authToken` se omiten cuando no existen para respetar
+ *   `exactOptionalPropertyTypes`.
+ */
+const sentryBuildOptions: SentryBuildOptions = {
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  sourcemaps: {
+    disable: sentryAuthToken === undefined || sentryAuthToken === "",
+    delete: true,
+  },
+  ...(sentryOrg === undefined || sentryOrg === "" ? {} : { org: sentryOrg }),
+  ...(sentryProject === undefined || sentryProject === ""
+    ? {}
+    : { project: sentryProject }),
+  ...(sentryAuthToken === undefined || sentryAuthToken === ""
+    ? {}
+    : { authToken: sentryAuthToken }),
+};
+
+export default withSentryConfig(withNextIntl(nextConfig), sentryBuildOptions);
