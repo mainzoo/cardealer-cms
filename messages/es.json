@@ -1,0 +1,1368 @@
+{
+  "Common": {
+    "search": "Buscar",
+    "allLocations": "Todas las sucursales",
+    "viewAll": "Ver todo",
+    "reset": "Restablecer",
+    "clearAll": "Limpiar todo",
+    "loading": "Cargando...",
+    "resultsFound": "resultados encontrados"
+  },
+  "Navigation": {
+    "home": "Inicio",
+    "inventory": "Inventario",
+    "favourites": "Favoritos",
+    "callLocations": "Llamar / Sucursales",
+    "changeLanguage": "Cambiar idioma",
+    "language": "Idioma",
+    "mainNavigation": "Navegación principal",
+    "openNavigationMenu": "Abrir menú de navegación",
+    "mobileNavigation": "Navegación móvil",
+    "signIn": "Iniciar sesión"
+  },
+  "Auth": {
+    "signIn": {
+      "title": "Inicia sesión en tu cuenta",
+      "subtitle": "Accede a tu espacio de concesionario para gestionar inventario y reservas.",
+      "email": "Correo electrónico",
+      "emailPlaceholder": "tu@ejemplo.com",
+      "password": "Contraseña",
+      "passwordPlaceholder": "Ingresa tu contraseña",
+      "submit": "Iniciar sesión",
+      "submitting": "Iniciando sesión...",
+      "errors": {
+        "EMAIL_REQUIRED": "El correo electrónico es obligatorio.",
+        "INVALID_EMAIL": "Ingresa un correo electrónico válido.",
+        "PASSWORD_REQUIRED": "La contraseña es obligatoria.",
+        "INVALID_PASSWORD": "La contraseña debe tener 200 caracteres o menos.",
+        "INVALID_INPUT": "Revisa tus datos e inténtalo de nuevo.",
+        "INVALID_CREDENTIALS": "El correo o la contraseña son incorrectos.",
+        "RATE_LIMITED": "Demasiados intentos de acceso. Inténtalo de nuevo en {seconds} segundos.",
+        "ERROR": "No pudimos iniciar sesión ahora. Inténtalo de nuevo."
+      }
+    },
+    "challenge": {
+      "title": "Verifica tu identidad",
+      "description": "Por tu seguridad, necesitamos verificar este intento de acceso antes de concederlo.",
+      "hint": "La verificación en dos pasos es obligatoria para las cuentas de concesionario.",
+      "backToSignIn": "Volver al inicio de sesión",
+      "codeLabel": "Código de verificación",
+      "codeDigitLabel": "Dígito {digit} de 6",
+      "sentTo": "Enviamos un código de 6 dígitos a {email}.",
+      "submit": "Verificar código",
+      "submitting": "Verificando...",
+      "verifyingStatus": "Verificando tu código.",
+      "resend": "Reenviar código",
+      "resending": "Enviando un nuevo código...",
+      "resent": "Enviamos un nuevo código a tu correo.",
+      "demo": {
+        "title": "Modo demo (solo pruebas)",
+        "description": "Este código se generó localmente para pruebas y no se envió por correo.",
+        "noCode": "El modo demo está activo, pero no hay un código de demo disponible en esta sesión. Usa «Reenviar código» para generar uno nuevo.",
+        "emailSkipped": "El envío por correo se omite mientras el modo demo está activo; no se envió ningún mensaje a {email}.",
+        "codeLabel": "Código de demo",
+        "autofill": "Rellenar código",
+        "resent": "Se generó un nuevo código de demo para pruebas."
+      },
+      "errors": {
+        "CODE_REQUIRED": "Ingresa el código de 6 dígitos.",
+        "INVALID_CODE": "El código no es válido. Revísalo e inténtalo de nuevo.",
+        "CHALLENGE_NOT_FOUND": "Tu código expiró. Solicita uno nuevo.",
+        "SESSION_NOT_FOUND": "Tu sesión ya no está activa. Inicia sesión de nuevo.",
+        "TOO_MANY_ATTEMPTS": "Demasiados códigos incorrectos. Solicita un código nuevo.",
+        "RATE_LIMITED": "Demasiados intentos de verificación. Inténtalo de nuevo en {seconds} segundos.",
+        "VERIFICATION_IN_PROGRESS": "Ya hay una verificación en curso. Espera un momento.",
+        "RESEND_COOLDOWN": "Espera {seconds} segundos antes de solicitar un código nuevo.",
+        "SEND_LIMIT_REACHED": "Solicitaste demasiados códigos. Inténtalo de nuevo en {seconds} segundos.",
+        "ERROR": "No pudimos completar la operación ahora. Inténtalo de nuevo."
+      },
+      "email": {
+        "subject": "Tu código de verificación de CarDealer CMS",
+        "preview": "Usa tu código de verificación para terminar de iniciar sesión.",
+        "title": "Verifica tu identidad",
+        "description": "Usa el código de abajo para terminar de iniciar sesión en CarDealer CMS.",
+        "hint": "Este código expira en 1 hora. Si no intentaste iniciar sesión, puedes ignorar este correo.",
+        "footer": "CarDealer CMS · Mensaje de seguridad automático"
+      }
+    },
+    "account": {
+      "signIn": "Iniciar sesión",
+      "adminPanel": "Panel de administración",
+      "completeVerification": "Verificar identidad",
+      "signOut": "Cerrar sesión",
+      "signingOut": "Cerrando sesión...",
+      "backToSite": "Volver al sitio"
+    }
+  },
+  "Admin": {
+    "accessDenied": {
+      "title": "Acceso denegado",
+      "message": "Tu cuenta no tiene permiso para acceder al área de administración. Si crees que es un error, contacta con un administrador.",
+      "returnToDashboard": "Volver a la tienda"
+    },
+    "dashboard": {
+      "title": "Panel",
+      "subtitle": "Bienvenido al espacio de administración de CarDealer CMS. Aquí vivirán las herramientas de inventario y reservas.",
+      "metrics": {
+        "comparison": "vs. mes anterior",
+        "new": "Nuevo",
+        "sales": {
+          "title": "Ventas totales"
+        },
+        "conversionRate": {
+          "title": "Tasa de conversión"
+        },
+        "sold": {
+          "title": "Vehículos vendidos"
+        },
+        "newCustomers": {
+          "title": "Nuevos clientes"
+        },
+        "purchasedCustomers": {
+          "title": "Clientes que compraron"
+        },
+        "activeListings": {
+          "title": "Inventario activo",
+          "comparison": "Vehículos publicados ahora"
+        }
+      },
+      "chart": {
+        "title": "Ventas mensuales",
+        "description": "Ingresos por vehículos vendidos en los últimos 12 meses.",
+        "empty": "No hay ventas registradas en los últimos 12 meses.",
+        "series": "Ingresos",
+        "count": "Vehículos vendidos"
+      },
+      "inventoryBreakdown": {
+        "title": "Desglose del inventario",
+        "description": "Distribución actual de vehículos por estado.",
+        "total": "{total, number} vehículos en el catálogo",
+        "statuses": {
+          "LIVE": "Publicado",
+          "DRAFT": "Borrador",
+          "SOLD": "Vendido"
+        }
+      },
+      "recentCustomers": {
+        "title": "Clientes recientes",
+        "description": "Últimas consultas y reservas.",
+        "viewAll": "Ver todos los clientes",
+        "empty": "Todavía no hay clientes registrados.",
+        "headers": {
+          "customer": "Cliente",
+          "status": "Estado",
+          "registered": "Registro"
+        },
+        "statuses": {
+          "ACTIVE": "Activo",
+          "INACTIVE": "Inactivo"
+        }
+      }
+    },
+    "classifieds": {
+      "title": "Anuncios",
+      "subtitle": "Gestiona los vehículos publicados, su disponibilidad y estado de publicación.",
+      "breadcrumb": {
+        "label": "Ruta de navegación",
+        "admin": "Admin",
+        "current": "Anuncios"
+      },
+      "search": {
+        "label": "Buscar anuncios",
+        "placeholder": "Busca por título, VIN, marca o modelo",
+        "clear": "Limpiar búsqueda"
+      },
+      "actions": {
+        "create": "Nuevo anuncio",
+        "label": "Acciones para {name}",
+        "menuLabel": "Acciones",
+        "current": "Actual",
+        "delete": "Eliminar",
+        "dismiss": "Cancelar",
+        "deleteDialogTitle": "Eliminar anuncio",
+        "confirmDelete": "¿Eliminar este anuncio? Esta acción no se puede deshacer.",
+        "soldDeleteBlocked": "Los anuncios vendidos no se pueden eliminar.",
+        "soldEditBlocked": "Los anuncios vendidos no se pueden editar.",
+        "soldLockedCompleted": "Este vehículo tiene una venta cerrada, por lo que no puede salir del estado SOLD.",
+        "hasReservations": "Este anuncio tiene reservas y no se puede eliminar. Debe conservarse su historial de reservas.",
+        "activeReservations": "Este vehículo tiene reservas pendientes o confirmadas. Cierra la venta desde Reservas o cancela esas reservas antes de marcarlo como vendido.",
+        "edit": "Editar",
+        "saving": "Guardando...",
+        "statusUpdated": "Estado actualizado."
+      },
+      "filters": {
+        "label": "Filtrar por estado",
+        "all": "Todos",
+        "live": "Publicado",
+        "draft": "Borrador",
+        "sold": "Vendido",
+        "location": {
+          "label": "Filtrar por sucursal",
+          "all": "Todas las sucursales",
+          "unassigned": "Sin sucursal asignada"
+        },
+        "sort": {
+          "label": "Ordenar anuncios",
+          "created_desc": "Más recientes primero",
+          "created_asc": "Más antiguos primero",
+          "location_asc": "Sucursal A–Z"
+        }
+      },
+      "table": {
+        "caption": "Lista de anuncios",
+        "vehicle": "Vehículo",
+        "vin": "VIN",
+        "odometer": "Odómetro",
+        "location": "Sucursal",
+        "status": "Estado",
+        "price": "Precio",
+        "actions": "Acciones",
+        "empty": "Ningún anuncio coincide con este filtro.",
+        "noVin": "Sin VIN",
+        "noLocation": "Sin sucursal",
+        "odoUnits": {
+          "MILES": "millas",
+          "KILOMETERS": "kilómetros"
+        },
+        "actionError": "No se pudo completar la acción. Inténtalo de nuevo.",
+        "forbiddenError": "Tu cuenta no tiene permiso para realizar esta acción.",
+        "selectAll": "Seleccionar todos los anuncios elegibles",
+        "selectRow": "Seleccionar {title}",
+        "soldNotSelectable": "Los anuncios vendidos no se pueden eliminar en lote."
+      },
+      "bulk": {
+        "selected": "{count} seleccionados",
+        "onlyDraftOrLive": "Solo se pueden eliminar en lote anuncios en borrador o publicados.",
+        "delete": "Eliminar seleccionados",
+        "confirmTitle": "Eliminar anuncios seleccionados",
+        "dismiss": "Cancelar",
+        "confirmDelete": "¿Eliminar {count} anuncios? Esta acción no se puede deshacer.",
+        "error": "No se pudieron eliminar los anuncios seleccionados.",
+        "hasReservations": "Algunos anuncios seleccionados tienen reservas. No se eliminó nada; debe conservarse su historial de reservas."
+      },
+      "pagination": {
+        "label": "Paginación de anuncios",
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "pageNumber": "Ir a la página {page}",
+        "range": "Mostrando {start}–{end} de {total}"
+      },
+      "form": {
+        "title": "Crear anuncio",
+        "description": "Añade un vehículo manualmente.",
+        "submit": "Crear anuncio",
+        "submitting": "Creando...",
+        "save": "Guardar cambios",
+        "saving": "Guardando...",
+        "cancel": "Cancelar",
+        "selectPlaceholder": "Selecciona una opción",
+        "none": "Ninguno",
+        "imageSrc": "URL de la imagen",
+        "imageAlt": "Texto alternativo",
+        "imagePreviewEmpty": "Elige una imagen para previsualizarla.",
+        "imagePreviewInvalid": "No se pudo cargar la imagen.",
+        "mainImage": "Imagen principal",
+        "imageHint": "Sube archivos JPG, PNG, WebP o AVIF (máx. 6 MB cada uno). Hasta 20 imágenes.",
+        "compressImages": "Comprimir imágenes antes de subirlas",
+        "compressHint": "Las imágenes se redimensionan a 2000px y se convierten a WebP cuando el navegador lo admite.",
+        "imageUpload": {
+          "choose": "Elegir imagen",
+          "replace": "Reemplazar imagen",
+          "uploading": "Subiendo imagen...",
+          "retry": "Reintentar subida",
+          "progress": "Progreso de subida",
+          "resolveErrors": "Reintenta o quita las imágenes con error antes de guardar.",
+          "stages": {
+            "idle": "Pendiente",
+            "compressing": "Comprimiendo...",
+            "uploading": "Subiendo...",
+            "ready": "Lista",
+            "error": "Error al subir"
+          },
+          "errors": {
+            "INVALID_FILE": "Selecciona un archivo de imagen.",
+            "INVALID_TYPE": "Solo se permiten imágenes JPG, PNG, WebP y AVIF.",
+            "INVALID_SIZE": "La imagen supera el límite de 6 MB.",
+            "INVALID_DIMENSIONS": "Las dimensiones de la imagen no son válidas.",
+            "INVALID_IMAGE": "El archivo no es una imagen válida.",
+            "UNAUTHORIZED": "Tu sesión no está autorizada para subir imágenes.",
+            "FORBIDDEN": "Tu cuenta no puede subir imágenes.",
+            "ERROR": "No pudimos subir la imagen. Inténtalo de nuevo."
+          }
+        },
+        "otherImages": "Otras imágenes",
+        "slugHint": "Se sugiere automáticamente con año, marca, modelo y versión; edítalo si necesitas otro slug.",
+        "addImage": "Añadir imagen",
+        "addImages": "Añadir imágenes",
+        "removeImage": "Quitar imagen",
+        "imageControls": {
+          "moveUp": "Subir imagen",
+          "moveDown": "Bajar imagen",
+          "setMain": "Hacer imagen principal"
+        },
+        "sections": {
+          "basic": "Datos básicos",
+          "taxonomy": "Marca y modelo",
+          "specs": "Especificaciones",
+          "images": "Imágenes"
+        },
+        "fields": {
+          "slug": "Slug",
+          "title": "Título",
+          "description": "Descripción",
+          "vin": "VIN",
+          "vinPlaceholder": "VIN de 17 caracteres",
+          "year": "Año",
+          "odoReading": "Kilometraje",
+          "price": "Precio (USD)",
+          "doors": "Puertas",
+          "seats": "Asientos",
+          "status": "Estado",
+          "odoUnit": "Unidad del odómetro",
+          "bodyType": "Tipo de carrocería",
+          "fuelType": "Combustible",
+          "transmission": "Transmisión",
+          "drivetrain": "Tracción",
+          "color": "Color",
+          "features": "Características",
+          "featuresPlaceholder": "Lista separada por comas",
+          "make": "Marca",
+          "model": "Modelo",
+          "modelVariant": "Versión",
+          "location": "Sucursal"
+        },
+        "errors": {
+          "SLUG_REQUIRED": "Introduce un slug de al menos 3 caracteres.",
+          "INVALID_SLUG": "Usa solo minúsculas, números y guiones.",
+          "INVALID_NUMBER": "Introduce un número válido.",
+          "INVALID_IMAGE_URL": "Introduce una URL de imagen http(s) válida.",
+          "INVALID_IMAGE_REFERENCE": "Sube un archivo de imagen válido.",
+          "IMAGE_ALT_REQUIRED": "Añade el texto alternativo de la imagen.",
+          "IMAGE_REQUIRED": "Añade al menos una imagen.",
+          "IMAGE_LIMIT": "Puedes añadir hasta 20 imágenes.",
+          "SLUG_TAKEN": "Ese slug ya está en uso.",
+          "VIN_TAKEN": "Ese VIN ya está registrado.",
+          "DUPLICATE": "Ya existe un anuncio con esos valores únicos.",
+          "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+          "FORBIDDEN": "Tu cuenta no tiene permiso para realizar esta acción.",
+          "INVALID_INPUT": "Revisa los campos marcados e inténtalo de nuevo.",
+          "NOT_FOUND": "Este anuncio ya no existe.",
+          "SOLD_NOT_EDITABLE": "Los anuncios vendidos no se pueden editar. Cambia el estado a publicado o borrador primero.",
+          "HAS_RESERVATIONS": "Este anuncio tiene reservas y no se puede eliminar. Debe conservarse su historial de reservas.",
+          "ACTIVE_RESERVATIONS": "Este vehículo tiene reservas pendientes o confirmadas. Cierra la venta desde Reservas o cancélalas antes de marcarlo como vendido.",
+          "SOLD_LOCKED": "Este vehículo tiene una venta cerrada, por lo que no puede salir del estado SOLD.",
+          "CONFLICT": "Otro cambio actualizó este anuncio antes. Recarga la lista e inténtalo de nuevo.",
+          "ERROR": "No pudimos crear el anuncio. Inténtalo de nuevo."
+        },
+        "vin": {
+          "decode": "Decodificar VIN",
+          "decoding": "Decodificando...",
+          "applied": "Se aplicaron {count} valores decodificados.",
+          "empty": "NHTSA no devolvió datos utilizables para este VIN.",
+          "conflicts": "Algunos valores decodificados difieren del formulario:",
+          "conflictItem": "{field}: {current} → {decoded}",
+          "apply": "Aplicar valores decodificados",
+          "dismiss": "Descartar",
+          "badge": "VIN",
+          "autofilled": "Autocompletado desde VIN",
+          "unknownField": "Campo",
+          "warnings": {
+            "INCOMPLETE_DATA": "NHTSA informa datos incompletos para este VIN."
+          },
+          "errors": {
+            "INVALID_VIN": "Introduce un VIN válido de 17 caracteres (no se permiten las letras I, O ni Q).",
+            "DECODE_FAILED": "El servicio de VIN no está disponible ahora. Inténtalo de nuevo o continúa manualmente."
+          },
+          "fields": {
+            "year": "Año",
+            "make": "Marca",
+            "model": "Modelo",
+            "trim": "Versión",
+            "bodyType": "Tipo de carrocería",
+            "doors": "Puertas",
+            "seats": "Asientos",
+            "fuelType": "Combustible",
+            "transmission": "Transmisión",
+            "drivetrain": "Tracción",
+            "title": "Título"
+          },
+          "suggest": {
+            "doors": "{count} puertas",
+            "cylinders": "{count} cilindros",
+            "displacement": "{liters} L",
+            "horsepower": "{hp} CV",
+            "plant": "Fabricado en {city}, {country}",
+            "safety": {
+              "ABS": "ABS",
+              "ESC": "Control de estabilidad",
+              "AIRBAGS": "Airbags",
+              "SEAT_BELTS": "Cinturones de seguridad"
+            }
+          }
+        }
+      },
+      "edit": {
+        "title": "Editar anuncio",
+        "subtitle": "Actualiza los datos del vehículo, el estado y la galería de imágenes.",
+        "description": "Los cambios se publican según el estado seleccionado.",
+        "backToList": "Volver a los anuncios",
+        "soldTitle": "Este anuncio está vendido",
+        "soldDescription": "Los anuncios vendidos se conservan como historial y no se pueden editar. Cambia su estado a publicado o borrador desde la lista para editarlo de nuevo."
+      }
+    },
+    "customers": {
+      "title": "Clientes",
+      "subtitle": "Revisa consultas, reservas y datos de contacto de los clientes.",
+      "breadcrumb": {
+        "label": "Ruta de navegación",
+        "admin": "Admin",
+        "current": "Clientes"
+      },
+      "search": {
+        "label": "Buscar clientes",
+        "placeholder": "Busca por nombre, correo o teléfono",
+        "clear": "Limpiar búsqueda"
+      },
+      "filters": {
+        "label": "Filtrar por estado",
+        "all": "Todos",
+        "ACTIVE": "Activo",
+        "INACTIVE": "Inactivo",
+        "location": {
+          "label": "Filtrar por sucursal",
+          "all": "Todas las sucursales",
+          "unassigned": "Sin sucursal asignada"
+        }
+      },
+      "sort": {
+        "label": "Ordenar clientes",
+        "created_desc": "Más recientes primero",
+        "created_asc": "Más antiguos primero",
+        "name_asc": "Nombre A–Z",
+        "status_asc": "Estado"
+      },
+      "statusControl": {
+        "label": "Estado del cliente",
+        "menuLabel": "Acciones",
+        "actionsLabel": "Acciones para {name}",
+        "current": "Actual",
+        "reconcile": "Reconciliar",
+        "editCustomer": "Editar cliente",
+        "updating": "Actualizando estado...",
+        "updated": "Estado del cliente actualizado.",
+        "confirmDeactivate": "{count, plural, =0 {No se muestran reservas abiertas para este cliente. El servidor verificará y cancelará las que existan antes de desactivarlo. ¿Continuar?} one {Este cliente tiene # reserva abierta visible. Al desactivarlo se cancelará; el servidor confirmará el total exacto. ¿Continuar?} other {Este cliente tiene # reservas abiertas visibles. Al desactivarlo se cancelarán; el servidor confirmará el total exacto. ¿Continuar?}}",
+        "deactivated": "{count, plural, =0 {Cliente desactivado. No se cancelaron reservas abiertas.} one {Cliente desactivado. 1 reserva cancelada.} other {Cliente desactivado. # reservas canceladas.}}",
+        "errors": {
+          "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+          "FORBIDDEN": "Tu cuenta no tiene permiso para cambiar el estado de los clientes.",
+          "INVALID_INPUT": "El estado seleccionado no es válido.",
+          "NOT_FOUND": "Este cliente ya no existe.",
+          "CONFLICT": "Otro cambio actualizó este cliente antes. La lista se ha refrescado; revisa el estado actual e inténtalo de nuevo.",
+          "SOLD_RESERVATION_CONFLICT": "Este cliente tiene una reserva abierta vinculada a un vehículo vendido. Resuelve esa reserva antes de desactivarlo.",
+          "ERROR": "No pudimos actualizar el estado del cliente. Inténtalo de nuevo."
+        }
+      },
+      "edit": {
+        "title": "Editar cliente",
+        "description": "Actualiza los datos de contacto del cliente. El estado, las reservas y el historial no cambian.",
+        "fields": {
+          "firstName": "Nombre",
+          "lastName": "Apellido",
+          "email": "Correo electrónico",
+          "phone": "Teléfono"
+        },
+        "save": "Guardar cambios",
+        "saving": "Guardando...",
+        "cancel": "Cancelar",
+        "success": "Datos del cliente actualizados.",
+        "errors": {
+          "DUPLICATE_EMAIL": "Otro cliente ya usa esta dirección de correo.",
+          "INVALID_INPUT": "Revisa los valores enviados e inténtalo de nuevo.",
+          "NOT_FOUND": "Este cliente ya no existe.",
+          "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+          "FORBIDDEN": "Tu cuenta no tiene permiso para editar clientes.",
+          "ERROR": "No pudimos actualizar el cliente. Inténtalo de nuevo."
+        }
+      },
+      "table": {
+        "caption": "Lista de clientes",
+        "results": "{count, plural, one {# cliente} other {# clientes}}",
+        "expandColumn": "Expandir",
+        "expand": "Mostrar reservas activas de {name}",
+        "collapse": "Ocultar reservas activas de {name}",
+        "customer": "Cliente",
+        "phone": "Teléfono",
+        "registered": "Registrado",
+        "activeReservations": "Reservas activas",
+        "completedReservations": "Reservas completadas",
+        "status": "Estado",
+        "actions": "Acciones",
+        "activeReservationsTitle": "Reservas activas",
+        "activeBookings": "{count, plural, =0 {Sin reservas} one {1 reserva activa} other {# reservas activas}}",
+        "completedBookings": "{count, plural, =0 {Ninguna completada} one {1 completada} other {# completadas}}",
+        "noPhone": "Sin teléfono",
+        "noActiveReservations": "Este cliente no tiene reservas pendientes ni confirmadas.",
+        "viewAllReservations": "Ver todas las reservas",
+        "reservationStatuses": {
+          "PENDING": "Pendiente",
+          "CONFIRMED": "Confirmada"
+        },
+        "scheduled": "Programada: {date}",
+        "empty": "Ningún cliente coincide con esta búsqueda."
+      },
+      "pagination": {
+        "label": "Paginación de clientes",
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "pageNumber": "Ir a la página {page}",
+        "range": "Mostrando {start}–{end} de {total}"
+      },
+      "errors": {
+        "title": "No se pudo cargar la lista de clientes",
+        "message": "Ocurrió un problema al cargar los clientes. Inténtalo de nuevo.",
+        "digest": "Referencia: {digest}",
+        "retry": "Reintentar"
+      }
+    },
+    "reservations": {
+      "title": "Reservas",
+      "subtitle": "Revisa las citas de entrega, actualiza su estado y reprograma la fecha de entrega.",
+      "search": {
+        "label": "Buscar reservas",
+        "placeholder": "Busca por cliente, correo, vehículo, marca o modelo",
+        "clear": "Limpiar búsqueda"
+      },
+      "filters": {
+        "label": "Filtrar por estado",
+        "all": "Todos",
+        "location": {
+          "label": "Filtrar por sucursal",
+          "all": "Todas las sucursales"
+        }
+      },
+      "statuses": {
+        "PENDING": "Pendiente",
+        "CONFIRMED": "Confirmada",
+        "COMPLETED": "Completada",
+        "CANCELLED": "Cancelada",
+        "NO_SHOW": "No se presentó"
+      },
+      "sort": {
+        "label": "Ordenar reservas",
+        "scheduled_asc": "Fecha de entrega (más próxima)",
+        "scheduled_desc": "Fecha de entrega (más lejana)",
+        "created_desc": "Creadas más recientes",
+        "created_asc": "Creadas más antiguas"
+      },
+      "table": {
+        "caption": "Lista de reservas",
+        "results": "{count, plural, one {# reserva} other {# reservas}}",
+        "customer": "Cliente",
+        "vehicle": "Vehículo",
+        "location": "Sucursal",
+        "scheduled": "Entrega",
+        "createdAt": "Creada {date}",
+        "status": "Estado",
+        "actions": "Acciones",
+        "history": "Historial",
+        "empty": "Ninguna reserva coincide con estos filtros."
+      },
+      "values": {
+        "noPhone": "Sin teléfono",
+        "noLocation": "Sin sucursal"
+      },
+      "actions": {
+        "label": "Acciones para {name}",
+        "menuLabel": "Acciones",
+        "current": "Actual",
+        "confirm": "Confirmar",
+        "complete": "Completar",
+        "cancel": "Cancelar",
+        "noShow": "No se presentó",
+        "reschedule": "Reprogramar",
+        "saving": "Guardando...",
+        "inactiveCustomer": "Cliente inactivo: solo hay disponibles acciones de cierre.",
+        "terminalLocked": "Esta reserva es final; no puede reabrirse ni reprogramarse."
+      },
+      "statusDialog": {
+        "title": "Actualizar estado de la reserva",
+        "description": "Cambiar la reserva de {name} ({scheduled}) a {status}.",
+        "reasonLabel": "Motivo (opcional)",
+        "reasonPlaceholder": "Añade contexto para la auditoría",
+        "reasonHint": "Se guarda en el historial de la reserva.",
+        "completeWarning": "Completar la reserva cierra la venta: la reserva pasa a COMPLETED, el vehículo a SOLD y cualquier otra reserva pendiente o confirmada de este vehículo se cancela.",
+        "submit": "Actualizar estado",
+        "dismiss": "Cancelar"
+      },
+      "rescheduleDialog": {
+        "title": "Reprogramar entrega",
+        "description": "Elige una nueva fecha y hora de entrega para {name}. Actual: {scheduled}.",
+        "scheduledAtLabel": "Nueva fecha y hora (UTC)",
+        "utcHint": "Se almacena en UTC (TIMESTAMPTZ). La zona de visualización se configura por sucursal.",
+        "reasonLabel": "Motivo (opcional)",
+        "reasonPlaceholder": "¿Por qué se mueve la cita?",
+        "submit": "Guardar nueva fecha",
+        "dismiss": "Cancelar"
+      },
+      "feedback": {
+        "SUCCESS": "Reserva actualizada.",
+        "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+        "FORBIDDEN": "Tu cuenta no tiene permiso para gestionar reservas.",
+        "INVALID_INPUT": "Revisa los valores enviados e inténtalo de nuevo.",
+        "NOT_FOUND": "Esta reserva ya no existe.",
+        "CONFLICT": "Otro cambio actualizó esta reserva antes. La lista se ha refrescado; revísala e inténtalo de nuevo.",
+        "CLASSIFIED_ALREADY_SOLD": "Este vehículo ya fue vendido por otra operación. Revisa el inventario e inténtalo de nuevo.",
+        "CUSTOMER_INACTIVE": "El cliente está inactivo. Reactívalo antes de abrir una reserva.",
+        "RESERVATION_TERMINAL": "Las reservas completadas, canceladas o no presentadas son finales y no pueden reabrirse.",
+        "ERROR": "No pudimos actualizar la reserva. Inténtalo de nuevo."
+      },
+      "breadcrumb": {
+        "label": "Ruta de navegación",
+        "admin": "Admin",
+        "current": "Reservas"
+      },
+      "history": {
+        "columnLabel": "Historial",
+        "title": "Historial de ciclo de vida",
+        "expand": "Mostrar historial de {name}",
+        "collapse": "Ocultar historial de {name}",
+        "empty": "No hay eventos de ciclo de vida registrados.",
+        "created": "Creada",
+        "scheduledChange": "Entrega: {oldValue} → {newValue}",
+        "reason": "Motivo",
+        "actor": "Actor",
+        "correlation": "Correlación",
+        "reasons": {
+          "CUSTOMER_DEACTIVATED": "Cliente desactivado"
+        }
+      },
+      "audit": {
+        "actorTypes": {
+          "SYSTEM": "Sistema",
+          "ADMIN": "Administrador",
+          "CUSTOMER": "Cliente",
+          "MIGRATION": "Migración"
+        }
+      },
+      "pagination": {
+        "label": "Paginación de reservas",
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "pageNumber": "Ir a la página {page}",
+        "range": "Mostrando {start}–{end} de {total}"
+      },
+      "errors": {
+        "title": "No se pudo cargar la lista de reservas",
+        "message": "Ocurrió un problema al cargar las reservas. Inténtalo de nuevo.",
+        "digest": "Referencia: {digest}",
+        "retry": "Reintentar"
+      }
+    },
+    "settings": {
+      "title": "Configuración",
+      "subtitle": "Vista de diagnóstico de las sedes activas, los locales soportados y las reglas operativas.",
+      "breadcrumb": {
+        "label": "Ruta de navegación",
+        "admin": "Admin",
+        "current": "Configuración"
+      },
+      "locations": {
+        "title": "Sedes activas",
+        "description": "Concesionarios publicados actualmente en el sitio, con la zona horaria usada para mostrar sus horarios.",
+        "manage": "Gestionar sedes",
+        "pageTitle": "Sedes",
+        "pageDescription": "Crea, edita y desactiva sedes del concesionario conservando el historial.",
+        "breadcrumb": {
+          "label": "Ruta de navegación",
+          "admin": "Admin",
+          "settings": "Configuración",
+          "current": "Sedes"
+        },
+        "create": "Nueva sede",
+        "count": "{count, plural, one {# sede} other {# sedes}}",
+        "empty": "Todavía no hay sedes activas.",
+        "status": {
+          "active": "Activa",
+          "inactive": "Inactiva"
+        },
+        "filters": {
+          "ariaLabel": "Filtrar sedes por estado",
+          "all": "Todas",
+          "active": "Activas",
+          "inactive": "Inactivas"
+        },
+        "table": {
+          "caption": "Lista de sedes",
+          "name": "Sede",
+          "address": "Dirección",
+          "cityState": "Ciudad / Estado",
+          "phone": "Teléfono",
+          "classifieds": "Anuncios",
+          "reservations": "Reservas",
+          "status": "Estado",
+          "actions": "Acciones",
+          "empty": "Todavía no hay sedes.",
+          "noPhone": "Sin teléfono"
+        },
+        "actions": {
+          "label": "Acciones para {name}",
+          "menuLabel": "Acciones",
+          "current": "Actual",
+          "edit": "Editar sede",
+          "setActive": "Activar",
+          "setInactive": "Desactivar",
+          "saving": "Guardando...",
+          "statusUpdated": "Estado de la sede actualizado.",
+          "confirmDeactivate": "Esta sede tiene {classifieds, plural, one {# anuncio} other {# anuncios}} y {reservations, plural, one {# reserva} other {# reservas}}. Desactivarla la oculta de los formularios nuevos, pero conserva el historial. ¿Continuar?",
+          "confirmDeactivateEmpty": "¿Desactivar {name}? Dejará de aparecer en los formularios nuevos. El historial se conserva."
+        },
+        "errors": {
+          "DUPLICATE_SLUG": "Otra sede ya usa este slug.",
+          "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+          "FORBIDDEN": "Tu cuenta no tiene permiso para gestionar sedes.",
+          "NOT_FOUND": "Esta sede ya no existe.",
+          "INVALID_INPUT": "Revisa los valores enviados e inténtalo de nuevo.",
+          "CONFLICT": "Otro cambio actualizó esta sede antes. Refresca e inténtalo de nuevo.",
+          "ERROR": "No pudimos actualizar la sede. Inténtalo de nuevo."
+        },
+        "form": {
+          "createTitle": "Nueva sede",
+          "editTitle": "Editar sede",
+          "createDescription": "Añade una sede del concesionario. Se creará activa.",
+          "editDescription": "Actualiza los datos de la sede. El estado se gestiona desde el menú de acciones.",
+          "fields": {
+            "name": "Nombre",
+            "slug": "Slug",
+            "address": "Dirección",
+            "city": "Ciudad",
+            "state": "Estado",
+            "zipCode": "Código postal",
+            "country": "Código de país",
+            "timezone": "Zona horaria",
+            "email": "Correo electrónico",
+            "businessHours": "Horario de atención",
+            "latitude": "Latitud",
+            "longitude": "Longitud"
+          },
+          "phones": {
+            "title": "Teléfonos",
+            "hint": "Añade hasta 5 números. Marca uno como principal.",
+            "label": "Etiqueta",
+            "number": "Número de teléfono",
+            "primary": "Principal",
+            "whatsapp": "WhatsApp",
+            "add": "Añadir teléfono",
+            "remove": "Quitar teléfono {index}"
+          },
+          "create": "Crear sede",
+          "save": "Guardar cambios",
+          "saving": "Guardando...",
+          "cancel": "Cancelar",
+          "errors": {
+            "DUPLICATE_SLUG": "Otra sede ya usa este slug.",
+            "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+            "FORBIDDEN": "Tu cuenta no tiene permiso para gestionar sedes.",
+            "NOT_FOUND": "Esta sede ya no existe.",
+            "INVALID_INPUT": "Revisa los valores enviados e inténtalo de nuevo.",
+            "CONFLICT": "Otro cambio actualizó esta sede antes. Refresca e inténtalo de nuevo.",
+            "ERROR": "No pudimos guardar la sede. Inténtalo de nuevo."
+          }
+        },
+        "pagination": {
+          "label": "Paginación de sedes",
+          "previous": "Anterior",
+          "next": "Siguiente",
+          "pageNumber": "Ir a la página {page}",
+          "range": "Mostrando {start}–{end} de {total}"
+        }
+      },
+      "taxonomy": {
+        "title": "Taxonomía vehicular",
+        "description": "Marcas, modelos y variantes usados para clasificar el inventario.",
+        "manage": "Gestionar taxonomía",
+        "counts": {
+          "makes": "Marcas",
+          "models": "Modelos",
+          "variants": "Variantes"
+        },
+        "pageTitle": "Taxonomía vehicular",
+        "pageDescription": "Crea, edita y elimina marcas, modelos y variantes. Los registros vinculados al inventario o con hijos no se pueden eliminar.",
+        "breadcrumb": {
+          "label": "Ruta de navegación",
+          "admin": "Admin",
+          "settings": "Configuración",
+          "current": "Taxonomía"
+        },
+        "tabs": {
+          "ariaLabel": "Niveles de taxonomía",
+          "makes": "Marcas",
+          "models": "Modelos",
+          "variants": "Variantes"
+        },
+        "search": {
+          "label": "Buscar en la taxonomía",
+          "placeholder": "Buscar por nombre...",
+          "clear": "Limpiar búsqueda"
+        },
+        "filters": {
+          "makeLabel": "Filtrar por marca",
+          "allMakes": "Todas las marcas",
+          "modelLabel": "Filtrar por modelo",
+          "allModels": "Todos los modelos"
+        },
+        "count": "{count, plural, one {# registro} other {# registros}}",
+        "create": {
+          "make": "Nueva marca",
+          "model": "Nuevo modelo",
+          "variant": "Nueva variante"
+        },
+        "table": {
+          "caption": "Lista de taxonomía vehicular",
+          "name": "Nombre",
+          "image": "Imagen del logo",
+          "make": "Marca",
+          "model": "Modelo",
+          "models": "Modelos",
+          "variants": "Variantes",
+          "years": "Años",
+          "classifieds": "Anuncios",
+          "actions": "Acciones",
+          "noImage": "Sin imagen",
+          "empty": {
+            "make": "Todavía no hay marcas.",
+            "model": "Todavía no hay modelos.",
+            "variant": "Todavía no hay variantes."
+          }
+        },
+        "actions": {
+          "label": "Acciones para {name}",
+          "menuLabel": "Acciones",
+          "usage": "{classifieds, plural, one {# anuncio} other {# anuncios}} · {children, plural, one {# hijo} other {# hijos}}",
+          "edit": "Editar",
+          "delete": "Eliminar",
+          "blocked": "Eliminación bloqueada: {reason}",
+          "confirmDelete": "¿Eliminar {name}? Esta acción no se puede deshacer.",
+          "deleting": "Eliminando...",
+          "deleted": "Registro eliminado."
+        },
+        "errors": {
+          "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+          "FORBIDDEN": "Tu cuenta no tiene permiso para gestionar la taxonomía.",
+          "INVALID_INPUT": "Revisa los valores enviados e inténtalo de nuevo.",
+          "INVALID_IMAGE": "Introduce una URL http(s) válida o una ruta que empiece por /.",
+          "INVALID_YEAR_RANGE": "Introduce años válidos donde el año final no sea anterior al inicial.",
+          "INVALID_PARENT": "Selecciona un registro padre existente.",
+          "NOT_FOUND": "Este registro ya no existe.",
+          "DUPLICATE_NAME": "Ya existe un registro con este nombre para el padre seleccionado.",
+          "HAS_MODELS": "Esta marca todavía tiene modelos.",
+          "HAS_VARIANTS": "Este modelo todavía tiene variantes.",
+          "HAS_CLASSIFIEDS": "Este registro se usa en anuncios y no se puede eliminar.",
+          "CONFLICT": "Otro cambio actualizó este registro antes. Refresca e inténtalo de nuevo.",
+          "ERROR": "No pudimos completar el cambio. Inténtalo de nuevo."
+        },
+        "form": {
+          "make": {
+            "createTitle": "Nueva marca",
+            "editTitle": "Editar marca",
+            "createDescription": "Añade una marca de vehículo. Deja el logo vacío para usar el logo automático.",
+            "editDescription": "Actualiza el nombre o el logo de la marca. Los registros vinculados al inventario están protegidos."
+          },
+          "model": {
+            "createTitle": "Nuevo modelo",
+            "editTitle": "Editar modelo",
+            "createDescription": "Añade un modelo a una marca existente.",
+            "editDescription": "Actualiza el nombre del modelo o muévelo a otra marca."
+          },
+          "variant": {
+            "createTitle": "Nueva variante",
+            "editTitle": "Editar variante",
+            "createDescription": "Añade una variante (equipamiento) con su rango de años de producción.",
+            "editDescription": "Actualiza el nombre, el modelo o el rango de años de la variante."
+          },
+          "fields": {
+            "name": "Nombre",
+            "image": "Imagen del logo",
+            "imagePlaceholder": "https://... o /ruta/al/logo.png",
+            "imageHint": "Déjalo vacío para usar el logo automático del nombre de la marca.",
+            "make": "Marca",
+            "makePlaceholder": "Selecciona una marca",
+            "model": "Modelo",
+            "modelPlaceholder": "Selecciona un modelo",
+            "yearStart": "Año inicial",
+            "yearEnd": "Año final"
+          },
+          "create": "Crear",
+          "save": "Guardar cambios",
+          "saving": "Guardando...",
+          "cancel": "Cancelar",
+          "errors": {
+            "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+            "FORBIDDEN": "Tu cuenta no tiene permiso para gestionar la taxonomía.",
+            "INVALID_INPUT": "Revisa los valores enviados e inténtalo de nuevo.",
+            "INVALID_IMAGE": "Introduce una URL http(s) válida o una ruta que empiece por /.",
+            "INVALID_YEAR_RANGE": "Introduce años válidos donde el año final no sea anterior al inicial.",
+            "INVALID_PARENT": "Selecciona un registro padre existente.",
+            "NOT_FOUND": "Este registro ya no existe.",
+            "DUPLICATE_NAME": "Ya existe un registro con este nombre para el padre seleccionado.",
+            "HAS_MODELS": "Esta marca todavía tiene modelos.",
+            "HAS_VARIANTS": "Este modelo todavía tiene variantes.",
+            "HAS_CLASSIFIEDS": "Este registro se usa en anuncios y no se puede eliminar.",
+            "CONFLICT": "Otro cambio actualizó este registro antes. Refresca e inténtalo de nuevo.",
+            "ERROR": "No pudimos guardar el registro. Inténtalo de nuevo."
+          }
+        },
+        "pagination": {
+          "label": "Paginación de taxonomía",
+          "previous": "Anterior",
+          "next": "Siguiente",
+          "pageNumber": "Ir a la página {page}",
+          "range": "Mostrando {start}–{end} de {total}"
+        }
+      },
+      "locales": {
+        "title": "Locales soportados",
+        "description": "Idiomas servidos por next-intl en el sitio público y en el panel administrador.",
+        "default": "Predeterminado",
+        "en": "Inglés",
+        "es": "Español"
+      },
+      "rules": {
+        "title": "Reglas operativas",
+        "description": "Garantías que aplican las acciones del panel para mantener consistentes inventario, reservas y clientes.",
+        "soldGuard": "Un vehículo no puede marcarse como SOLD desde inventario mientras tenga reservas pendientes o confirmadas; la venta debe cerrarse desde Reservas.",
+        "saleClosing": "Completar una reserva cierra la venta de forma atómica: la reserva pasa a COMPLETED, el vehículo a SOLD y se cancelan las demás reservas activas de ese vehículo.",
+        "utcStorage": "Las marcas de tiempo se almacenan en UTC (TIMESTAMPTZ). La zona horaria de cada sede se usa solo para la visualización."
+      },
+      "values": {
+        "noTimezone": "Sin zona horaria configurada"
+      },
+      "appearance": {
+        "title": "Apariencia",
+        "description": "Elige el preset de paleta global aplicado a la vitrina pública y al panel de administración.",
+        "manage": "Gestionar apariencia",
+        "preview": "Vista previa de la paleta de marca",
+        "pageTitle": "Apariencia",
+        "pageDescription": "Selecciona la paleta de color del sitio. El preset se guarda globalmente y se aplica al guardar.",
+        "breadcrumb": {
+          "label": "Ruta de navegación",
+          "admin": "Admin",
+          "settings": "Configuración",
+          "current": "Apariencia"
+        },
+        "cardTitle": "Paleta de color",
+        "cardDescription": "Los presets actualizan los acentos de marca, la navegación activa y los estados de foco manteniendo las superficies neutras.",
+        "choose": "Elige un preset de paleta",
+        "active": "Activo",
+        "hint": "Solo puede haber un preset activo. El cambio se aplica a ambos idiomas.",
+        "success": "Preset de apariencia actualizado.",
+        "applying": "Aplicando preset...",
+        "presets": {
+          "grayscale": {
+            "name": "Escala de grises",
+            "description": "Paleta monocroma neutra con superficies de alto contraste para un catálogo sobrio."
+          },
+          "miami-vice": {
+            "name": "Miami Vice",
+            "description": "Acentos cian y rosa inspirados en la vitrina pública."
+          }
+        },
+        "errors": {
+          "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+          "FORBIDDEN": "Tu cuenta no tiene permiso para gestionar la apariencia.",
+          "INVALID_INPUT": "Selecciona un preset de paleta válido.",
+          "ERROR": "No pudimos actualizar el preset de apariencia. Inténtalo de nuevo."
+        }
+      }
+    },
+    "account": {
+      "title": "Cuenta",
+      "subtitle": "Actualiza el correo y la contraseña con los que accedes al panel de administración.",
+      "breadcrumb": {
+        "label": "Ruta de navegación",
+        "admin": "Admin",
+        "current": "Cuenta"
+      },
+      "summary": {
+        "title": "Perfil",
+        "description": "Datos del administrador vinculados a esta sesión.",
+        "email": "Correo",
+        "role": "Rol",
+        "location": "ID de sede",
+        "noLocation": "Sin asignar",
+        "roles": {
+          "ADMIN": "Administrador"
+        }
+      },
+      "email": {
+        "title": "Correo electrónico",
+        "description": "Cambia el correo con el que inicias sesión. Confirma el cambio con tu contraseña actual.",
+        "current": "Correo actual",
+        "new": "Correo nuevo",
+        "newPlaceholder": "nombre@ejemplo.com",
+        "currentPassword": "Contraseña actual",
+        "currentPasswordHint": "Obligatoria para confirmar este cambio.",
+        "submit": "Actualizar correo",
+        "saving": "Actualizando...",
+        "success": "Correo actualizado. Usa la nueva dirección la próxima vez que inicies sesión."
+      },
+      "password": {
+        "title": "Contraseña",
+        "description": "Elige una contraseña segura y revoca todas las sesiones activas.",
+        "current": "Contraseña actual",
+        "new": "Contraseña nueva",
+        "confirm": "Confirmar contraseña nueva",
+        "policy": "Al menos 10 caracteres, con mayúscula, minúscula, un número y un símbolo.",
+        "revokeWarning": "Cambiar la contraseña revoca todas las sesiones activas, incluida esta. Se cerrará tu sesión y deberás iniciar sesión de nuevo.",
+        "confirmRevocation": "Cambiar la contraseña revoca todas las sesiones activas y cierra tu sesión. ¿Continuar?",
+        "submit": "Cambiar contraseña",
+        "saving": "Cambiando..."
+      },
+      "errors": {
+        "UNAUTHORIZED": "Tu sesión no está autorizada para esta acción.",
+        "FORBIDDEN": "Tu cuenta no tiene permiso para gestionar este perfil.",
+        "INVALID_INPUT": "Revisa los valores enviados e inténtalo de nuevo.",
+        "EMAIL_REQUIRED": "Introduce tu correo electrónico.",
+        "INVALID_EMAIL": "Introduce un correo electrónico válido.",
+        "CURRENT_PASSWORD_REQUIRED": "Introduce tu contraseña actual.",
+        "INVALID_CURRENT_PASSWORD": "La contraseña actual no es correcta.",
+        "PASSWORD_POLICY": "Usa al menos 10 caracteres con mayúscula, minúscula, un número y un símbolo.",
+        "PASSWORD_MISMATCH": "La contraseña nueva y su confirmación no coinciden.",
+        "DUPLICATE_EMAIL": "Otra cuenta ya usa este correo.",
+        "NOT_FOUND": "Esta cuenta ya no existe.",
+        "ERROR": "No pudimos actualizar tu cuenta. Inténtalo de nuevo."
+      }
+    },
+    "layout": {
+      "sectionTitle": "Administración",
+      "navigationLabel": "Navegación de administración",
+      "openMenu": "Abrir menú de navegación",
+      "collapseSidebar": "Contraer barra lateral",
+      "expandSidebar": "Expandir barra lateral",
+      "toggleTheme": "Cambiar tema",
+      "signedInAs": "Sesión iniciada como {email}",
+      "profileLabel": "Cuenta"
+    }
+  },
+  "Hero": {
+    "badge": "Bienvenido a CarDealer CMS",
+    "tagline": "Búsqueda Inteligente con IA",
+    "title": "Encuentra el auto perfecto para tu día a día",
+    "subtitle": "Explora vehículos confiables e inspeccionados a precios transparentes. Compara especificaciones, guarda tus favoritos y contacta a nuestro equipo en minutos.",
+    "browseInventory": "Explorar inventario",
+    "viewFavourites": "Ver favoritos",
+    "imageAlt": "Siluetas estilizadas de edificios de Tampa, Miami y Orlando con palmeras en la esquina inferior derecha",
+    "aiSearchTitle": "Describe tu vehículo ideal",
+    "aiSearchSubtitle": "Escribe tus preferencias en lenguaje natural o usa los filtros inferiores para encontrar tu próximo auto al instante."
+  },
+  "SmartSearch": {
+    "recommended": "Vehículos recomendados",
+    "tagline": "Búsqueda Inteligente con IA y Filtros",
+    "searchFailed": "La búsqueda falló. Inténtalo de nuevo.",
+    "inputAriaLabel": "Describe el vehículo que buscas",
+    "locationAriaLabel": "Filtrar vehículos por sucursal",
+    "title": "Describe tu vehículo ideal",
+    "subtitle": "Escribe tus preferencias en lenguaje natural o usa los filtros para encontrar tu próximo auto al instante.",
+    "inputPlaceholder": "Describe tu auto ideal, por ejemplo, SUV por menos de $35,000...",
+    "filters": "Filtros",
+    "hideFilters": "Ocultar filtros",
+    "analyzing": "Analizando...",
+    "searchButton": "Buscar con IA",
+    "updateSearch": "Actualizar búsqueda",
+    "updatingResults": "Actualizando resultados...",
+    "resultsFoundCount": "{count, plural, one {# resultado encontrado} other {# resultados encontrados}}",
+    "aiInsight": "Análisis de IA:",
+    "recommendedVehicles": "Vehículos recomendados",
+    "viewAllCount": "Ver todos ({count})",
+    "defaultReasoning": "Mostrando vehículos según los criterios de búsqueda seleccionados.",
+    "noVehicles": "No se encontraron vehículos que coincidan con tus criterios.",
+    "resetSearch": "Restablecer búsqueda",
+    "viewAllInventoryCount": "{count, plural, one {Ver # vehículo en el inventario} other {Ver # vehículos en el inventario}}"
+  },
+  "Pagination": {
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "goToPreviousPage": "Ir a la página anterior",
+    "goToNextPage": "Ir a la página siguiente",
+    "morePages": "Más páginas",
+    "label": "Paginación"
+  },
+  "InventoryStats": {
+    "title": "Vehículos usados de calidad listos para conducir",
+    "subtitle": "Bienvenido a Car Dealer CMS de Miami, tu destino de confianza en Miami, Florida, para encontrar vehículos usados confiables. Desde sedanes para el día a día hasta camionetas resistentes y SUV espaciosas, combinamos una selección de calidad con asesoría experta y cordial para garantizar una compra sencilla.",
+    "vehiclesInStock": "VEHÍCULOS EN INVENTARIO",
+    "availableNow": "disponibles ahora",
+    "viewInventory": "Ver inventario completo"
+  },
+  "BodyTypes": {
+    "title": "Encuentra tu auto por tipo de carrocería",
+    "viewAll": "Ver todos los autos",
+    "suv": "SUV",
+    "truck": "Camioneta",
+    "coupe": "Coupé",
+    "convertible": "Convertible",
+    "hatchback": "Hatchback",
+    "wagon": "Familiar",
+    "van": "Furgoneta",
+    "minivan": "Minivan",
+    "sedan": "Sedán",
+    "listingsCount": "{count, plural, one {# anuncio} other {# anuncios}}"
+  },
+  "BestBrands": {
+    "title": "Marcas destacadas",
+    "viewAll": "Ver todas las marcas",
+    "ariaLabel": "Marcas destacadas",
+    "vehicleCount": "{count, plural, one {# vehículo} other {# vehículos}}"
+  },
+  "LatestArrivals": {
+    "ariaLabel": "Últimos vehículos llegados",
+    "badge": "Nuevos en los últimos 15 días",
+    "badgeFallback": "Agregados recientemente",
+    "title": "Últimos llegados",
+    "subtitle": "Inventario recién agregado durante los últimos 15 días, listo para explorar.",
+    "subtitleFallback": "Nuestros vehículos más recientes, listos para explorar.",
+    "viewAll": "Ver todo el inventario"
+  },
+  "Features": {
+    "ariaLabel": "Por qué elegirnos",
+    "items": {
+      "quality": {
+        "title": "Calidad verificada",
+        "description": "Cada vehículo de nuestro catálogo pasa por una rigurosa inspección de varios puntos para garantizar total tranquilidad."
+      },
+      "ai": {
+        "title": "Análisis con IA",
+        "description": "Aprovecha funciones avanzadas de IA para obtener recomendaciones inteligentes, resúmenes de valoración y comparaciones de vehículos al instante."
+      },
+      "process": {
+        "title": "Proceso sencillo",
+        "description": "Guarda tus autos favoritos, compara especificaciones y contacta a nuestro equipo con solo unos clics."
+      }
+    }
+  },
+  "Inventory": {
+    "title": "Inventario de Vehículos",
+    "subtitle": "Explora, filtra y gestiona los listados de vehículos.",
+    "found": "{count, plural, one {Encontramos # vehículo} other {Encontramos # vehículos}}",
+    "noResults": "No se encontraron vehículos que coincidan con tus filtros."
+  },
+  "Filters": {
+    "title": "Filtros",
+    "searchPlaceholder": "Buscar vehículos...",
+    "make": "Marca",
+    "allMakes": "Todas las marcas",
+    "model": "Modelo",
+    "allModels": "Todos los modelos",
+    "modelVariant": "Versión del modelo",
+    "allBodyTypes": "Todos los tipos",
+    "allTransmissions": "Todas las transmisiones",
+    "noLimit": "Sin límite",
+    "select": "Seleccionar",
+    "year": "Año",
+    "minYear": "Año mínimo",
+    "maxYear": "Año máximo",
+    "price": "Precio",
+    "minPrice": "Precio mínimo",
+    "maxPrice": "Precio máximo",
+    "odometerReading": "Kilometraje",
+    "minReading": "Kilometraje mínimo",
+    "maxReading": "Kilometraje máximo",
+    "odometerUnit": "Unidad de kilometraje",
+    "transmission": "Transmisión",
+    "fuelType": "Tipo de combustible",
+    "drivetrain": "Tracción",
+    "bodyType": "Tipo de carrocería",
+    "color": "Color",
+    "doors": "Puertas",
+    "mobileFilters": "Filtros",
+    "resetFilters": "Restablecer filtros",
+    "locationFilter": "Filtrar por sucursal"
+  },
+  "ClassifiedCard": {
+    "vehicle": "Vehículo",
+    "vehicleImageAlt": "Imagen del vehículo",
+    "viewDetails": "Ver detalles"
+  },
+  "ClassifiedDetail": {
+    "specs": "Especificaciones",
+    "year": "Año",
+    "mileage": "Kilometraje",
+    "transmission": "Transmisión",
+    "fuel": "Combustible",
+    "body": "Carrocería",
+    "drivetrain": "Tracción",
+    "color": "Color",
+    "doors": "Puertas",
+    "seats": "Asientos",
+    "description": "Descripción",
+    "price": "Precio",
+    "reserve": "Reservar ahora",
+    "enquire": "Consultar",
+    "certifiedQuality": "Calidad certificada",
+    "inspectedHistory": "Historial inspeccionado y verificado.",
+    "showroomLocation": "Ubicación de la sucursal",
+    "noDirectPhone": "No hay teléfono directo",
+    "vehicleImageAlt": "Imagen del vehículo",
+    "thumbnailAlt": "Miniatura {number}",
+    "previousImage": "Imagen anterior",
+    "nextImage": "Imagen siguiente"
+  },
+  "Reserve": {
+    "title": "Reserva tu vehículo",
+    "subtitle": "Completa estos tres pasos para solicitar una cita de entrega con nuestro equipo.",
+    "stepsLabel": "Pasos de la reserva",
+    "steps": {
+      "welcome": "Bienvenida",
+      "date": "Elegir fecha de entrega",
+      "details": "Enviar datos"
+    },
+    "welcome": {
+      "title": "Comencemos tu reserva",
+      "description": "Revisa el vehículo y continúa para elegir la fecha y hora de entrega que prefieras.",
+      "vehicle": "Vehículo",
+      "price": "Precio"
+    },
+    "date": {
+      "title": "Elegir fecha de entrega",
+      "description": "Elige la fecha y hora que mejor te convengan. Nuestro equipo confirmará la disponibilidad al recibir tu solicitud.",
+      "label": "Fecha y hora preferidas",
+      "hint": "La solicitud debe ser para una fecha y hora futuras."
+    },
+    "details": {
+      "title": "Enviar datos",
+      "description": "Comparte tus datos de contacto para que podamos confirmar tu reserva.",
+      "firstName": "Nombre",
+      "lastName": "Apellido",
+      "email": "Correo electrónico",
+      "phone": "Teléfono (opcional)",
+      "terms": "Acepto los términos y la política de privacidad."
+    },
+    "actions": {
+      "continue": "Continuar",
+      "back": "Atrás",
+      "submit": "Confirmar reserva",
+      "submitting": "Enviando..."
+    },
+    "status": {
+      "navigating": "Cargando el siguiente paso...",
+      "submitting": "Enviando tu reserva..."
+    },
+    "errors": {
+      "FIRST_NAME_REQUIRED": "El nombre es obligatorio.",
+      "LAST_NAME_REQUIRED": "El apellido es obligatorio.",
+      "INVALID_EMAIL": "Ingresa un correo electrónico válido.",
+      "INVALID_PHONE": "Ingresa un número de teléfono válido.",
+      "INVALID_DATE": "Selecciona una fecha y hora válidas.",
+      "DATE_IN_PAST": "Selecciona una fecha y hora futuras.",
+      "TERMS_REQUIRED": "Debes aceptar los términos para continuar.",
+      "INVALID_INPUT": "Revisa tus datos e inténtalo de nuevo.",
+      "DUPLICATE_EMAIL": "Este correo ya está registrado. Inténtalo de nuevo en un momento.",
+      "CUSTOMER_INACTIVE": "Este cliente está inactivo. Contacta con el concesionario para reactivar la cuenta antes de reservar.",
+      "RATE_LIMITED": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
+      "UNAVAILABLE": "Este vehículo ya no está disponible para reservas.",
+      "ERROR": "Ocurrió un error. Inténtalo de nuevo más tarde."
+    },
+    "success": {
+      "title": "Reserva solicitada",
+      "description": "Recibimos tu solicitud. Nuestro equipo se pondrá en contacto contigo en breve para confirmar la cita de entrega.",
+      "rescheduledTitle": "Reserva actualizada",
+      "rescheduledDescription": "Actualizamos tu reserva para este vehículo. Nuestro equipo se pondrá en contacto contigo en breve para confirmar la cita.",
+      "backToVehicle": "Volver al vehículo",
+      "browseInventory": "Explorar inventario"
+    }
+  },
+  "NotAvailable": {
+    "title": "Vehículo no disponible",
+    "description": "Lo sentimos, ese vehículo ya no está disponible o ha sido vendido. Explora nuestro inventario activo para encontrar vehículos similares.",
+    "backToHome": "Volver al inicio",
+    "browseInventory": "Explorar inventario"
+  },
+  "Favourites": {
+    "title": "Tus favoritos",
+    "subtitle": "Administra los vehículos que guardaste.",
+    "empty": "Aún no has guardado ningún vehículo.",
+    "exploreInventory": "Explorar inventario",
+    "addToFavorites": "Agregar a favoritos",
+    "removeFromFavorites": "Quitar de favoritos",
+    "updateFailed": "No se pudieron actualizar los favoritos"
+  },
+  "VehicleValues": {
+    "miles": "millas",
+    "kilometers": "km",
+    "automatic": "Automática",
+    "manual": "Manual",
+    "gasoline": "Gasolina",
+    "diesel": "Diésel",
+    "electric": "Eléctrico",
+    "hybrid": "Híbrido",
+    "plugInHybrid": "Híbrido enchufable",
+    "sedan": "Sedán",
+    "suv": "SUV",
+    "truck": "Camioneta",
+    "coupe": "Coupé",
+    "convertible": "Convertible",
+    "hatchback": "Hatchback",
+    "wagon": "Familiar",
+    "van": "Furgoneta",
+    "minivan": "Minivan",
+    "black": "Negro",
+    "white": "Blanco",
+    "silver": "Plateado",
+    "gray": "Gris",
+    "red": "Rojo",
+    "blue": "Azul",
+    "brown": "Marrón",
+    "green": "Verde",
+    "beige": "Beige",
+    "gold": "Dorado",
+    "yellow": "Amarillo",
+    "orange": "Naranja",
+    "purple": "Morado",
+    "fwd": "Delantera",
+    "rwd": "Trasera",
+    "awd": "Integral",
+    "fourWd": "4x4"
+  },
+  "Contact": {
+    "badge": "Visita nuestras sucursales",
+    "bannerTitle": "Conéctate con nuestro equipo hoy",
+    "bannerSubtitle": "Ya sea que busques probar el auto de tus sueños, tasar tu vehículo actual o analizar opciones de financiación, nuestros expertos están listos para ayudarte.",
+    "locationsTitle": "Sucursales",
+    "locationLabel": "Ubicación",
+    "phoneLabel": "Teléfono directo",
+    "businessHours": "Horario de atención",
+    "noLocations": "No hay sucursales activas disponibles en este momento.",
+    "noPhones": "No hay números de teléfono disponibles.",
+    "mapsLabel": "Mapas",
+    "selectShowroom": "Seleccionar sucursal",
+    "showroomPhonesLocations": "Teléfonos y sucursales",
+    "selectShowroomPlaceholder": "Selecciona una sucursal...",
+    "showroomName": "Sucursal de {name}",
+    "findUs": "ENCUÉNTRANOS",
+    "findUsAt": "ENCUÉNTRANOS • {name}",
+    "mapsLinkLabel": "Abrir {name} en Google Maps",
+    "mapTitle": "Mapa de {name}",
+    "socialLinkLabel": "Visita nuestra página de {name}"
+  },
+  "Footer": {
+    "description": "Tu destino principal para encontrar, comparar y gestionar vehículos excepcionales con confianza y facilidad.",
+    "quickLinks": "Enlaces rápidos",
+    "stayUpdated": "Mantente actualizado",
+    "newsletterDesc": "Suscríbete para recibir actualizaciones sobre inventario recién llegado, promociones especiales e información automotriz exclusiva.",
+    "firstNamePlaceholder": "Nombre",
+    "lastNamePlaceholder": "Apellido",
+    "emailPlaceholder": "Ingresa tu correo",
+    "subscribeButton": "Suscribirse",
+    "subscribing": "Suscribiendo...",
+    "firstNameRequired": "El nombre es obligatorio.",
+    "lastNameRequired": "El apellido es obligatorio.",
+    "invalidEmail": "Ingresa un correo electrónico válido.",
+    "invalidInput": "Revisa tus datos e inténtalo de nuevo.",
+    "success": "Te suscribiste correctamente a nuestro boletín.",
+    "alreadySubscribed": "Ya tienes una suscripción activa a nuestro boletín.",
+    "resubscribed": "Tu suscripción al boletín se ha reactivado.",
+    "subscribeError": "Ocurrió un error. Inténtalo de nuevo más tarde.",
+    "socialLinkLabel": "Visita nuestra página de {name}",
+    "rights": "Todos los derechos reservados.",
+    "license": "Licencia de Concesionario #123456789 • EIN: 12-3456789"
+  }
+}

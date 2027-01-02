@@ -1,0 +1,73 @@
+# Dependencias y gestores de paquetes
+node_modules/
+.pnp/
+.pnp.*
+
+# Lockfiles pesados
+bun.lock
+bun.lockb
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Compilación y caché de Next.js / TypeScript / Turbopack
+.next/
+out/
+build/
+dist/
+.turbo/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+
+# Metadatos de control de versiones, editores y otras herramientas de IA
+.git/
+.claude/
+.cursor/
+.devin/
+.agents/
+.vscode/
+.idea/
+
+# Entornos y secretos
+.env
+.env.*
+!.env.example
+
+# Bases de datos locales, migraciones y clientes generados de Prisma
+prisma/*.db
+prisma/*.db-journal
+prisma/*.sqlite
+prisma/*.sqlite3
+prisma/migrations/
+prisma/generated/
+
+# Archivos multimedia, fuentes y binarios en todo el proyecto
+*.png
+*.jpg
+*.jpeg
+*.svg
+*.ico
+*.webp
+*.gif
+*.mp4
+*.webm
+*.pdf
+*.woff
+*.woff2
+*.ttf
+*.eot
+
+# Archivos de caché del sistema, certificados y logs
+.DS_Store
+Thumbs.db
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
