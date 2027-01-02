@@ -12,6 +12,7 @@ import {
   isTemporaryStorageKey,
   type SupportedImageMime,
 } from "@/lib/storage/types";
+import { tryCreateThumbHashFromBytes } from "@/lib/storage/thumbhash";
 import { validateImageFile } from "@/lib/storage/validate-image";
 import { captureUnexpectedError } from "@/lib/observability";
 
@@ -35,6 +36,11 @@ export interface ClassifiedImageActionState {
   height?: number;
   mimeType?: string;
   size?: number;
+  /**
+   * Miniatura difuminada calculada sobre los bytes verificados. Se omite si
+   * solo se obtuvo el hash gris de respaldo.
+   */
+  thumbhash?: string;
 }
 
 export type ClassifiedImageUploadTarget =
@@ -78,6 +84,8 @@ async function readAuthorizationFailure(): Promise<
 /**
  * Sube una imagen a un área temporal opaca. Solo administradores con 2FA
  * completado pueden invocarla; el archivo se valida antes de tocar el storage.
+ * El thumbhash se deriva de los mismos bytes ya verificados, sin descargas
+ * adicionales, y se omite del resultado si solo hubo fallback gris.
  */
 export async function uploadClassifiedImageAction(
   formData: FormData,
@@ -93,6 +101,8 @@ export async function uploadClassifiedImageAction(
 
   const validation = await validateImageFile(file);
   if (!validation.ok) return fail(validation.error);
+
+  const thumbhash = await tryCreateThumbHashFromBytes(validation.image.data);
 
   try {
     const stored = await getStorageDriver().upload({
@@ -110,6 +120,7 @@ export async function uploadClassifiedImageAction(
       height: validation.image.height,
       mimeType: validation.image.mimeType,
       size: validation.image.size,
+      ...(thumbhash === null ? {} : { thumbhash }),
     };
   } catch (error) {
     const correlationId = captureUnexpectedError(error, {

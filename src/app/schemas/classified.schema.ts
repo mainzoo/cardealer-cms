@@ -9,8 +9,10 @@ import type {
   Transmission,
 } from "@prisma/client";
 import {
+  MAX_THUMBHASH_LENGTH,
   isStoredImageReference,
   isTemporaryStorageKey,
+  isThumbHashString,
 } from "@/lib/storage/types";
 
 export const classifiedStatusValues = [
@@ -92,6 +94,12 @@ const temporaryImageSrcSchema = z
   .max(2048)
   .refine(isTemporaryStorageKey, { message: "INVALID_IMAGE_REFERENCE" });
 
+const thumbhashSchema = z
+  .string()
+  .trim()
+  .max(MAX_THUMBHASH_LENGTH, { message: "INVALID_INPUT" })
+  .refine(isThumbHashString, { message: "INVALID_INPUT" });
+
 const classifiedImageSchema = z.object({
   src: temporaryImageSrcSchema,
   alt: z
@@ -100,6 +108,12 @@ const classifiedImageSchema = z.object({
     .min(1, { message: "IMAGE_ALT_REQUIRED" })
     .max(160, { message: "INVALID_INPUT" }),
   isMain: z.boolean(),
+  /**
+   * Opcional: solo llega cuando el servidor pudo calcular un thumbhash real
+   * sobre bytes verificados. Las subidas directas a R2 lo omiten y el alta
+   * aplica el fallback.
+   */
+  thumbhash: thumbhashSchema.optional(),
 });
 
 /** Campos compartidos entre el alta (servidor) y el formulario (cliente). */
@@ -198,6 +212,8 @@ export const classifiedImageUpdateSchema = z.object({
     .min(1, { message: "IMAGE_ALT_REQUIRED" })
     .max(160, { message: "INVALID_INPUT" }),
   isMain: z.boolean(),
+  /** Solo se usa al crear imágenes nuevas (temporal); las existentes lo omiten. */
+  thumbhash: thumbhashSchema.optional(),
 });
 
 /** Contrato del Server Action de edición. */

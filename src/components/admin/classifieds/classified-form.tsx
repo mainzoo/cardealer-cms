@@ -95,6 +95,12 @@ interface ImageRow {
   src: string;
   alt: string;
   isMain: boolean;
+  /**
+   * Thumbhash real calculado por el servidor sobre los bytes subidos. `null`
+   * para filas existentes (ya persistidas) y para subidas directas a R2, donde
+   * el recálculo queda diferido.
+   */
+  thumbhash: string | null;
   previewUrl: string | null;
   stage: ImageUploadStage;
   progress: number;
@@ -369,6 +375,7 @@ export function ClassifiedForm({
           src: image.src,
           alt: image.alt,
           isMain: index === 0,
+          thumbhash: null,
           previewUrl: null,
           stage: "ready",
           progress: 100,
@@ -382,6 +389,7 @@ export function ClassifiedForm({
             src: "",
             alt: "",
             isMain: true,
+            thumbhash: null,
             previewUrl: null,
             stage: "idle",
             progress: 0,
@@ -1121,6 +1129,7 @@ export function ClassifiedForm({
         }
 
         let uploadedKey: string | null = null;
+        let uploadedThumbhash: string | null = null;
 
         if (target.mode === "presigned") {
           presignedTempKey = target.tempKey;
@@ -1154,6 +1163,7 @@ export function ClassifiedForm({
           }
 
           uploadedKey = result.key;
+          uploadedThumbhash = result.thumbhash ?? null;
         }
 
         if (uploadedKey === null) {
@@ -1179,6 +1189,7 @@ export function ClassifiedForm({
         patchImageRow(rowKey, {
           id: null,
           src: uploadedKey,
+          thumbhash: uploadedThumbhash,
           previewUrl,
           stage: "ready",
           progress: 100,
@@ -1238,6 +1249,7 @@ export function ClassifiedForm({
       src: "",
       alt: altFromFileName(file.name),
       isMain: startsEmpty && index === 0,
+      thumbhash: null,
       previewUrl: null,
       stage: "idle",
       progress: 0,
@@ -1408,6 +1420,9 @@ export function ClassifiedForm({
           src: image.src.trim(),
           alt: image.alt.trim(),
           isMain: index === mainIndex,
+          // Solo se envía cuando el servidor calculó un hash real; las filas
+          // existentes y las subidas directas a R2 lo omiten.
+          ...(image.thumbhash === null ? {} : { thumbhash: image.thumbhash }),
         })),
       ),
     );

@@ -48,6 +48,7 @@
     "resend": "^6.44.0",
     "sanitize-html": "^2.18.2",
     "shadcn": "^4.23.0",
+    "sharp": "^0.35.5",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0",
     "thumbhash": "^0.1.1",
@@ -67,7 +68,6 @@
     "eslint": "^10.15.0",
     "eslint-config-next": "16.4.6",
     "prisma": "7.10.1",
-    "sharp": "^0.35.5",
     "tailwindcss": "4.3.5",
     "typescript": "~6.0.2"
   },

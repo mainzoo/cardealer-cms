@@ -46,6 +46,24 @@ export function isSupportedImageMime(
   return Object.hasOwn(IMAGE_MIME_EXTENSIONS, value);
 }
 
+/** Límite del thumbhash serializado en base64 (32×32 ⇒ 36 caracteres). */
+export const MAX_THUMBHASH_LENGTH = 64;
+
+const THUMBHASH_REGEX = /^[A-Za-z0-9+/]+={0,2}$/;
+
+/**
+ * Validación pura del thumbhash recibido del cliente. Vive aquí (sin `sharp`)
+ * para poder reutilizarse desde el esquema compartido cliente/servidor.
+ */
+export function isThumbHashString(value: string): boolean {
+  return (
+    value.length > 0 &&
+    value.length <= MAX_THUMBHASH_LENGTH &&
+    value.length % 4 === 0 &&
+    THUMBHASH_REGEX.test(value)
+  );
+}
+
 /** Expiración corta de una URL prefirmada de subida directa. */
 export const PRESIGNED_UPLOAD_EXPIRES_SECONDS = 5 * 60;
 
