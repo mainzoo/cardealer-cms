@@ -41,6 +41,7 @@ const r2RemotePattern = getR2RemotePattern();
 const nextConfig: NextConfig = {
   /* config options here */
   images: {
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
         protocol: "https",
@@ -63,6 +64,14 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  /**
+   * `sharp` ejecuta binarios nativos que la traza estática puede no resolver
+   * (carga dinámica de `@img/sharp-*`). Se incluyen explícitamente para el
+   * runtime de Vercel.
+   */
+  outputFileTracingIncludes: {
+    "/*": ["./node_modules/sharp/**/*", "./node_modules/@img/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {

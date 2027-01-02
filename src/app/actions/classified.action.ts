@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { ClassifiedStatus, Prisma, ReservationStatus } from "@prisma/client";
-import { rgbaToThumbHash } from "thumbhash";
 import {
   batchDeleteStatusValues,
   classifiedIdSchema,
@@ -20,6 +19,7 @@ import {
   deleteTemporaryStorageKey,
   promoteStoredImageReference,
 } from "@/lib/storage";
+import { getFallbackThumbHash } from "@/lib/storage/thumbhash";
 import { isTemporaryStorageKey } from "@/lib/storage/types";
 import {
   captureUnexpectedError,
@@ -56,10 +56,6 @@ export interface ClassifiedActionState {
   /** Solo para borrado en lote: filas realmente eliminadas. */
   deletedCount?: number;
 }
-
-const THUMBHASH_FALLBACK = Buffer.from(
-  rgbaToThumbHash(1, 1, new Uint8Array([128, 128, 128, 255])),
-).toString("base64");
 
 const FALLBACK_MESSAGE_CODES = [
   "SLUG_REQUIRED",
@@ -385,7 +381,9 @@ export async function createClassifiedAction(
             create: imagesForSave.map((image, index) => ({
               src: image.src,
               alt: image.alt,
-              thumbhash: THUMBHASH_FALLBACK,
+              // Solo llega un thumbhash real desde la subida con bytes
+              // verificados; las subidas directas a R2 usan el fallback.
+              thumbhash: image.thumbhash ?? getFallbackThumbHash(),
               isMain: index === mainIndex,
             })),
           },
@@ -638,7 +636,7 @@ export async function updateClassifiedAction(
             data: {
               ...payload,
               classifiedId: data.id,
-              thumbhash: THUMBHASH_FALLBACK,
+              thumbhash: image.thumbhash ?? getFallbackThumbHash(),
             },
           });
         } else {
